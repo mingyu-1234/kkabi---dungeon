@@ -663,6 +663,18 @@
       linear-gradient(160deg, rgba(54,42,96,.62), rgba(16,12,32,.88)) padding-box,
       linear-gradient(150deg, rgba(169,123,255,.42), rgba(255,212,121,.28), rgba(111,227,255,.2)) border-box;
   }
+  /* ---- 무기 그림: 단색 SVG 대신 실제 등급별 고화질 검 일러스트 ----
+     (data URI 는 ensureSwordArtCss() 가 한 번만 <style> 로 넣는다) */
+  .wArt{
+    display:block; width:100%; height:100%; pointer-events:none;
+    background-repeat:no-repeat; background-position:center; background-size:contain;
+  }
+  /* 같은 등급 안 1~4급 차이 — 1급은 살짝 차분하게, 4급은 밝고 광택 나게 */
+  .wArt.g1{filter:saturate(.86) brightness(var(--tb,1)) brightness(.94);}
+  .wArt.g2{filter:saturate(1) brightness(var(--tb,1)) brightness(1.02);}
+  .wArt.g3{filter:saturate(1.1) brightness(var(--tb,1)) brightness(1.08) drop-shadow(0 0 3px var(--tc));}
+  .wArt.g4{filter:saturate(1.18) brightness(var(--tb,1)) brightness(1.14) drop-shadow(0 0 4px var(--tc)) drop-shadow(0 0 9px var(--tc));}
+
   .wHeroIcon{
     width:50px; height:50px; flex:0 0 auto; border-radius:15px;
     display:flex; align-items:center; justify-content:center;
@@ -670,6 +682,7 @@
     box-shadow:0 0 0 1px rgba(255,255,255,.1), inset 0 1px 0 rgba(255,255,255,.14), 0 4px 14px rgba(0,0,0,.4);
   }
   .wHeroIcon svg{width:34px; height:34px; filter:drop-shadow(0 0 6px currentColor);}
+  .wHeroIcon .wArt{width:86%; height:86%;}
   .wHeroMid{flex:1; min-width:0;}
   .lbl2{font-size:9px; letter-spacing:.8px; color:#a99bd6; font-weight:800;}
   .wHeroName{font-size:14px; font-weight:900; letter-spacing:-.4px; margin-top:2px;
@@ -714,7 +727,7 @@
     position:absolute; left:9%; right:9%; top:0; height:2px; border-radius:0 0 2px 2px;
     opacity:.7; pointer-events:none;
   }
-  .wTile .wIco{width:26px; height:26px; border-radius:8px;}
+  .wTile .wIco{width:48px; height:28px; border-radius:8px; padding:2px;}
   .wTile .wIco svg{width:19px; height:19px; filter:drop-shadow(0 0 4px currentColor);}
   .wTile .wTag{
     display:flex; align-items:baseline; justify-content:center; gap:2px;
@@ -1187,7 +1200,7 @@
     .relicCard .rName{font-size:9.8px;}
     .wGrid{gap:3px;}
     #panel .card.wTile{padding:4px 2px 3px; gap:2px;}
-    .wTile .wIco{width:24px; height:24px;}
+    .wTile .wIco{width:44px; height:26px; padding:2px;}
     .wTile .wIco svg{width:18px; height:18px;}
     .wTile .wTag{font-size:7.1px;}
     .wTile .tLv{font-size:6.8px;}
@@ -3719,6 +3732,44 @@ function drawWeaponSword(g, id, L, hw, t) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="' + ti.color + '" stroke-width="1.4" ' +
       'stroke-linecap="round" stroke-linejoin="round" style="color:' + ti.color + '"' +
       (cls ? ' class="' + cls + '"' : '') + '>' + iconBody(a, gradeOf(i)) + '</svg>';
+  }
+
+  /* ---- 실제 등급별 고화질 검 일러스트를 장비 화면에 쓴다 ----
+     검 이미지 10종은 JS 문자열(data URI)로 들어 있으므로, <style> 에
+     .wArt.sw0~sw9 규칙을 한 번만 만들어 두고 카드에서는 클래스만 붙인다.
+     (카드 40개마다 거대한 data URI 를 복사하지 않기 위함) */
+  var SW_ART_CSS = false;
+  function ensureSwordArtCss() {
+    if (SW_ART_CSS) return;
+    SW_ART_CSS = true;
+    var css = '';
+    for (var t = 0; t < 10; t++) {
+      var uri = SW_ART['sw' + t];
+      if (!uri || String(uri).indexOf('data:') !== 0) continue;
+      css += '.wArt.sw' + t + '{background-image:url("' + uri + '")}';
+    }
+    if (!css) return;
+    var st = document.createElement('style');
+    st.id = 'wArtCss';
+    st.textContent = css;
+    var host = document.head || document.body;
+    if (host && host.appendChild) host.appendChild(st);
+  }
+  /* 무기 한 자루의 그림 — 등급(검 일러스트) + 등급 안 1~4급(광택 필터)
+     어두운 검(불멸·혼돈 등)은 --tb 로 밝기를 조금 올려 작은 칸에서도 형태가 보이게 한다. */
+  var SW_TIER_BRIGHT = [1.04, 1.02, 1, 1, 1.02, 1.1, 1.08, 1.06, 1.32, 1.62];
+  function swordArtHTML(i, cls) {
+    var tier = swTierOf(i), grade = swGradeOf(i);
+    ensureSwordArtCss();
+    return '<span class="wArt sw' + tier + ' g' + grade + (cls ? ' ' + cls : '') +
+      '" style="--tc:' + TIERS[tier].color + ';--tb:' + (SW_TIER_BRIGHT[tier] || 1) +
+      '" aria-hidden="true"></span>';
+  }
+  /* 아이콘 칸 배경 — 그 등급 색으로 은은하게 빛나는 받침 */
+  function wIconBoxStyle(k) {
+    var ti = TIERS[swTierOf(k)];
+    return 'background:radial-gradient(72% 104% at 50% 54%, rgba(' + ti.rgb + ',.34), rgba(12,8,24,.58) 74%),' +
+      'linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015))';
   }
 
   /* 장착 무기의 검기 팔레트 */
@@ -6769,7 +6820,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       : ('<button class="wAct buy" data-act="wbuy" data-i="' + k + '" id="wBuy' + k + '">' + wActBuyHTML(k, false, lv) + '</button>');
     return '<div class="card wcard wTile' + (own ? '' : ' locked') + (eq ? ' equipped' : '') + '" data-act="weq" data-i="' + k + '" data-g="' + w.tier + '" id="wCard' + k + '" title="' + w.name + ' · ' + ti.name + ' ' + w.grade + '등급 · ' + (w.note || '') + '">' +
       '<span class="wBar" style="background:' + ti.color + '"></span>' +
-      '<div class="wIco" id="wIco' + k + '">' + weaponIcon(k) + '</div>' +
+      '<div class="wIco" id="wIco' + k + '" style="' + wIconBoxStyle(k) + '">' + swordArtHTML(k) + '</div>' +
       '<div class="wTag"><span class="tGrade" style="color:' + ti.color + '" id="wGrade' + k + '">' + w.grade + '급</span><span class="tLv" id="wLvTxt' + k + '">' + (own ? ('Lv.' + lv) : '') + '</span></div>' +
       act + '</div>';
   }
@@ -6782,9 +6833,13 @@ function drawWeaponSword(g, id, L, hw, t) {
     var sig = i + ':' + lv + ':' + tierOf(i).id;
     if (sig !== wHeroSig) {
       wHeroSig = sig;
-      setHTML('wHeroIcon', weaponIcon(i));
+      setHTML('wHeroIcon', swordArtHTML(i, 'big'));
       var hIco = $('wHeroIcon');
-      if (hIco && hIco.style) hIco.style.color = ti.color;
+      if (hIco && hIco.style) {
+        hIco.style.color = ti.color;
+        hIco.style.background = 'radial-gradient(70% 100% at 50% 54%, rgba(' + ti.rgb + ',.38), rgba(10,7,22,.7) 76%),' +
+          'linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.015))';
+      }
     }
     setText('wHeroName', w.name);
     setText('wHeroTier', weaponLabel(i));
