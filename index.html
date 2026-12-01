@@ -462,6 +462,7 @@
   .skEff b{color:var(--cyan); font-weight:900; font-variant-numeric:tabular-nums;}
   .skEff b.nx{color:var(--gold);}
   .skEff .skArr{color:#7b7298; margin:0 2px;}
+  .skEff .skGo{font-size:9px; font-weight:800; color:#a99bd6; margin-left:2px;}
   .skEff .skCap{color:var(--gold); font-weight:900; font-size:9px; margin-left:3px;}
   .skMile{font-size:8.8px; color:var(--dim); margin-top:3px; line-height:1.3;}
   .skMile b{color:#bda6ff; font-weight:800;}
@@ -837,6 +838,9 @@
     .wBtns .miniBtn{flex:0 0 62px;}
     .rkLbl{width:34px;}
     .rkPos{width:21px;}
+    .skBuy{flex:0 0 76px;}
+    .skEff{font-size:9.5px;}
+    .skMile{font-size:8.4px;}
   }
   @media (max-width: 340px){
     .brand .bt{font-size:13.5px;}
@@ -848,6 +852,8 @@
     .compBtn{min-width:68px;}
     .tab{font-size:9px;}
     .tab .ti{width:16px; height:16px;}
+    .skBuy{flex:0 0 70px; padding:6px 3px;}
+    .skUpInfo{padding:5px 6px;}
   }
 </style>
 </head>
@@ -2194,6 +2200,10 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (i === 2) return '공격력 ' + Math.round(p) + '배';
     if (i === 0) return '공격력·공속 ' + skMulTxt(p);
     return '골드 ' + skMulTxt(p);
+  }
+  function skValTxt(i, lv) {   // 숫자만 (지금 → 다음 비교용)
+    var p = skPowerAt(i, lv);
+    return i === 2 ? (Math.round(p) + '배') : skMulTxt(p);
   }
   function skDescTxt(i, lv) {  // 효과 + 지속 + 쿨 한 줄
     var cd = skCdAt(i, lv), dur = skDurAt(i, lv);
@@ -4477,7 +4487,8 @@ function drawWeaponSword(g, id, L, hw, t) {
       var cap = (lv >= SK_LV_CAP);
       setHTML('skEff' + k, cap
         ? '<b>' + skEffTxt(k, lv) + '</b> <span class="skCap">최대 레벨</span>'
-        : '지금 <b>' + skEffTxt(k, lv) + '</b> <span class="skArr">→</span> Lv.' + (lv + 1) + ' <b class="nx">' + skEffTxt(k, lv + 1) + '</b>');
+        : '지금 <b>' + skValTxt(k, lv) + '</b> <span class="skArr">→</span> ' +
+          '<b class="nx">' + skValTxt(k, lv + 1) + '</b> <span class="skGo">Lv.' + (lv + 1) + '</span>');
       var nextMile = skNextMileLv(lv);
       setHTML('skMile' + k, cap
         ? 'Lv.' + SK_LV_CAP + ' 최대 레벨'
