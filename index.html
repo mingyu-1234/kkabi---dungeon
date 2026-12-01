@@ -3380,8 +3380,8 @@ function drawWeaponSword(g, id, L, hw, t) {
       txt = relicNumTxt(r.desc, r.unit, relicVal(i, lv));
     }
     if (r.stat2) {
-      txt += '<br>' + (lv <= 0 ? relicNumTxt(r.desc2, r.unit2 === '%p' ? '%' : r.unit2, 0)
-                             : relicNumTxt(r.desc2, r.unit2, relicVal2(i, lv)));
+      txt += ' · ' + (lv <= 0 ? relicNumTxt(r.desc2, r.unit2 === '%p' ? '%' : r.unit2, 0)
+                              : relicNumTxt(r.desc2, r.unit2, relicVal2(i, lv)));
     }
     return txt;
   }
