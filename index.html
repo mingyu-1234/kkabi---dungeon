@@ -2131,6 +2131,7 @@ function drawWeaponSword(g, id, L, hw, t) {
   var CFG = {
     heroBaseAtk: 10,
     heroBaseDef: 6,                       // 기본 방어력
+    rebStage: 100,                        // 환생 가능 최소 스테이지
     atkMul: 1.13,
     atkCost: 8, atkCostMul: 1.19,
     defMul: 1.12,                         // 방어력 강화 레벨당 +12%
@@ -2661,9 +2662,12 @@ function drawWeaponSword(g, id, L, hw, t) {
     for (var i = 0; i < n && (from + i) < u.cap; i++) total += u.cost(from + i);
     return total;
   }
+  function rebirthGainAt(best) {
+    if (best < CFG.rebStage) return 0;
+    return Math.max(1, Math.floor((best - 5) / 2));
+  }
   function rebirthGain() {
-    if (S.runBest < 15) return 0;
-    return Math.max(1, Math.floor((S.runBest - 5) / 2));
+    return rebirthGainAt(S.runBest);
   }
   function compLevelCost(i) {
     var c = COMPS[i], lvl = S.comps[i] | 0;
@@ -3141,8 +3145,8 @@ function drawWeaponSword(g, id, L, hw, t) {
       pushRing(cx, L.gy - 8, 10, W * 0.75, 'rgba(255,190,110,.95)', 0.8, 4);
       Sfx.win();
       var newTheme = syncBgTheme();
-      if (S.stage === 15) {
-        toast('💀 스테이지 15! 이제 환생할 수 있어요');
+      if (S.stage === CFG.rebStage) {
+        toast('💀 스테이지 ' + CFG.rebStage + '! 이제 환생할 수 있어요');
       } else if (newTheme) {
         var th = THEMES[bgView.idx];
         toast(th.icon + ' 스테이지 ' + S.stage + ' · ' + th.name);
@@ -4348,7 +4352,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     var pb = $('progressBar');
     if (pb && pb.style) pb.style.width = pct.toFixed(1) + '%';
     setText('killTxt', boss ? 'BOSS' : k + '/' + CFG.killsPerStage);
-    setOn('reBadge', 'on', S.runBest >= 15);
+    setOn('reBadge', 'on', S.runBest >= CFG.rebStage);
     setOn('compBadge', 'on', S.comps[0] <= 0 && S.gold >= COMPS[0].unlock);
     setOn('questBadge', 'on', questReadyCount() > 0);
     var ab = $('autoBossBtn');
@@ -4502,7 +4506,7 @@ function drawWeaponSword(g, id, L, hw, t) {
         '</div>' +
         '<div class="upBtns" style="margin-top:10px">' +
         '<button class="rbtn" data-act="rebirth" id="reBtn">환생하기</button></div>' +
-        '<div class="hint" style="margin-top:7px;text-align:center" id="reGain">스테이지 15 도달 시 +5 영혼석</div>' +
+        '<div class="hint" style="margin-top:7px;text-align:center" id="reGain">스테이지 ' + CFG.rebStage + ' 도달 시 +' + rebirthGainAt(CFG.rebStage) + ' 영혼석</div>' +
         '</div>' +
         '<div class="secTitle">세이브 백업</div>' +
         '<div class="card">' +
@@ -4785,14 +4789,14 @@ function drawWeaponSword(g, id, L, hw, t) {
     setText('reCount', String(S.rebirths));
     setText('reGold', fmt(S.totalGold));
     var btn = $('reBtn');
-    var ok = S.runBest >= 15 && gain >= 1;
+    var ok = S.runBest >= CFG.rebStage && gain >= 1;
     if (btn) {
       btn.disabled = !ok;
-      btn.textContent = ok ? ('환생하기 (+' + gain + ' 영혼석)') : '스테이지 15 도달 필요';
+      btn.textContent = ok ? ('환생하기 (+' + gain + ' 영혼석)') : '스테이지 ' + CFG.rebStage + ' 도달 필요';
     }
     setText('reGain', ok
       ? '지금 환생하면 +' + gain + ' 영혼석 · 다음 생 공격력 +' + (gain * 6) + '%'
-      : '스테이지 15 도달 시 +5 영혼석 (현재 ' + S.runBest + ')');
+      : '스테이지 ' + CFG.rebStage + ' 도달 시 +' + rebirthGainAt(CFG.rebStage) + ' 영혼석 (현재 ' + S.runBest + ')');
     setText('saveAgo', fmtTime(Math.max(0, (Date.now() - S.ts) / 1000)) + ' 전');
   }
 
@@ -4986,7 +4990,7 @@ function drawWeaponSword(g, id, L, hw, t) {
 
   function doRebirth() {
     var gain = rebirthGain();
-    if (S.runBest < 15 || gain < 1) return;
+    if (S.runBest < CFG.rebStage || gain < 1) return;
     closeModal();
     S.souls += gain;
     S.rebirths++;
@@ -5631,7 +5635,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       '<li>강화·동료·무기 버튼을 <b>꾹 누르면 연속 구매</b> (5번 넘으면 더 빨라집니다)</li>' +
       '<li>동료 5종이 <b>자동 DPS</b>를 더해 줍니다</li>' +
       '<li>스킬 3종은 <b>자동</b> 토글로 방치 사용 가능</li>' +
-      '<li>스테이지 <b>15</b>부터 <b>환생</b> → 영혼석으로 영구 강화</li>' +
+      '<li>스테이지 <b>' + CFG.rebStage + '</b>부터 <b>환생</b> → 영혼석으로 영구 강화</li>' +
       '<li><b>순위</b> 탭에서 친구와 <b>같은 방 코드</b>를 넣으면 최고 스테이지·DPS·무기 순위가 같이 보입니다</li>' +
       '<li>스테이지 <b>10</b>마다 배경이 바뀝니다 · 🏰 석조 던전 → 🌋 용암 동굴 → ❄️ 서리 성채 → 🌌 별빛 성소</li>' +
       '<li>타격·처치·보스 소리는 기본으로 켜져 있고, 오른쪽 위 <b>🔊 버튼</b>으로 바로 끄고 켜요</li>' +
@@ -5670,7 +5674,7 @@ function drawWeaponSword(g, id, L, hw, t) {
 
   function confirmRebirth() {
     var gain = rebirthGain();
-    if (S.runBest < 15 || gain < 1) { toast('스테이지 15부터 환생할 수 있어요'); return; }
+    if (S.runBest < CFG.rebStage || gain < 1) { toast('스테이지 ' + CFG.rebStage + '부터 환생할 수 있어요'); return; }
     openModal(
       '<h2>💀 환생</h2>' +
       '<p>지금 환생하면 <b>영혼석 ' + gain + '개</b>를 받고, 골드·업그레이드·동료·스테이지가 초기화됩니다. <span style="color:#9a90b5">(장비·퀘스트 기록은 그대로 남습니다)</span></p>' +
