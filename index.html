@@ -734,8 +734,14 @@
   .wTile .wAct{
     width:100%; height:18px; min-height:18px; padding:0 1px; border-radius:6px;
     flex-direction:row; gap:2px; font-size:7.4px; letter-spacing:-.3px; line-height:1;
+    white-space:nowrap; overflow:hidden;
   }
-  .wTile .wAct i{font-size:6.9px; line-height:1;}
+  /* 강화/해금 버튼 가격 — 버튼 안에서 잘리지 않게 작게 */
+  .wTile .wAct i{
+    font-size:6.9px; line-height:1; font-style:normal; color:#ffd479;
+    font-variant-numeric:tabular-nums; flex:0 0 auto;
+  }
+  .wTile .wAct.off i{color:#c9b48a;}
   .wTile.locked .wIco svg{opacity:.55;}
   .miniBtn:disabled{opacity:.45;}
   .miniBtn.on{color:#ffe6a8; border-color:rgba(255,212,121,.55);
@@ -6747,13 +6753,20 @@ function drawWeaponSword(g, id, L, hw, t) {
   }
 
   /* ---- 장비 탭: 한 등급 4개가 한 줄에 들어오는 4열 초슬림 타일 ----
-     타일 안에는 무기 모형 + 등급/레벨 + 액션 버튼 하나만. 타일을 누르면 장착. */
+     타일 안에는 무기 모형 + 등급/레벨 + 액션 버튼 하나만. 타일을 누르면 장착.
+     보유 무기 버튼에는 강화 비용(🪙)까지 함께 보여 준다. */
+  function wActBuyHTML(k, own, lv) {
+    if (!own) return '해금<i>🪙' + fmt(WEAPONS[k].cost) + '</i>';
+    if (lv >= WLV_CAP) return 'MAX';
+    return '강화<i>🪙' + fmt(weaponUpCost(k, lv)) + '</i>';
+  }
   function weaponCardHTML(k) {
     var w = WEAPONS[k], ti = TIERS[w.tier], own = !!S.weap.own[k], eq = (S.weap.eq | 0) === k;
     var lv = Math.max(1, S.weap.lv[k] | 0);
+    var maxed = own && lv >= WLV_CAP;
     var act = own
-      ? ('<button class="wAct buy" data-act="wlv" data-i="' + k + '" id="wLv' + k + '">강화</button>')
-      : ('<button class="wAct buy" data-act="wbuy" data-i="' + k + '" id="wBuy' + k + '">해금<i>' + fmt(w.cost) + '</i></button>');
+      ? ('<button class="wAct buy' + (maxed ? ' off' : '') + '" data-act="wlv" data-i="' + k + '" id="wLv' + k + '">' + wActBuyHTML(k, true, lv) + '</button>')
+      : ('<button class="wAct buy" data-act="wbuy" data-i="' + k + '" id="wBuy' + k + '">' + wActBuyHTML(k, false, lv) + '</button>');
     return '<div class="card wcard wTile' + (own ? '' : ' locked') + (eq ? ' equipped' : '') + '" data-act="weq" data-i="' + k + '" data-g="' + w.tier + '" id="wCard' + k + '" title="' + w.name + ' · ' + ti.name + ' ' + w.grade + '등급 · ' + (w.note || '') + '">' +
       '<span class="wBar" style="background:' + ti.color + '"></span>' +
       '<div class="wIco" id="wIco' + k + '">' + weaponIcon(k) + '</div>' +
@@ -6797,17 +6810,12 @@ function drawWeaponSword(g, id, L, hw, t) {
     }
     setText('wLvTxt' + k, own ? ('Lv.' + lv) : '');
     if (!own) {
-      setHTML('wBuy' + k, '해금<i>' + fmt(w.cost) + '</i>');
+      setHTML('wBuy' + k, wActBuyHTML(k, false, lv));
       setOn('wBuy' + k, 'off', S.gold < w.cost);
     } else {
       var c = weaponUpCost(k, lv);
-      if (lv >= WLV_CAP) {
-        setHTML('wLv' + k, 'MAX');
-        setOn('wLv' + k, 'off', true);
-      } else {
-        setHTML('wLv' + k, '강화');
-        setOn('wLv' + k, 'off', S.gold < c);
-      }
+      setHTML('wLv' + k, wActBuyHTML(k, true, lv));
+      setOn('wLv' + k, 'off', lv >= WLV_CAP || S.gold < c);
     }
   }
 
