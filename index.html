@@ -1074,6 +1074,8 @@
     var s = fmtMant(n / base);
     /* 반올림이 1,000을 넘으면 위 단위로 올려 항상 짧게 유지 (999.9K → 1M) */
     while (Number(s) >= 1000 && t < 101) { t++; base *= 1000; s = fmtMant(n / base); }
+    /* 두 글자 단위(AA…)는 10 이상에서 소수를 떼어 다섯 글자를 넘지 않게 (12.3AA → 12AA) */
+    if (t >= 5 && Number(s) >= 10) s = String(Math.round(Number(s)));
     return s + unitName(t);
   }
   /* 몸통 위 미니 체력바용 짧은 숫자 (120 / 1.2K) */
