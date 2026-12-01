@@ -3222,8 +3222,9 @@ function drawWeaponSword(g, id, L, hw, t) {
   /* =========================================================
      2-c. 유물 · 도감
      ---------------------------------------------------------
-     유물 8종: 뽑기로 획득, 중복이면 레벨이 올라 영구 보너스가 커진다.
+     유물 16종: 뽑기로 획득, 중복이면 레벨이 올라 영구 보너스가 커진다.
      환생해도 유물·유물 파편·도감 기록은 그대로 남는다.
+     0~7번은 처음 8종 그대로(기존 세이브 호환), 8~15번이 새로 추가된 8종.
      ========================================================= */
   var RELIC_DRAW_COST = 4;        // 유물 파편 4개 = 1회
   var RELIC_DRAW10_COST = 36;     // 10연차는 10% 할인
@@ -3232,7 +3233,8 @@ function drawWeaponSword(g, id, L, hw, t) {
   var RELIC_LV_CAP = 30;
 
   /* stat: atk(공격력) / hp(최대 체력) / def(방어력) / gold(골드)
-           boss(보스 피해) / critDmg(치명타 피해) / crit(치명타 확률) / aspd(공속) */
+           boss(보스 피해) / critDmg(치명타 피해) / crit(치명타 확률) / aspd(공속) / comp(동료 공격력)
+     stat2/base2/step2/desc2/unit2 가 있으면 두 번째 능력치를 함께 올린다. */
   var RELICS = [
     { key: 'rune', name: '파멸의 룬', icon: '🔮', stat: 'atk', base: 0.07, step: 0.025, color: '#c98bff',
       desc: '공격력', unit: '%',
@@ -3257,7 +3259,38 @@ function drawWeaponSword(g, id, L, hw, t) {
       tip: '얼어붙은 왕관이 치명타를 날카롭게' },
     { key: 'starcore', name: '별의 핵', icon: '💠', stat: 'crit', base: 0.012, step: 0.004, color: '#ff9db0',
       desc: '치명타 확률', unit: '%p',
-      tip: '별의 핵이 약점을 비춘다' }
+      tip: '별의 핵이 약점을 비춘다' },
+    /* ---- 8~15번: 신규 8종 ---- */
+    { key: 'horn', name: '전령의 뿔피리', icon: '📯', stat: 'comp', base: 0.12, step: 0.03, color: '#8fd6ff',
+      desc: '동료 공격력', unit: '%',
+      tip: '뿔피리 소리에 동료들이 힘을 낸다' },
+    { key: 'abysseye', name: '심연의 눈', icon: '👁️', stat: 'boss', base: 0.12, step: 0.04, color: '#8b7bff',
+      desc: '보스 피해', unit: '%',
+      tip: '심연이 보스의 약점만 바라본다' },
+    { key: 'banner', name: '용사의 문장', icon: '🎖️', stat: 'atk', base: 0.04, step: 0.014, color: '#ffd36e',
+      desc: '공격력', unit: '%',
+      stat2: 'def', base2: 0.05, step2: 0.018, desc2: '방어력', unit2: '%',
+      tip: '공격과 수호를 함께 새긴 문장' },
+    { key: 'grail', name: '황혼의 성배', icon: '🏆', stat: 'critDmg', base: 0.07, step: 0.024, color: '#ff9ad5',
+      desc: '치명타 피해', unit: '배',
+      stat2: 'crit', base2: 0.009, step2: 0.003, desc2: '치명타 확률', unit2: '%p',
+      tip: '해 질 녘 성배에 담긴 치명의 축복' },
+    { key: 'coin', name: '탐욕의 금화', icon: '🪙', stat: 'gold', base: 0.09, step: 0.03, color: '#ffc94a',
+      desc: '골드 획득', unit: '%',
+      stat2: 'hp', base2: 0.04, step2: 0.015, desc2: '최대 체력', unit2: '%',
+      tip: '탐욕은 몸까지 튼튼하게 만든다' },
+    { key: 'claw', name: '질풍의 발톱', icon: '🌀', stat: 'aspd', base: 0.035, step: 0.012, color: '#7ef0d0',
+      desc: '공격 속도', unit: '%',
+      stat2: 'boss', base2: 0.05, step2: 0.018, desc2: '보스 피해', unit2: '%',
+      tip: '폭풍처럼 빨라지고 보스에게 깊이 박힌다' },
+    { key: 'legion', name: '군단의 깃발', icon: '🚩', stat: 'comp', base: 0.06, step: 0.02, color: '#ff8f6b',
+      desc: '동료 공격력', unit: '%',
+      stat2: 'aspd', base2: 0.02, step2: 0.008, desc2: '공격 속도', unit2: '%',
+      tip: '깃발 아래 동료들이 더 빠르게 몰아친다' },
+    { key: 'bone', name: '고대 거인의 뼈', icon: '🦴', stat: 'def', base: 0.06, step: 0.02, color: '#c9d3e0',
+      desc: '방어력', unit: '%',
+      stat2: 'hp', base2: 0.045, step2: 0.016, desc2: '최대 체력', unit2: '%',
+      tip: '거인의 뼈가 몸을 받쳐 준다' }
   ];
 
   /* 몬스터 도감 — 종류별 첫 처치 시 해금되고 영구 보너스가 붙는다. */
@@ -3301,21 +3334,41 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (lv <= 0) return 0;
     return r.base + r.step * (lv - 1);
   }
+  /* 두 번째 능력치의 지금 레벨 효과 값 (없으면 0) */
+  function relicVal2(i, lv) {
+    var r = RELICS[i];
+    if (!r || !r.stat2) return 0;
+    if (lv == null) lv = relicLv(i);
+    if (lv <= 0) return 0;
+    return r.base2 + r.step2 * (lv - 1);
+  }
+  /* 효과 값 → 표시 문자열 */
+  function relicNumTxt(desc, unit, v) {
+    if (unit === '%') return desc + ' +' + (v * 100).toFixed(1).replace(/\.0$/, '') + '%';
+    if (unit === '%p') return desc + ' +' + (v * 100).toFixed(1).replace(/\.0$/, '') + '%p';
+    return desc + ' +' + v.toFixed(2) + '배';
+  }
   function relicFxTxt(i, lv) {
     var r = RELICS[i];
     if (!r) return '';
     if (lv == null) lv = relicLv(i);
-    if (lv <= 0) return r.desc + ' +0' + (r.unit === '%' ? '%' : '');
-    var v = relicVal(i, lv);
-    if (r.unit === '%') return r.desc + ' +' + (v * 100).toFixed(1).replace(/\.0$/, '') + '%';
-    if (r.unit === '%p') return r.desc + ' +' + (v * 100).toFixed(1).replace(/\.0$/, '') + '%p';
-    return r.desc + ' +' + v.toFixed(2) + '배';
+    var txt;
+    if (lv <= 0) {
+      txt = relicNumTxt(r.desc, r.unit === '%p' ? '%' : r.unit, 0);
+    } else {
+      txt = relicNumTxt(r.desc, r.unit, relicVal(i, lv));
+    }
+    if (r.stat2) {
+      txt += '<br>' + (lv <= 0 ? relicNumTxt(r.desc2, r.unit2 === '%p' ? '%' : r.unit2, 0)
+                             : relicNumTxt(r.desc2, r.unit2, relicVal2(i, lv)));
+    }
+    return txt;
   }
 
   /* 보유 유물이 주는 보너스 합 (stats 계산에 곱해진다) */
   function relicBonus(st) {
     st = st || S;
-    var b = { atk: 0, hp: 0, def: 0, gold: 0, boss: 0, critDmg: 0, crit: 0, aspd: 0 };
+    var b = { atk: 0, hp: 0, def: 0, gold: 0, boss: 0, critDmg: 0, crit: 0, aspd: 0, comp: 0 };
     for (var i = 0; i < RELICS.length; i++) {
       var rv = (st && st.relics) ? Number(st.relics[i]) : 0;
       var lv = isFinite(rv) ? clamp(Math.floor(rv), 0, RELIC_LV_CAP) : 0;
@@ -3323,6 +3376,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       var r = RELICS[i];
       if (b[r.stat] == null) continue;
       b[r.stat] += relicVal(i, lv);
+      if (r.stat2 && b[r.stat2] != null) b[r.stat2] += relicVal2(i, lv);
     }
     return b;
   }
@@ -3534,7 +3588,8 @@ function drawWeaponSword(g, id, L, hw, t) {
     var lvl = S.comps[i] | 0;
     if (lvl <= 0) return 0;
     var c = COMPS[i];
-    return c.base * Math.pow(c.growth, lvl - 1);
+    var mul = 1 + (relicBonus(S).comp || 0);   // 동료 공격력 유물 보너스
+    return c.base * Math.pow(c.growth, lvl - 1) * mul;
   }
 
   function stats(plain) {
@@ -6223,7 +6278,8 @@ function drawWeaponSword(g, id, L, hw, t) {
       ['atk', '공격력', rel.atk + dx.atk], ['hp', '체력', rel.hp + dx.hp],
       ['def', '방어력', rel.def + dx.def], ['gold', '골드', rel.gold + dx.gold],
       ['boss', '보스 피해', rel.boss + dx.boss], ['critDmg', '치피', rel.critDmg + dx.critDmg],
-      ['crit', '치명', rel.crit + dx.crit], ['aspd', '공속', rel.aspd + dx.aspd]
+      ['crit', '치명', rel.crit + dx.crit], ['aspd', '공속', rel.aspd + dx.aspd],
+      ['comp', '동료 공격력', (rel.comp || 0) + (dx.comp || 0)]
     ];
     for (k = 0; k < pairs.length; k++) {
       var v = pairs[k][2];
@@ -6263,7 +6319,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       for (var i = 0; i < RELICS.length; i++) h += relicCardHTML(i);
       h += '</div>';
       h += '<div class="dxBonus" id="dxBonusR"></div>';
-      h += '<div class="card" style="margin-top:8px"><div class="hint">💡 유물은 <b>공격력 · 골드 · 치명타 피해 · 체력 · 보스 피해 · 공속</b>을 영구히 올립니다. 100스테이지 전에도 보스를 잡아 파편을 모아 뽑을 수 있어요.</div></div>';
+      h += '<div class="card" style="margin-top:8px"><div class="hint">💡 유물 16종은 <b>공격력 · 방어력 · 체력 · 골드 · 보스 피해 · 치명타 피해 · 치명타 확률 · 공속 · 동료 공격력</b>을 영구히 올립니다. 100스테이지 전에도 보스를 잡아 파편을 모아 뽑을 수 있어요.</div></div>';
       p.innerHTML = h;
     } else {
       h += '<div class="relicTop"><div class="rtIco">📖</div>' +
@@ -7911,7 +7967,8 @@ function drawWeaponSword(g, id, L, hw, t) {
     RELICS: RELICS, BOSS_KINDS: BOSS_KINDS, BOSS_KEYS: BOSS_KEYS, DEX_MON: DEX_MON, DEX_BOSS: DEX_BOSS,
     RELIC_LV_CAP: RELIC_LV_CAP, RELIC_DRAW_COST: RELIC_DRAW_COST, RELIC_DRAW10_COST: RELIC_DRAW10_COST,
     RELIC_SOUL_COST: RELIC_SOUL_COST, RELIC_SOUL10_COST: RELIC_SOUL10_COST,
-    relicLv: relicLv, relicVal: relicVal, relicFxTxt: relicFxTxt, relicBonus: relicBonus,
+    relicLv: relicLv, relicVal: relicVal, relicVal2: relicVal2, relicFxTxt: relicFxTxt, relicBonus: relicBonus,
+    compDpsOf: compDpsOf,
     dexBonus: dexBonus, dexKill: dexKill, dexTotalCount: dexTotalCount, dexMaxCount: dexMaxCount,
     dexMonCount: dexMonCount, dexBossCount: dexBossCount,
     relicDraw: relicDraw, doRelicDraw: doRelicDraw, bossShardDrop: bossShardDrop, bossKindFor: bossKindFor,
