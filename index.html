@@ -993,6 +993,27 @@
   .drawBtn.soul i{color:#a9f7c8;}
   .drawBtn.off{filter:grayscale(.7) brightness(.7); box-shadow:none;}
   .drawBtn:active{transform:scale(.97);}
+  .autoRelicRow{
+    display:flex; align-items:center; gap:8px; width:100%; margin-top:6px; padding:7px 9px;
+    border-radius:12px; font-family:inherit; text-align:left; color:#cfc7e6;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.11);
+    transition:background .18s, border-color .18s, box-shadow .18s;
+  }
+  .autoRelicRow .arIco{font-size:15px; line-height:1; flex:0 0 auto; filter:drop-shadow(0 0 6px rgba(169,123,255,.45));}
+  .autoRelicRow .arMid{flex:1; min-width:0;}
+  .autoRelicRow .arName{display:block; font-size:10.5px; font-weight:900; letter-spacing:-.35px; color:#cfc7e6;}
+  .autoRelicRow .arDesc{display:block; font-size:8.6px; color:#8f87a8; margin-top:1px; line-height:1.25;}
+  .autoRelicRow .swBig{width:38px; height:22px; flex:0 0 auto;}
+  .autoRelicRow .swBig .sw{width:16px; height:16px; left:2px; top:2px;}
+  .autoRelicRow.on{
+    border-color:rgba(169,123,255,.5);
+    background:linear-gradient(180deg,rgba(169,123,255,.24),rgba(169,123,255,.06));
+    box-shadow:0 0 12px rgba(169,123,255,.2), inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .autoRelicRow.on .arName{color:#efe4ff;}
+  .autoRelicRow.on .swBig{background:linear-gradient(180deg,rgba(169,123,255,.55),rgba(169,123,255,.25)); border-color:rgba(169,123,255,.65); box-shadow:0 0 10px rgba(169,123,255,.35);}
+  .autoRelicRow.on .swBig .sw{transform:translateX(16px); background:#f2eaff; box-shadow:0 0 8px #b98bff;}
+  .autoRelicRow:active{transform:scale(.985);}
   .relicGrid{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:0 0 8px;}
   .relicCard{
     position:relative; display:flex; align-items:center; gap:7px; padding:7px 8px; border-radius:12px;
@@ -3524,7 +3545,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       totalGold: 0, rebirths: 0, playTime: 0, taps: 0,
       panelCollapsed: false, eqFold: [false, false, false, false, false, false],
       weap: defaultWeap(), quest: defaultQuest(),
-      relics: defaultRelics(), relicShard: 0, relicPulls: 0,
+      relics: defaultRelics(), relicShard: 0, relicPulls: 0, autoRelic: false,
       dexMon: defaultDexMon(), dexBoss: defaultDexBoss(), dexTab: 0,
       ts: Date.now()
     };
@@ -3791,6 +3812,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     }
     s.relicShard = Math.max(0, Math.floor(num(s.relicShard, 0, 0, 1e12)));
     s.relicPulls = Math.max(0, Math.floor(num(s.relicPulls, 0, 0, 1e9)));
+    s.autoRelic = (s.autoRelic === true);   // 없는 세이브·잘못된 값은 꺼짐
 
     /* 도감: 없는 세이브는 미해금. 이미 보유한 무기는 own 배열에서 그대로 세므로 자동 반영된다. */
     s.dexMon = [];
@@ -4367,6 +4389,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       for (var si = 0; si < n; si++) simStep(step);
     }
     updateHold(dt);                // 꾹 누르기 연속 구매는 배속과 무관하게 실제 시간
+    autoRelicTick(dt);             // 파편 자동 뽑기 체크(켜져 있을 때만)
   }
 
   function simStep(dt) {
@@ -6313,6 +6336,11 @@ function drawWeaponSword(g, id, L, hw, t) {
       h += '<div class="drawRow" style="margin-top:5px">' +
         '<button class="drawBtn soul' + (souls < RELIC_SOUL_COST ? ' off' : '') + '" data-act="relicdraw" data-n="1" data-cur="soul" id="dxDrawP1">뽑기 ×1<i>💀 ' + RELIC_SOUL_COST + '</i></button>' +
         '<button class="drawBtn soul' + (souls < RELIC_SOUL10_COST ? ' off' : '') + '" data-act="relicdraw" data-n="10" data-cur="soul" id="dxDrawP10">10연차<i>💀 ' + RELIC_SOUL10_COST + '</i></button></div>';
+      h += '<button class="autoRelicRow' + (S.autoRelic ? ' on' : '') + '" data-act="autorelic" id="autoRelicBtn" aria-pressed="' + (S.autoRelic ? 'true' : 'false') + '">' +
+        '<span class="arIco">🔮</span><span class="arMid">' +
+        '<span class="arName">파편 자동 뽑기</span>' +
+        '<span class="arDesc">파편 4개부터 자동 · 10연차 우선 · 모두 MAX면 종료</span></span>' +
+        '<span class="swBig"><span class="sw"></span></span></button>';
       h += '<div class="hint" style="margin:7px 2px 9px">보스를 잡으면 <b>유물 파편</b>이 떨어집니다. 같은 유물이 다시 나오면 <b>레벨이 올라 효과가 커지고</b>, 환생해도 유물은 <b>영구히 유지</b>됩니다.</div>';
       h += '<div class="dxSection">보유 유물 <b id="dxRelicCnt">0/' + RELICS.length + '</b></div>';
       h += '<div class="relicGrid">';
@@ -6355,6 +6383,10 @@ function drawWeaponSword(g, id, L, hw, t) {
       setOn('dxDrawP10', 'off', (S.souls | 0) < RELIC_SOUL10_COST);
     }
     if ($('dxRelicCnt')) setText('dxRelicCnt', relN + '/' + RELICS.length);
+    if ($('autoRelicBtn')) {
+      setOn('autoRelicBtn', 'on', !!S.autoRelic);
+      if ($('autoRelicBtn').setAttribute) $('autoRelicBtn').setAttribute('aria-pressed', S.autoRelic ? 'true' : 'false');
+    }
     for (i = 0; i < RELICS.length; i++) {
       var lv = relicLv(i), max = lv >= RELIC_LV_CAP;
       if ($('rlFx' + i)) {
@@ -6430,6 +6462,57 @@ function drawWeaponSword(g, id, L, hw, t) {
     updateUI();
     showRelicResult(res);
     return res.length;
+  }
+
+  /* =========================================================
+     🔮 파편 자동 뽑기
+     ---------------------------------------------------------
+     켜 두면 1초마다 파편을 살펴 10연차(모자라면 1회)를 돌린다.
+     결과는 모달 없이 토스트로만 알리고, 전부 MAX가 되면 스스로 꺼진다.
+     ========================================================= */
+  var relicAutoT = 0;
+
+  function allRelicsMax() {
+    for (var i = 0; i < RELICS.length; i++) if (relicLv(i) < RELIC_LV_CAP) return false;
+    return true;
+  }
+
+  function setAutoRelic(on, msg) {
+    S.autoRelic = !!on;
+    relicAutoT = 0;
+    save();
+    var b = $('autoRelicBtn');
+    if (b && b.classList) { if (S.autoRelic) b.classList.add('on'); else b.classList.remove('on'); }
+    if (b && b.setAttribute) b.setAttribute('aria-pressed', S.autoRelic ? 'true' : 'false');
+    if (msg) toast(msg);
+  }
+
+  function autoRelicTick(dt) {
+    if (!S.autoRelic) return;
+    relicAutoT -= (dt || 0);
+    if (relicAutoT > 0) return;
+    relicAutoT = 1.0;
+    if (allRelicsMax()) { setAutoRelic(false, '🔮 모든 유물 MAX · 자동 뽑기를 껐어요'); return; }
+    if ((S.relicShard | 0) < RELIC_DRAW_COST) return;
+    var pulled = 0, news = 0, ups = 0, guard = 0;
+    while ((S.relicShard | 0) >= RELIC_DRAW_COST && guard++ < 40) {
+      var n = (S.relicShard | 0) >= RELIC_DRAW10_COST ? 10 : 1;   // 10연차 우선
+      var res = relicDraw(n, false);
+      if (!res) break;
+      pulled += n;
+      for (var k = 0; k < res.length; k++) {
+        if (res[k].isNew) news++; else if (!res[k].max) ups++;
+      }
+      if (allRelicsMax()) break;
+    }
+    if (!pulled) return;
+    var msg = '🔮 자동 뽑기 ×' + pulled;
+    if (news) msg += ' · 새 유물 ' + news + '종';
+    if (ups) msg += ' · 레벨업 ' + ups + '회';
+    toast(msg);
+    updateDexPanel();
+    save();
+    if (allRelicsMax()) setAutoRelic(false, '🔮 모든 유물 MAX · 자동 뽑기를 껐어요');
   }
 
   function updateRebirth() {
@@ -7721,6 +7804,9 @@ function drawWeaponSword(g, id, L, hw, t) {
           save(); buildPanel(); Sfx.ui();
         } else if (act === 'relicdraw') {
           doRelicDraw(parseInt(t.getAttribute('data-n'), 10) || 1, t.getAttribute('data-cur') === 'soul');
+        } else if (act === 'autorelic') {
+          setAutoRelic(!S.autoRelic, S.autoRelic ? '🔮 파편 자동 뽑기 꺼짐' : '🔮 파편 자동 뽑기 켜짐 · 파편이 모이면 알아서 뽑아요');
+          Sfx.ui();
         } else if (act === 'qclaim') {
           claimQuest(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'qclaimall') {
@@ -7972,6 +8058,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     dexBonus: dexBonus, dexKill: dexKill, dexTotalCount: dexTotalCount, dexMaxCount: dexMaxCount,
     dexMonCount: dexMonCount, dexBossCount: dexBossCount,
     relicDraw: relicDraw, doRelicDraw: doRelicDraw, bossShardDrop: bossShardDrop, bossKindFor: bossKindFor,
+    autoRelicTick: autoRelicTick, setAutoRelic: setAutoRelic, allRelicsMax: allRelicsMax,
     buildDexPanel: buildDexPanel, updateDexPanel: updateDexPanel,
     get art2() {
       return { bossKeys: BOSS_KEYS, bossReady: BOSS_READY, bossTotal: BOSS_TOTAL,
@@ -8065,7 +8152,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     get hiddenAtState() { return { gateT: gateT, spawnT: spawnT, heroT: heroT }; },
     /* 테스트용: 전투 타이머를 초기화해 배속별 진행을 같은 조건에서 비교할 수 있게 */
     resetTimers: function () {
-      heroT = 0; compAcc = 0; tapCd = 0; gateT = 0; spawnT = 0; monAtkT = 0; heroDownT = 0;
+      heroT = 0; compAcc = 0; tapCd = 0; gateT = 0; spawnT = 0; monAtkT = 0; heroDownT = 0; relicAutoT = 0;
       fx.atkAnim = null; fx.pend = []; fx.slash = []; fx.after = []; fx.meteor = [];
     },
     setKills: function (n) { S.kills = n; },
