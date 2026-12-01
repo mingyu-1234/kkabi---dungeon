@@ -6281,7 +6281,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       h += '<div class="dxSection">무기 도감 <b id="dxWT">0/' + WEAPONS.length + '</b></div><div class="dexGrid w">';
       for (var w = 0; w < WEAPONS.length; w++) h += dexWeaponCardHTML(w);
       h += '</div>';
-      h += '<div class="card" style="margin-top:8px"><div class="hint">📖 몬스터·보스를 <b>처음 잡으면</b> 도감에 등록되고 영구 보너스가 붙습니다. <b>무기</b>는 보유할 때마다 공격력·체력 +' + Math.round(DEX_W_VAL * 100) + '%씩 쌓입니다 (지금 <b id="dxWown">0</b>종 보유).</div></div>';
+      h += '<div class="card" style="margin-top:8px"><div class="hint">📖 몬스터·보스를 <b>처음 잡으면</b> 도감에 등록되고 영구 보너스가 붙습니다. <b>무기</b>는 기본 나무검을 뺀 <b>추가 무기마다</b> 공격력·체력 +' + Math.round(DEX_W_VAL * 100) + '%씩 쌓입니다 (지금 <b id="dxWown">0</b>종 보유).</div></div>';
       p.innerHTML = h;
     }
     updateDexPanel();
