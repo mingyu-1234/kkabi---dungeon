@@ -444,6 +444,42 @@
     box-shadow:0 0 14px rgba(93,240,168,.4), inset 0 1px 0 rgba(255,255,255,.45);}
   .skAct{font-size:9.5px; color:var(--green); font-weight:900; margin-top:5px; display:none;}
   .skAct.on{display:block;}
+  /* 스킬 레벨업 */
+  .skLv{
+    font-size:9.5px; font-weight:900; letter-spacing:0; color:#dcc9ff;
+    margin-left:6px; padding:1.5px 7px; border-radius:99px; vertical-align:1px;
+    background:linear-gradient(180deg,rgba(169,123,255,.3),rgba(169,123,255,.12));
+    box-shadow:inset 0 0 0 1px rgba(169,123,255,.34);
+    font-variant-numeric:tabular-nums;
+  }
+  .skUpRow{display:flex; gap:6px; align-items:stretch; margin-top:8px;}
+  .skUpInfo{
+    flex:1; min-width:0; padding:6px 8px; border-radius:10px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+  }
+  .skEff{font-size:10px; font-weight:800; color:#cfc6ea; line-height:1.4; letter-spacing:-.2px;}
+  .skEff b{color:var(--cyan); font-weight:900; font-variant-numeric:tabular-nums;}
+  .skEff b.nx{color:var(--gold);}
+  .skEff .skArr{color:#7b7298; margin:0 2px;}
+  .skEff .skCap{color:var(--gold); font-weight:900; font-size:9px; margin-left:3px;}
+  .skMile{font-size:8.8px; color:var(--dim); margin-top:3px; line-height:1.3;}
+  .skMile b{color:#bda6ff; font-weight:800;}
+  .skBuy{
+    position:relative; flex:0 0 84px; padding:6px 4px; border-radius:11px; font-family:inherit;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; line-height:1.15;
+    font-size:10.5px; font-weight:900; letter-spacing:-.2px; color:#ffe9bd;
+    background:linear-gradient(180deg,#4a3512,#251a07);
+    border:1px solid rgba(255,212,121,.34);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 3px 9px rgba(0,0,0,.4);
+    -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation;
+  }
+  .skBuy i{font-style:normal; font-size:9.5px; font-weight:800; color:#ffd479;
+    font-variant-numeric:tabular-nums; max-width:100%; overflow:hidden; text-overflow:ellipsis;}
+  .skBuy:active, .skBuy.holding{transform:translateY(1px) scale(.985); filter:brightness(1.1);}
+  .skBuy.off{color:#8f87a8; border-color:rgba(255,255,255,.08);
+    background:linear-gradient(180deg,#2b2338,#181322); opacity:.72;}
+  .skBuy.off i{color:#6f6788;}
 
   /* ================= 환생 ================= */
   #soulBox{
@@ -2086,14 +2122,92 @@ function drawWeaponSword(g, id, L, hw, t) {
   ];
   var COMP_GLOW = ['#7ef0a0', '#ff9a4d', '#8ff0ff', '#c9c4dc', '#ff7f6b'];
 
+  /* 스킬 3종 — 레벨(Lv.1~)이 오를수록 효과가 강해지고,
+     Lv.5마다 광폭화·골드 러시는 지속 +0.5초, 메테오는 쿨 -2초 보너스가 붙는다. */
+  var SK_LV_CAP = 30;      // 스킬 최대 레벨
+  var SK_LV_MILE = 5;      // 이 레벨마다 성장 보너스
+
   var SKILLS = [
-    { key: 'berserk', name: '광폭화', icon: '💢', cd: 60, dur: 10,
-      desc: '10초간 공격력 2배 · 공격속도 2배', color: '#ff6b6b' },
-    { key: 'gold', name: '골드 러시', icon: '💰', cd: 90, dur: 15,
-      desc: '15초간 획득 골드 3배', color: '#ffd479' },
-    { key: 'meteor', name: '메테오', icon: '☄️', cd: 45, dur: 0,
-      desc: '공격력 60배의 즉시 피해', color: '#a97bff' }
+    { key: 'berserk', name: '광폭화', icon: '💢', cd: 60, dur: 10, cdMin: 20,
+      base: 2, step: 0.12, durBonus: 0.5, durMax: 30, upCost: 3000, upMul: 1.50,
+      unit: '배', color: '#ff6b6b' },
+    { key: 'gold', name: '골드 러시', icon: '💰', cd: 90, dur: 15, cdMin: 30,
+      base: 3, step: 0.20, durBonus: 0.5, durMax: 40, upCost: 6000, upMul: 1.50,
+      unit: '배', color: '#ffd479' },
+    { key: 'meteor', name: '메테오', icon: '☄️', cd: 45, dur: 0, cdMin: 12,
+      base: 60, step: 8, cdBonus: 2, durBonus: 0, upCost: 1500, upMul: 1.50,
+      unit: '배', color: '#a97bff' }
   ];
+
+  /* ---- 스킬 레벨 계산 (레벨이 오르면 효과·지속·쿨이 함께 바뀐다) ---- */
+  function defaultSkLv() {
+    var a = [];
+    for (var i = 0; i < SKILLS.length; i++) a.push(1);
+    return a;
+  }
+  function skLvOf(i) {
+    var arr = (S && S.skLv);
+    var v = Array.isArray(arr) ? Number(arr[i]) : 1;
+    if (!isFinite(v) || v < 1) v = 1;
+    return clamp(Math.floor(v), 1, SK_LV_CAP);
+  }
+  function skMile(lv) {
+    lv = clamp(Math.floor(lv || 1), 1, SK_LV_CAP);
+    return Math.floor((lv - 1) / SK_LV_MILE);
+  }
+  function skPowerAt(i, lv) {
+    var d = SKILLS[i];
+    if (!d) return 1;
+    lv = clamp(Math.floor(lv || 1), 1, SK_LV_CAP);
+    return d.base + d.step * (lv - 1);
+  }
+  function skPower(i) { return skPowerAt(i, skLvOf(i)); }
+  function skCdAt(i, lv) {
+    var d = SKILLS[i];
+    if (!d) return 0;
+    var v = d.cd - (d.cdBonus || 0) * skMile(lv);
+    return Math.max(d.cdMin || 1, v);
+  }
+  function skCdOf(i) { return skCdAt(i, skLvOf(i)); }
+  function skDurAt(i, lv) {
+    var d = SKILLS[i];
+    if (!d || !d.dur) return 0;
+    return Math.min(d.durMax || 999, d.dur + (d.durBonus || 0) * skMile(lv));
+  }
+  function skDurOf(i) { return skDurAt(i, skLvOf(i)); }
+  function skCostAt(i, lv) {
+    var d = SKILLS[i];
+    if (!d) return 0;
+    lv = Math.floor(lv || 1);
+    if (lv >= SK_LV_CAP) return 0;
+    return Math.floor(d.upCost * Math.pow(d.upMul, lv - 1));
+  }
+  function skCost(i) { return skCostAt(i, skLvOf(i)); }
+  function skNextMileLv(lv) {
+    lv = clamp(Math.floor(lv || 1), 1, SK_LV_CAP);
+    var n = 1 + SK_LV_MILE * (skMile(lv) + 1);
+    return n > SK_LV_CAP ? SK_LV_CAP : n;
+  }
+  function skMulTxt(v) { return '×' + (v < 10 ? v.toFixed(2) : v.toFixed(1)); }
+  function skEffTxt(i, lv) {   // 카드에 보이는 효과 문구
+    var p = skPowerAt(i, lv);
+    if (i === 2) return '공격력 ' + Math.round(p) + '배';
+    if (i === 0) return '공격력·공속 ' + skMulTxt(p);
+    return '골드 ' + skMulTxt(p);
+  }
+  function skDescTxt(i, lv) {  // 효과 + 지속 + 쿨 한 줄
+    var cd = skCdAt(i, lv), dur = skDurAt(i, lv);
+    var s = skEffTxt(i, lv);
+    if (dur > 0) return s + ' · ' + dur.toFixed(1) + '초 지속 · 쿨 ' + cd + '초';
+    return s + ' 즉시 피해 · 쿨 ' + cd + '초';
+  }
+  function skBonusTxt(i) {
+    var d = SKILLS[i];
+    if (!d) return '';
+    if (d.durBonus > 0) return '지속 +' + d.durBonus + '초';
+    if (d.cdBonus > 0) return '쿨 -' + d.cdBonus + '초';
+    return '효과 강화';
+  }
 
   /* =========================================================
      2-b. 무기 등급 · 라인업 · 퀘스트
@@ -2267,6 +2381,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       up: { atk: 0, def: 0, crit: 0, critDmg: 0, spd: 0, gold: 0 },
       comps: [0, 0, 0, 0, 0],
       auto: [true, true, true],
+      skLv: defaultSkLv(),
       sound: true, volume: DEFAULT_VOL, autoBoss: true, speed: 1,
       totalGold: 0, rebirths: 0, playTime: 0, taps: 0,
       weap: defaultWeap(), quest: defaultQuest(),
@@ -2302,15 +2417,17 @@ function drawWeaponSword(g, id, L, hw, t) {
     var u = S.up;
     var berserk = !plain && sk.act[0] > 0;      // plain=true 면 스킬 버프를 뺀 순수 능력치
     var rush = !plain && sk.act[1] > 0;
+    var bMul = berserk ? skPower(0) : 1;        // 광폭화 배율(레벨이 오르면 커진다)
+    var rMul = rush ? skPower(1) : 1;           // 골드 러시 배율
     var wi = (S.weap && S.weap.own && S.weap.own[S.weap.eq]) ? (S.weap.eq | 0) : 0;
     var wdef = weaponDef(wi);
     var wlv = Math.max(1, (S.weap && S.weap.lv) ? (S.weap.lv[wi] | 0) : 1);
     var wMul = weaponMul(wi, wlv);
-    var atk = CFG.heroBaseAtk * Math.pow(CFG.atkMul, u.atk) * (1 + CFG.soulAtk * S.souls) * wMul * (berserk ? 2 : 1);
-    var aps = (CFG.spdStart + CFG.spdStep * u.spd) * (berserk ? 2 : 1);
+    var atk = CFG.heroBaseAtk * Math.pow(CFG.atkMul, u.atk) * (1 + CFG.soulAtk * S.souls) * wMul * bMul;
+    var aps = (CFG.spdStart + CFG.spdStep * u.spd) * bMul;
     var crit = Math.min(CFG.critMax, CFG.critStart + CFG.critStep * u.crit + (wdef.crit || 0));
     var critMul = CFG.critDmgStart + CFG.critDmgStep * u.critDmg + (wdef.critDmg || 0);
-    var goldMul = (1 + CFG.goldStep * u.gold) * (1 + CFG.soulGold * S.souls) * (rush ? 3 : 1);
+    var goldMul = (1 + CFG.goldStep * u.gold) * (1 + CFG.soulGold * S.souls) * rMul;
     /* 방어력 = (기본 × 강화 배율 + 장착 무기 등급 보너스) × 영혼석 보너스 */
     var defLv = u.def | 0;
     var defTier = CFG.defTier[clamp(wdef.tier | 0, 0, CFG.defTier.length - 1)] || 0;
@@ -2325,6 +2442,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       atk: atk, def: def, defLv: defLv, defTier: defTier, thorn: thorn, bossSec: bossSec,
       aps: aps, interval: 1 / aps, crit: crit, critMul: critMul,
       goldMul: goldMul, compDps: compDps, dps: heroDps + compDps, berserk: berserk, rush: rush,
+      berserkMul: bMul, rushMul: rMul,
       wIndex: wi, wName: wdef.name, wTier: wdef.tier, wMul: wMul, wLv: wlv
     };
   }
@@ -2385,6 +2503,13 @@ function drawWeaponSword(g, id, L, hw, t) {
     for (var j = 0; j < d.auto.length; j++) {
       var a = (o && Array.isArray(o.auto)) ? o.auto[j] : true;
       s.auto.push(typeof a === 'boolean' ? a : true);
+    }
+    /* 스킬 레벨: 없는 세이브는 전부 Lv.1 */
+    s.skLv = [];
+    for (var sl = 0; sl < SKILLS.length; sl++) {
+      var slRaw = (o && Array.isArray(o.skLv)) ? Number(o.skLv[sl]) : 1;
+      if (!isFinite(slRaw) || slRaw < 1) slRaw = 1;
+      s.skLv.push(clamp(Math.floor(slRaw), 1, SK_LV_CAP));
     }
     s.stage = Math.max(1, Math.floor(num(s.stage, 1, 1, 1e6)));
     s.best = Math.max(s.stage, Math.floor(num(s.best, 1, 1, 1e6)));
@@ -2850,15 +2975,17 @@ function drawWeaponSword(g, id, L, hw, t) {
   }
 
   function useSkill(i) {
-    if (sk.cd[i] > 0) return;
     var def = SKILLS[i];
-    sk.cd[i] = def.cd;
-    if (def.dur > 0) sk.act[i] = def.dur;
-    if (i === 0) { toast('💢 광폭화! 공격력 2배'); Sfx.level(); }
-    if (i === 1) { toast('💰 골드 러시! 골드 3배'); Sfx.coin(); }
+    if (!def) return;
+    if (sk.cd[i] > 0) return;
+    var cd = skCdOf(i), dur = skDurOf(i);
+    sk.cd[i] = cd;
+    if (dur > 0) sk.act[i] = dur;
+    if (i === 0) { toast('💢 광폭화! 공격력 ' + skMulTxt(skPower(0))); Sfx.level(); }
+    if (i === 1) { toast('💰 골드 러시! 골드 ' + skMulTxt(skPower(1))); Sfx.coin(); }
     if (i === 2) {
       var st = stats();
-      var dmg = st.atk * 60;
+      var dmg = st.atk * skPower(2);
       var L = layout();
       fx.meteor.push({
         x0: W * 1.08, y0: H * 0.02,
@@ -2867,7 +2994,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       });
       fx.shake = 4;
       Sfx.meteor();
-      toast('☄️ 메테오!');
+      toast('☄️ 메테오! ×' + Math.round(skPower(2)) + '배 피해');
     }
     renderSkills();
   }
@@ -4104,18 +4231,24 @@ function drawWeaponSword(g, id, L, hw, t) {
       var skh = '';
       for (var k = 0; k < SKILLS.length; k++) {
         var s = SKILLS[k];
-        skh += '<div class="card">' +
+        skh += '<div class="card skCard" data-sk="' + k + '">' +
           '<div class="skTop"><div class="skIcon" style="color:' + s.color + '">' + s.icon + '</div>' +
-          '<div style="flex:1;min-width:0"><div class="skName">' + s.name + '</div>' +
-          '<div class="skDesc">' + s.desc + ' · 쿨 ' + s.cd + '초</div></div></div>' +
+          '<div style="flex:1;min-width:0"><div class="skName">' + s.name +
+          '<span class="skLv" id="skLv' + k + '">Lv.1</span></div>' +
+          '<div class="skDesc" id="skDesc' + k + '">-</div></div></div>' +
           '<div class="skRow">' +
           '<button class="skUse" data-act="skill" data-i="' + k + '" id="skUse' + k + '">' +
           '<div class="cdfill" id="skFill' + k + '"></div><span id="skTxt' + k + '">사용 가능</span></button>' +
           '<button class="skAuto" data-act="auto" data-i="' + k + '" id="skAuto' + k + '">🔁 자동</button>' +
           '</div><div class="skAct" id="skAct' + k + '">✔ 효과 발동 중</div>' +
-          '</div>';
+          '<div class="skUpRow">' +
+          '<div class="skUpInfo"><div class="skEff" id="skEff' + k + '">-</div>' +
+          '<div class="skMile" id="skMile' + k + '">-</div></div>' +
+          '<button class="skBuy" data-act="sklv" data-i="' + k + '" id="skBuy' + k + '">Lv.2<i>-</i></button>' +
+          '</div></div>';
       }
-      skh += '<div class="card"><div class="hint">✨ <b>자동</b>을 켜면 쿨타임마다 알아서 씁니다. 방치해도 OK, 손으로 쓰면 더 강하게 느껴집니다.</div></div>';
+      skh += '<div class="card"><div class="hint">✨ <b>강화</b>는 골드로 스킬 레벨을 올립니다. <b>꾹 누르면</b> 연속 강화! 환생하면 스킬 레벨도 Lv.1로 돌아갑니다.</div>' +
+        '<div class="hint" style="margin-top:6px">🔁 <b>자동</b>을 켜면 쿨타임마다 알아서 씁니다. 방치해도 OK, 손으로 쓰면 더 강하게 느껴집니다.</div></div>';
       p.innerHTML = skh;
     } else if (currentTab === 'rank') {
       rankBuild();
@@ -4320,12 +4453,14 @@ function drawWeaponSword(g, id, L, hw, t) {
   function renderSkills() {
     for (var k = 0; k < SKILLS.length; k++) {
       var s = SKILLS[k];
+      var lv = skLvOf(k);
+      var cdMax = skCdOf(k);
       var cd = sk.cd[k];
       var fill = $('skFill' + k);
       var use = $('skUse' + k);
       if (cd > 0.05) {
         setText('skTxt' + k, cd.toFixed(1) + '초');
-        if (fill) fill.style.width = ((1 - cd / s.cd) * 100).toFixed(0) + '%';
+        if (fill) fill.style.width = (cdMax > 0 ? (1 - cd / cdMax) * 100 : 0).toFixed(0) + '%';
         if (use && use.classList) { use.classList.remove('ready'); use.classList.add('off'); }
       } else {
         setText('skTxt' + k, '사용 가능');
@@ -4335,6 +4470,26 @@ function drawWeaponSword(g, id, L, hw, t) {
       var au = $('skAuto' + k);
       if (au && au.classList) { if (S.auto[k]) au.classList.add('on'); else au.classList.remove('on'); }
       setOn('skAct' + k, 'on', sk.act[k] > 0);
+
+      /* 레벨 · 현재 효과 → 다음 레벨 효과 · 강화 비용 */
+      setText('skLv' + k, 'Lv.' + lv);
+      setText('skDesc' + k, skDescTxt(k, lv));
+      var cap = (lv >= SK_LV_CAP);
+      setHTML('skEff' + k, cap
+        ? '<b>' + skEffTxt(k, lv) + '</b> <span class="skCap">최대 레벨</span>'
+        : '지금 <b>' + skEffTxt(k, lv) + '</b> <span class="skArr">→</span> Lv.' + (lv + 1) + ' <b class="nx">' + skEffTxt(k, lv + 1) + '</b>');
+      var nextMile = skNextMileLv(lv);
+      setHTML('skMile' + k, cap
+        ? 'Lv.' + SK_LV_CAP + ' 최대 레벨'
+        : 'Lv.' + nextMile + '에서 <b>' + skBonusTxt(k) + '</b> · ' + (nextMile - lv) + 'Lv 남음');
+      var price = skCostAt(k, lv);
+      if (cap) {
+        setHTML('skBuy' + k, 'MAX<i>상한</i>');
+        setOn('skBuy' + k, 'off', true);
+      } else {
+        setHTML('skBuy' + k, 'Lv.' + (lv + 1) + '<i>' + fmt(price) + '</i>');
+        setOn('skBuy' + k, 'off', S.gold < price);
+      }
     }
   }
 
@@ -4412,6 +4567,29 @@ function drawWeaponSword(g, id, L, hw, t) {
       S.comps[i] = lvl + 1;
       questAdd('upg', 1);
       if (!holdQuiet) Sfx.coin();
+    }
+    save();
+    updateUI();
+    return 1;
+  }
+
+  /* ---- 스킬 레벨업 (골드 강화 · 환생하면 Lv.1로 돌아간다) ---- */
+  function skLevelUp(i) {
+    var d = SKILLS[i];
+    if (!d) return 0;
+    var lv = skLvOf(i);
+    if (lv >= SK_LV_CAP) return 0;
+    var c = skCostAt(i, lv);
+    if (S.gold < c) return 0;
+    if (!Array.isArray(S.skLv)) S.skLv = defaultSkLv();
+    S.gold -= c;
+    S.skLv[i] = lv + 1;
+    questAdd('upg', 1);
+    if (!holdQuiet) {
+      Sfx.level();
+      toast('✨ ' + d.name + ' Lv.' + S.skLv[i] + ' · ' + skEffTxt(i, S.skLv[i]));
+      var L = layout();
+      emitBurst(L.heroX, L.gy - L.heroH * 0.55, d.color, 14, { speed: 1.0 });
     }
     save();
     updateUI();
@@ -4509,6 +4687,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     S.up = { atk: 0, def: 0, crit: 0, critDmg: 0, spd: 0, gold: 0 };
     S.comps = [0, 0, 0, 0, 0];
     mon = null; boss = null; gateT = 0; spawnT = 0.4;
+    S.skLv = defaultSkLv();          // 스킬 레벨도 골드 성장 요소라 초기화
     for (var i = 0; i < 3; i++) { sk.cd[i] = 0; sk.act[i] = 0; }
     fx.meteor = []; fx.after = []; fx.boom = [];
     fx.atkAnim = null; fx.pend = [];
@@ -5288,6 +5467,9 @@ function drawWeaponSword(g, id, L, hw, t) {
       if (act === 'wlv') {
         return { kind: 'wlv', key: '', n: 1, idx: parseInt(t.getAttribute('data-i'), 10) || 0, el: t };
       }
+      if (act === 'sklv') {
+        return { kind: 'sklv', key: '', n: 1, idx: parseInt(t.getAttribute('data-i'), 10) || 0, el: t };
+      }
       if (act) return null;   // 스킬·환생 등 다른 버튼은 대상 아님
       t = t.parentNode;
     }
@@ -5298,6 +5480,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (hold.kind === 'up') return buyUp(hold.key, hold.n) | 0;
     if (hold.kind === 'comp') return buyComp(hold.idx) ? 1 : 0;
     if (hold.kind === 'wlv') return weaponUpgrade(hold.idx) | 0;
+    if (hold.kind === 'sklv') return skLevelUp(hold.idx) | 0;
     return 0;
   }
 
@@ -5332,6 +5515,12 @@ function drawWeaponSword(g, id, L, hw, t) {
       var wl = Math.max(1, S.weap.lv[hold.idx] | 0);
       if (wl >= WLV_CAP) return false;
       return S.gold >= weaponUpCost(hold.idx, wl);
+    }
+    if (hold.kind === 'sklv') {
+      if (!SKILLS[hold.idx]) return false;
+      var slv = skLvOf(hold.idx);
+      if (slv >= SK_LV_CAP) return false;
+      return S.gold >= skCostAt(hold.idx, slv);
     }
     return false;
   }
@@ -5500,6 +5689,8 @@ function drawWeaponSword(g, id, L, hw, t) {
           weaponBuy(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'wlv') {
           weaponUpgrade(parseInt(t.getAttribute('data-i'), 10));
+        } else if (act === 'sklv') {
+          skLevelUp(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'weq') {
           weaponEquip(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'qclaim') {
@@ -5719,6 +5910,10 @@ function drawWeaponSword(g, id, L, hw, t) {
     CFG: CFG, UPS: UPS, COMPS: COMPS, SKILLS: SKILLS, MON_KINDS: MON_KINDS,
     stats: stats, update: update, monHpOf: monHpOf, monGoldOf: monGoldOf,
     buyUp: buyUp, buyComp: buyComp, doRebirth: doRebirth, useSkill: useSkill,
+    SK_LV_CAP: SK_LV_CAP, SK_LV_MILE: SK_LV_MILE,
+    skLvOf: skLvOf, skPower: skPower, skPowerAt: skPowerAt, skCost: skCost, skCostAt: skCostAt,
+    skCdOf: skCdOf, skCdAt: skCdAt, skDurOf: skDurOf, skDurAt: skDurAt, skMile: skMile,
+    skEffTxt: skEffTxt, skDescTxt: skDescTxt, skLevelUp: skLevelUp, defaultSkLv: defaultSkLv,
     startBoss: startBoss, spawnMonster: spawnMonster, save: save, load: load,
     WEAPONS: WEAPONS, TIERS: TIERS, QUESTS: QUESTS, HUES: HUES, WLV_CAP: WLV_CAP, WLV_STEP: WLV_STEP,
     weaponMul: weaponMul, weaponDef: weaponDef, tierOf: tierOf, weaponPal: weaponPal, weaponTier: weaponTier,
