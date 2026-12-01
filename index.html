@@ -287,6 +287,46 @@
   }
   #panel::-webkit-scrollbar{width:0; height:0;}
 
+  /* ================= 하단 패널 접기 / 펼치기 ================= */
+  #bottom{transition:height .34s cubic-bezier(.22,.72,.24,1); will-change:height;}
+  #panelHandle{
+    flex:0 0 auto; height:26px; width:100%; margin:0; padding:0;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    border:0; background:transparent; font-family:inherit;
+    font-size:9.5px; font-weight:900; letter-spacing:-.2px; color:#9d93bd;
+    border-radius:20px 20px 0 0;
+  }
+  #panelHandle .grip{
+    width:36px; height:3px; border-radius:99px; background:rgba(255,255,255,.2);
+    box-shadow:0 0 8px rgba(169,123,255,.45); transition:background .2s, box-shadow .2s;
+  }
+  #panelHandle:active{background:rgba(255,255,255,.05);}
+  #app.panelCollapsed #bottom{min-height:0; max-height:none; border-top-color:rgba(255,212,121,.22);}
+  #app.panelCollapsed #panelHandle .grip{
+    background:rgba(255,212,121,.62); box-shadow:0 0 10px rgba(255,190,80,.6);
+  }
+  #app.panelCollapsed #panel{
+    padding-top:0; padding-bottom:0; opacity:0; pointer-events:none; overflow:hidden;
+    transition:opacity .2s;
+  }
+  #app.panelCollapsed #stageView{min-height:0;}
+
+  /* 장비 탭 — 등급 머리 */
+  .wLegend{font-size:10px; color:var(--dim); margin:1px 4px 8px; letter-spacing:-.1px;}
+  .wLegend b{color:var(--gold); font-weight:900;}
+  .wGroup{
+    display:flex; align-items:center; gap:7px; margin:7px 3px 7px; padding:6px 10px;
+    border-radius:11px; font-size:11px; font-weight:900; letter-spacing:-.2px;
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015));
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .wGroup.folded{opacity:.8;}
+  .wGroup:active{background:rgba(255,255,255,.11);}
+  .wgDot{width:7px; height:7px; flex:0 0 auto; border-radius:50%; box-shadow:0 0 8px currentColor;}
+  .wGroup .wgCnt{margin-left:auto; font-size:9.5px; color:#8b82a8; font-variant-numeric:tabular-nums;}
+  .wGroup .wgArrow{font-size:10px; color:#b7a5ec; width:10px; text-align:center;}
+
   /* ================= 공용 카드 ================= */
   .card{
     position:relative; border-radius:16px; padding:11px 12px; margin-bottom:9px;
@@ -338,7 +378,7 @@
   .stChip.gold{border-color:rgba(255,212,121,.22);}
   .stChip.gold b{color:var(--gold);}
 
-  .up .upTop{display:flex; align-items:center; gap:10px;}
+  .up .upTop{display:flex; align-items:center; gap:9px;}
   .up .ico{
     width:36px; height:36px; flex:0 0 auto; border-radius:11px; font-size:18px;
     display:flex; align-items:center; justify-content:center;
@@ -356,6 +396,27 @@
   }
   .upDesc{font-size:10.5px; color:var(--dim); margin-top:7px; line-height:1.4;}
   .upBtns{display:flex; gap:6px; margin-top:8px;}
+
+  /* ---- 강화 카드: 한 화면에 최대한 많이 들어가게 슬림하게 ---- */
+  #panel .card.up{padding:5px 8px 6px; margin-bottom:4px; border-radius:13px;}
+  #panel .card.up .upTop{gap:6px;}
+  #panel .card.up .ico{
+    width:22px; height:22px; border-radius:8px; font-size:12px;
+    box-shadow:0 0 0 1px rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  #panel .card.up .upMid{display:flex; align-items:baseline; gap:5px; min-width:0;}
+  #panel .card.up .upName{flex:0 0 auto; font-size:11px; letter-spacing:-.4px; line-height:1.15;}
+  #panel .card.up .upLv{font-size:8.5px; padding:0 5px 1px; letter-spacing:-.1px; line-height:1.4;}
+  #panel .card.up .upDesc{
+    flex:1 1 auto; min-width:0; font-size:8.5px; margin-top:0; line-height:1.2;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  #panel .card.up .upBtns{gap:4px; margin-top:3px;}
+  #panel .card.up .buy{
+    padding:2px 3px 3px; border-radius:8px; font-size:9px; gap:0; line-height:1.1;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 2px 5px rgba(0,0,0,.3);
+  }
+  #panel .card.up .buy i{font-size:8px; line-height:1.05;}
 
   .buy{
     position:relative; flex:1; min-width:0; padding:7px 4px 6px; border-radius:11px;
@@ -616,6 +677,31 @@
   .qReward{font-size:10px; color:var(--dim); margin-top:3px; font-variant-numeric:tabular-nums;}
   .qReward b{color:var(--gold); font-weight:900;}
   .qReward i{font-style:normal; color:#c7a4ff; font-weight:900;}
+  /* 퀘스트 맨 아래 — 보상 모두 받기 */
+  .qAll{display:flex; align-items:center; gap:10px;
+    background:
+      radial-gradient(130% 150% at 0% 0%, rgba(255,212,121,.14), transparent 60%) padding-box,
+      linear-gradient(160deg, rgba(54,42,96,.6), rgba(16,12,32,.86)) padding-box,
+      linear-gradient(150deg, rgba(255,212,121,.4), rgba(169,123,255,.2), rgba(111,227,255,.18)) border-box;}
+  .qAllMid{flex:1; min-width:0;}
+  .qAllT{font-size:12.5px; font-weight:900; letter-spacing:-.3px;}
+  .qAllS{font-size:10px; color:var(--dim); margin-top:3px; font-variant-numeric:tabular-nums;}
+  .qAllS b{color:#7ef5b6; font-weight:900;}
+  .qAllBtn{
+    flex:0 0 auto; min-width:92px; padding:9px 12px; border-radius:11px; border:1px solid rgba(255,212,121,.45);
+    font-family:inherit; font-size:11px; font-weight:900; color:#2a1602; letter-spacing:-.3px;
+    background:linear-gradient(180deg,#ffe9ae,#ffd479 42%,#e8a53a);
+    box-shadow:0 0 14px rgba(255,180,60,.32), inset 0 1px 0 rgba(255,255,255,.7);
+    display:flex; flex-direction:column; align-items:center; gap:1px;
+  }
+  .qAllBtn i{font-style:normal; font-size:9.5px; font-weight:900; color:#7a4a08; opacity:.92; font-variant-numeric:tabular-nums;}
+  .qAllBtn.off{
+    color:#8b82a8; border-color:rgba(255,255,255,.1);
+    background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06); opacity:.72;
+  }
+  .qAllBtn.off i{color:#6f6788;}
+  .qAllBtn:active{transform:scale(.97);}
   .qBarWrap{
     height:7px; margin-top:8px; border-radius:99px; overflow:hidden; background:rgba(0,0,0,.45);
     box-shadow:inset 0 1px 2px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.05);
@@ -911,6 +997,9 @@
   </section>
 
   <div id="bottom">
+    <button id="panelHandle" aria-expanded="true" aria-label="하단 창 내리기·올리기">
+      <span class="grip"></span><span class="htxt" id="panelHandleTxt">🔽 창 내리기</span>
+    </button>
     <nav id="tabs">
       <button class="tab active" data-tab="up">
         <svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l6 6-3 1-4-4 1-3z"/><path d="M13.5 7.5L4 17v3h3l9.5-9.5"/><path d="M4 20l2.5-2.5"/></svg>
@@ -955,39 +1044,33 @@
      ========================================================= */
   var $ = function (id) { return document.getElementById(id); };
   var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
-  var UNITS = [[1e16, '경'], [1e12, '조'], [1e8, '억'], [1e4, '만']];
+  var UNITS = [[1e20, '해'], [1e16, '경'], [1e12, '조'], [1e8, '억'], [1e4, '만']];
 
-  function fmt(n) {
-    n = Math.floor(n);
-    if (!isFinite(n)) return '∞';
-    if (n < 0) return '0';
-    if (n < 10000) return String(n);
-    for (var i = 0; i < UNITS.length; i++) {
-      var v = UNITS[i][0], u = UNITS[i][1];
-      if (n >= v) {
-        var x = n / v;
-        var s = x >= 1000 ? Math.floor(x).toLocaleString('ko-KR')
-          : x >= 100 ? x.toFixed(0)
-          : x >= 10 ? x.toFixed(1)
-          : x.toFixed(2);
-        return s + u;
-      }
-    }
-    return String(n);
+  /* 짧은 숫자 — 9999까지는 그대로, 그 위로는 최대 네댓 글자로 끊는다.
+     1.2만 / 12.3만 / 123만 / 1.2억 / 12.3조 / 1.2경  (소수는 한 자리까지, 0.0 은 버림) */
+  function fmtMant(x) {
+    if (x >= 100) return String(Math.round(x));
+    var s = (Math.round(x * 10) / 10).toFixed(1);
+    return s.replace(/\.0$/, '');
   }
-  /* 몸통 위 미니 체력바용 짧은 숫자 (120 / 1.2K / 12만) */
-  function fmtHp(n) {
-    n = Math.max(0, Math.floor(Number(n) || 0));
+  function fmt(n) {
+    n = Math.floor(Number(n));
+    if (!isFinite(n)) return '∞';
+    if (n <= 0) return '0';
     if (n < 10000) return String(n);
-    for (var i = 0; i < UNITS.length; i++) {
-      var v = UNITS[i][0], u = UNITS[i][1];
-      if (n >= v) {
-        var x = n / v;
-        var s = x >= 100 ? String(Math.round(x)) : x.toFixed(1);
-        return s.replace(/\.0$/, '') + u;
-      }
+    var i = 0;
+    while (i < UNITS.length - 1 && n < UNITS[i][0]) i++;
+    var s = fmtMant(n / UNITS[i][0]);
+    /* 반올림이 10000을 넘으면 위 단위로 올려 항상 짧게 유지 (9999.9만 → 1억) */
+    while (Number(s) >= 10000 && i > 0) {
+      i--;
+      s = fmtMant(n / UNITS[i][0]);
     }
-    return String(n);
+    return s + UNITS[i][1];
+  }
+  /* 몸통 위 미니 체력바용 짧은 숫자 (120 / 1.2만) */
+  function fmtHp(n) {
+    return fmt(Math.max(0, Math.floor(Number(n) || 0)));
   }
   function fmtTime(sec) {
     sec = Math.floor(sec);
@@ -1083,20 +1166,10 @@
   };
 
 /*<<<SWORD_ART_BEGIN>>>*/
-/* 장착 무기 9종 — 캐릭터 손에 든 검 벡터 렌더러
+/* 장착 무기 24종(6등급 × 1~4등급) — 캐릭터 손에 든 검 벡터 렌더러
    좌표계: 검 손잡이(가드) 기준점이 (0,0), 칼날은 +x 방향, 폭은 y(-hw..+hw).
-   L = 칼날 길이(px), hw = 칼날 반폭(px), t = 애니메이션 시간(초) */
-var SWORD_STYLE = [
-  { len: 0.78, thick: 1.34 },   /* 0 낡은 나무검 */
-  { len: 0.94, thick: 0.90 },   /* 1 단단한 쇠검 */
-  { len: 1.02, thick: 1.24 },   /* 2 기사단 강철검 */
-  { len: 1.06, thick: 0.82 },   /* 3 미스릴 소드 */
-  { len: 1.10, thick: 1.10 },   /* 4 다이아몬드검 */
-  { len: 1.18, thick: 1.16 },   /* 5 화염 룬블레이드 */
-  { len: 1.22, thick: 1.02 },   /* 6 뇌전 마검 */
-  { len: 1.28, thick: 1.42 },   /* 7 드래곤 슬레이어 */
-  { len: 1.34, thick: 1.32 }    /* 8 심연의 신화검 */
-];
+   L = 칼날 길이(px), hw = 칼날 반폭(px), t = 애니메이션 시간(초)
+   무기마다 칼날 형태 · 금속 색 · 가드 · 새김 · 오라를 따로 가진다. */
 
 function rgbaHex(hex, a) {
   var n = parseInt(hex.slice(1), 16);
@@ -1150,7 +1223,7 @@ function wPath(g, L, hw, o) {
   }
   for (var j = n; j >= 1; j--) {
     var u2 = (j / n) * ts;
-    g.lineTo(L * u2, edgeH(u2, j + (edge === 'j' || edge === 'sc' ? 1 : 0)) * (edge === 'w' ? 1 : 1));
+    g.lineTo(L * u2, edgeH(u2, j + (edge === 'j' || edge === 'sc' ? 1 : 0)));
   }
   g.lineTo(0, hw);
   g.closePath();
@@ -1239,9 +1312,9 @@ function wSpark(g, x, y, r, a) {
   g.restore();
 }
 
-/* ── 공통 디테일 파트 (9종 공용) ─────────────────
+/* ── 공통 디테일 파트 (24종 공용) ─────────────────
    윤곽 · 양날 베벨 · 흐르는 반사광 · 손잡이/폼멜.
-   칼날 형태(o)는 각 무기 함수와 WOUT 표가 같은 값을 쓴다. */
+   칼날 형태(o)는 각 무기의 shape 와 WOUT 표가 같은 값을 쓴다. */
 
 /* 칼날 실루엣을 따라 도는 어두운 윤곽 — 몸·배경과 분리해 또렷하게 */
 function wContour(g, L, hw, o) {
@@ -1416,546 +1489,522 @@ function wEtch(g, L, hw, o, col, t, n) {
   g.restore();
 }
 
-/* 무기별 재질 팔레트: 베벨·스펙큘러·그립·폼멜 */
-var WSKIN = [
-  /* 0 낡은 나무검 */ { bevel: 'rgba(255,236,196,0.12)', shade: 'rgba(28,15,5,.42)', edge: 'rgba(255,244,214,.8)',
-    spec: 'rgba(255,240,205,0.18)', grip0: '#241608', grip1: '#6d4c2b', wrap: 'rgba(16,9,4,.85)',
-    pom0: '#54401f', pom1: '#c9a778', pomEdge: 'rgba(255,230,186,.45)' },
-  /* 1 단단한 쇠검 */ { bevel: 'rgba(255,255,255,0.17)', shade: 'rgba(16,22,28,.45)', edge: 'rgba(255,255,255,.95)',
-    spec: 'rgba(255,255,255,0.21)', grip0: '#232a30', grip1: '#5d6873', wrap: 'rgba(8,12,16,.8)',
-    pom0: '#4a545e', pom1: '#cdd8e2', pomEdge: 'rgba(230,242,255,.5)' },
-  /* 2 기사단 강철검 */ { bevel: 'rgba(255,255,255,0.19)', shade: 'rgba(20,30,40,.42)', edge: 'rgba(255,255,255,.98)',
-    spec: 'rgba(255,255,255,0.23)', grip0: '#1d2a33', grip1: '#3f5a48', wrap: 'rgba(10,18,14,.82)',
-    pom0: '#5b6a76', pom1: '#e2ecf6', pomEdge: 'rgba(240,224,160,.6)' },
-  /* 3 미스릴 소드 */ { bevel: 'rgba(190,248,255,0.19)', shade: 'rgba(10,40,52,.42)', edge: 'rgba(240,255,255,.98)',
-    spec: 'rgba(200,250,255,0.23)', grip0: '#16323c', grip1: '#3f8fa8', wrap: 'rgba(8,24,30,.8)',
-    pom0: '#2f6d80', pom1: '#c8f2fd', pomEdge: 'rgba(200,245,255,.6)' },
-  /* 4 다이아몬드검 */ { bevel: 'rgba(255,255,255,0.23)', shade: 'rgba(40,80,96,.34)', edge: 'rgba(255,255,255,1)',
-    spec: 'rgba(255,255,255,0.26)', grip0: '#2a4a58', grip1: '#8fd8ef', wrap: 'rgba(12,30,38,.78)',
-    pom0: '#4f8ea4', pom1: '#f2feff', pomEdge: 'rgba(230,252,255,.7)' },
-  /* 5 화염 룬블레이드 */ { bevel: 'rgba(255,214,140,0.17)', shade: 'rgba(60,12,4,.45)', edge: 'rgba(255,236,180,.95)',
-    spec: 'rgba(255,226,150,0.21)', grip0: '#2c0f06', grip1: '#7a2a0c', wrap: 'rgba(24,6,2,.82)',
-    pom0: '#71230a', pom1: '#ffb85c', pomEdge: 'rgba(255,180,90,.65)' },
-  /* 6 뇌전 마검 */ { bevel: 'rgba(255,246,190,0.17)', shade: 'rgba(44,28,4,.44)', edge: 'rgba(255,252,220,.95)',
-    spec: 'rgba(255,248,200,0.22)', grip0: '#2b1e06', grip1: '#7a5a16', wrap: 'rgba(22,15,3,.82)',
-    pom0: '#6a4c10', pom1: '#ffe08a', pomEdge: 'rgba(255,220,120,.6)' },
-  /* 7 드래곤 슬레이어 */ { bevel: 'rgba(226,196,130,0.14)', shade: 'rgba(14,18,24,.5)', edge: 'rgba(255,236,180,.9)',
-    spec: 'rgba(255,236,190,0.19)', grip0: '#181c22', grip1: '#4a3a22', wrap: 'rgba(10,8,4,.85)',
-    pom0: '#5c4a24', pom1: '#e8c884', pomEdge: 'rgba(240,200,110,.6)' },
-  /* 8 심연의 신화검 */ { bevel: 'rgba(255,180,235,0.15)', shade: 'rgba(20,2,30,.5)', edge: 'rgba(255,225,250,.98)',
-    spec: 'rgba(255,200,245,0.23)', grip0: '#1c0828', grip1: '#5b1a8c', wrap: 'rgba(12,2,20,.85)',
-    pom0: '#5a1a7a', pom1: '#ff8ecb', pomEdge: 'rgba(255,140,200,.65)' }
-];
-
-/* 칼날 형태 표 (각 wS* 의 o 와 같은 값) — 윤곽·베벨용 */
-var WOUT = [
-  { taper: 0.3, tipStart: 0.86, tipHalf: 0.62, tip: 'point' },
-  { taper: 0.44, tipStart: 0.86, tipHalf: 0.8, tip: 'point' },
-  { taper: 0.34, tipStart: 0.88, tipHalf: 0.75, tip: 'chisel' },
-  { taper: 0.58, tipStart: 0.80, tipHalf: 0.55, tip: 'point' },
-  { taper: 0.38, tipStart: 0.86, tipHalf: 0.7, tip: 'point' },
-  { edge: 'w', amp: 0.17, freq: 3.0, taper: 0.46, tipStart: 0.88, tipHalf: 0.6, tip: 'point' },
-  { edge: 'j', amp: 0.13, taper: 0.38, tipStart: 0.9, tipHalf: 0.6, tip: 'point' },
-  { edge: 'sc', amp: 0.13, taper: 0.28, tipStart: 0.9, tipHalf: 0.85, tip: 'point' },
-  { taper: 0.4, tipStart: 0.86, tipHalf: 0.7, tip: 'point' }
-];
-
-/* ── 0. 낡은 나무검 ───────────────────────────── */
-function wS0(g, L, hw, t) {
-  var o = { taper: 0.3, tipStart: 0.86, tipHalf: 0.62, tip: 'point' };
-  wPath(g, L, hw, o);
-  g.fillStyle = wSteelGrad(g, hw, [
-    [0, '#120a03'], [0.1, '#3b2511'], [0.26, '#66462a'],
-    [0.42, '#8a6238'], [0.56, '#5c4024'], [0.8, '#271708'], [1, '#100901']
-  ]);
-  g.fill();
-  /* 나뭇결 */
-  g.lineWidth = 1.1;
-  g.strokeStyle = 'rgba(38,22,8,.62)';
-  for (var i = 0; i < 3; i++) {
-    var yy = -hw * 0.5 + i * hw * 0.46;
-    g.beginPath();
-    g.moveTo(L * 0.03, yy);
-    g.quadraticCurveTo(L * 0.42, yy + (i === 1 ? 1.6 : -1.4), L * 0.92, yy * 0.18);
-    g.stroke();
-  }
-  /* 밝은 결 */
-  g.strokeStyle = 'rgba(238,202,148,.22)';
-  g.lineWidth = 1.4;
-  g.beginPath(); g.moveTo(L * 0.05, -hw * 0.7); g.lineTo(L * 0.9, -hw * 0.42); g.stroke();
-  /* 옹이 */
-  g.fillStyle = 'rgba(32,18,6,.9)';
-  g.beginPath(); g.arc(L * 0.32, hw * 0.24, hw * 0.22, 0, 6.283); g.fill();
-  /* 패인 흠 (날 이 빠진 자리) */
-  g.fillStyle = 'rgba(24,13,4,.92)';
-  g.beginPath(); g.moveTo(L * 0.2, -hw * 0.95); g.lineTo(L * 0.3, -hw * 1.0); g.lineTo(L * 0.25, -hw * 0.3); g.closePath(); g.fill();
-  g.beginPath(); g.moveTo(L * 0.54, hw * 1.0); g.lineTo(L * 0.64, hw * 0.9); g.lineTo(L * 0.59, hw * 0.3); g.closePath(); g.fill();
-  /* 철제 테 (칼날이 쪼개지지 않게 두른 띠) */
-  for (var bnd = 0; bnd < 2; bnd++) {
-    var bu = 0.085 + bnd * 0.075, bx = L * bu, bwd = L * 0.026;
-    var bh = wHalf(hw, bu, 0.3);
-    g.beginPath();
-    g.moveTo(bx, -bh * 1.03); g.lineTo(bx + bwd, -bh * 0.96);
-    g.lineTo(bx + bwd, bh * 0.96); g.lineTo(bx, bh * 1.03);
-    g.closePath();
-    var bg = g.createLinearGradient(0, -bh, 0, bh);
-    bg.addColorStop(0, '#2a2116'); bg.addColorStop(0.42, '#7a6750'); bg.addColorStop(1, '#241b12');
-    g.fillStyle = bg; g.fill();
-    g.strokeStyle = 'rgba(236,216,176,.55)'; g.lineWidth = 0.6; g.stroke();
-    g.fillStyle = 'rgba(246,235,208,.9)';
-    g.beginPath(); g.arc(bx + bwd * 0.5, 0, 0.75, 0, 6.283); g.fill();
-  }
-  /* 칼자루 쪽에 새긴 표식 */
-  g.strokeStyle = 'rgba(22,12,4,.8)'; g.lineWidth = 0.95;
-  g.beginPath(); g.moveTo(L * 0.4, -hw * 0.46); g.lineTo(L * 0.48, hw * 0.38); g.stroke();
-  g.beginPath(); g.moveTo(L * 0.48, -hw * 0.42); g.lineTo(L * 0.4, hw * 0.34); g.stroke();
-  /* 붕대 감은 가드 목 */
-  wCollar(g, hw, '#5c3f22', '#dcc79e', 2.0);
-  g.strokeStyle = 'rgba(66,47,26,.85)'; g.lineWidth = 0.9;
-  for (var b = 0; b < 3; b++) {
-    g.beginPath(); g.moveTo(0.4 + b * 1.5, -hw - 1.9); g.lineTo(1.5 + b * 1.5, hw + 1.9); g.stroke();
-  }
-  /* 철제 십자 가드 + 못 */
-  g.beginPath();
-  g.moveTo(-3.6, -hw - 6.4); g.lineTo(1.4, -hw - 3.2);
-  g.lineTo(1.4, hw + 3.2); g.lineTo(-3.6, hw + 6.4);
-  g.quadraticCurveTo(-5.6, 0, -3.6, -hw - 6.4);
-  g.closePath();
-  var gg0 = g.createLinearGradient(-5.6, -hw - 6, 1.4, hw + 6);
-  gg0.addColorStop(0, '#201a12'); gg0.addColorStop(0.45, '#6d5c46'); gg0.addColorStop(1, '#1c160f');
-  g.fillStyle = gg0; g.fill();
-  g.strokeStyle = 'rgba(240,228,196,.45)'; g.lineWidth = 0.8; g.stroke();
-  for (var rv = 0; rv < 2; rv++) {
-    var ry = (rv ? 1 : -1) * (hw + 4.0);
-    g.fillStyle = 'rgba(236,226,200,.92)';
-    g.beginPath(); g.arc(-1.6, ry, 0.85, 0, 6.283); g.fill();
-    g.fillStyle = 'rgba(60,48,32,.9)';
-    g.beginPath(); g.arc(-1.6, ry, 0.34, 0, 6.283); g.fill();
-  }
-}
-
-/* ── 1. 단단한 쇠검 ───────────────────────────── */
-function wS1(g, L, hw, t) {
-  var o = { taper: 0.44, tipStart: 0.86, tipHalf: 0.8, tip: 'point' };
-  wPath(g, L, hw, o);
-  g.fillStyle = wSteelGrad(g, hw, [
-    [0, '#3a444d'], [0.1, '#8e9ca8'], [0.3, '#eef6fc'], [0.44, '#c3d2de'],
-    [0.6, '#93a1ad'], [0.82, '#525d67'], [1, '#2f373e']
-  ]);
-  g.fill();
-  /* 홈(fuller) */
-  g.strokeStyle = 'rgba(58,70,82,.5)'; g.lineWidth = hw * 0.30;
-  g.beginPath(); g.moveTo(L * 0.05, -hw * 0.06); g.lineTo(L * 0.72, -hw * 0.02); g.stroke();
-  g.strokeStyle = 'rgba(14,20,26,.45)'; g.lineWidth = 0.9;
-  g.beginPath(); g.moveTo(L * 0.06, 0.6); g.lineTo(L * 0.72, 0.4); g.stroke();
-  wEdgeLine(g, L, hw, o, '#ffffff', 1.1, 0.7);
-  wCollar(g, hw, '#2c343b', '#a3b2bf', 2.4);
-  /* 철제 십자 가드 */
-  g.fillStyle = '#57616b';
-  g.beginPath();
-  g.moveTo(-3.2, -hw - 5.4); g.lineTo(0.6, -hw - 4.2); g.lineTo(0.6, hw + 4.2); g.lineTo(-3.2, hw + 5.4);
-  g.closePath(); g.fill();
-  g.fillStyle = 'rgba(226,238,248,.4)';
-  g.beginPath(); g.moveTo(-3.2, -hw - 5.4); g.lineTo(0.6, -hw - 4.2); g.lineTo(0.6, -hw * 0.2); g.lineTo(-3.2, -hw * 0.5); g.closePath(); g.fill();
-}
-
-/* ── 2. 기사단 강철검 ─────────────────────────── */
-function wS2(g, L, hw, t) {
-  var o = { taper: 0.34, tipStart: 0.88, tipHalf: 0.75, tip: 'chisel' };
-  wPath(g, L, hw, o);
-  g.fillStyle = wSteelGrad(g, hw, [
-    [0, '#333e48'], [0.1, '#7d90a0'], [0.28, '#d7e6f2'], [0.44, '#93a7b7'],
-    [0.6, '#e9f4fb'], [0.84, '#6a7f90'], [1, '#2e3842']
-  ]);
-  g.fill();
-  /* 중앙 능선 */
-  g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1.3;
-  g.beginPath(); g.moveTo(L * 0.04, -hw * 0.16); g.lineTo(L * 0.86, -hw * 0.1); g.stroke();
-  g.strokeStyle = 'rgba(22,32,42,.45)'; g.lineWidth = 1.0;
-  g.beginPath(); g.moveTo(L * 0.04, hw * 0.24); g.lineTo(L * 0.84, hw * 0.18); g.stroke();
-  wEdgeLine(g, L, hw, o, '#efffff', 1.2, 0.65);
-  /* 날개형 가드 */
-  wGuard(g, hw, 7.2, 2.4, 0.62, '#6b7986', 'rgba(224,208,148,.85)');
-  /* 가드 초록 보석 (하이라이트 포함) */
-  wGem(g, 0.7, 0, 1.85, '#0d5c36', '#8dffc8', 'rgba(80,255,170,.5)');
-  /* 금장 새김 */
+/* ── 무기별 디테일: 칼날 새김 ───────────────────── */
+function wMark(g, L, hw, t, a) {
+  var mk = a.mk || '', col = a.mkc || 'rgba(255,255,255,.4)';
+  var o = a.sh, ts = o.tipStart == null ? 0.86 : o.tipStart, tp = o.taper == null ? 0.35 : o.taper;
+  var i, u, x, h;
+  if (mk === 'none') return;
   g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.strokeStyle = 'rgba(246,222,150,.8)';
-  g.lineWidth = 0.85;
-  g.beginPath(); g.moveTo(L * 0.06, -hw * 0.55); g.lineTo(L * 0.78, -hw * 0.46); g.stroke();
-  g.beginPath(); g.moveTo(L * 0.06, hw * 0.62); g.lineTo(L * 0.66, hw * 0.54); g.stroke();
-  /* 리카소 금테 */
-  g.strokeStyle = 'rgba(246,214,132,.9)';
-  g.lineWidth = 1.1;
-  g.beginPath(); g.moveTo(L * 0.045, -hw * 0.9); g.lineTo(L * 0.045, hw * 0.9); g.stroke();
-  g.restore();
-  wCollar(g, hw, '#48535e', '#bccbd8', 2.0);
-}
-
-/* ── 3. 미스릴 소드 ───────────────────────────── */
-function wS3(g, L, hw, t) {
-  var p = 0.7 + 0.3 * Math.sin(t * 2.6);
-  wAura(g, L, hw, '#6fe4ff', 0.9, t, 2.6);
-  var o = { taper: 0.58, tipStart: 0.80, tipHalf: 0.55, tip: 'point' };
-  wPath(g, L, hw, o);
-  g.fillStyle = wSteelGrad(g, hw, [
-    [0, '#3f7488'], [0.12, '#a2e6f9'], [0.32, '#f4feff'], [0.46, '#bfe9f7'],
-    [0.64, '#79cde7'], [0.86, '#3b7890'], [1, '#27525f']
-  ]);
-  g.fill();
-  /* 룬 라인 */
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.strokeStyle = 'rgba(110,230,255,' + (0.12 + 0.14 * p) + ')';
-  g.lineWidth = 3.6;
-  g.beginPath(); g.moveTo(L * 0.08, 0); g.lineTo(L * 0.66, 0); g.stroke();
-  g.strokeStyle = 'rgba(190,248,255,' + (0.6 + 0.35 * p) + ')';
-  g.lineWidth = 1.3;
-  g.beginPath(); g.moveTo(L * 0.08, 0); g.lineTo(L * 0.66, 0); g.stroke();
-  /* 룬 글리프 */
-  g.strokeStyle = 'rgba(200,250,255,' + (0.6 + 0.3 * p) + ')';
-  g.lineWidth = 0.95;
-  for (var i = 0; i < 4; i++) {
-    var x = L * (0.15 + i * 0.14);
+  if (mk === 'grain') {
+    g.strokeStyle = col; g.lineWidth = 0.7;
+    for (i = 0; i < 5; i++) {
+      u = 0.1 + i * 0.16;
+      x = L * u; h = wHalf(hw, u, tp);
+      g.beginPath();
+      g.moveTo(x, -h * 0.8);
+      g.quadraticCurveTo(x + L * 0.05, 0, x, h * 0.8);
+      g.stroke();
+    }
+  } else if (mk === 'notch') {
+    g.fillStyle = col;
+    for (i = 0; i < 6; i++) {
+      u = 0.14 + i * 0.12;
+      x = L * u; h = wHalf(hw, u, tp) * 0.72;
+      g.beginPath();
+      g.moveTo(x, -h); g.lineTo(x + L * 0.022, -h + hw * 0.16); g.lineTo(x, -h + hw * 0.34);
+      g.closePath(); g.fill();
+    }
+  } else if (mk === 'rune') {
+    wEtch(g, L, hw, o, col, t, 5);
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 0.35 + 0.25 * Math.abs(Math.sin(t * 1.9));
+    wEtch(g, L, hw, o, col, t, 5);
+  } else if (mk === 'crack') {
+    g.strokeStyle = col; g.lineWidth = 0.9;
+    g.globalAlpha = 0.55 + 0.35 * Math.abs(Math.sin(t * 1.7));
     g.beginPath();
-    g.moveTo(x, -hw * 0.46); g.lineTo(x + hw * 0.36, -hw * 0.1);
-    g.lineTo(x, hw * 0.4); g.lineTo(x + hw * 0.32, hw * 0.58);
-    g.stroke();
-  }
-  g.restore();
-  wEdgeLine(g, L, hw, o, '#ffffff', 0.95, 0.75);
-  wCollar(g, hw, '#2b6478', '#c8f2fd', 1.7);
-  /* 초승달 가드 */
-  g.strokeStyle = '#9fe6f7'; g.lineWidth = 1.8;
-  g.beginPath(); g.moveTo(-3.0, -hw - 5.0); g.quadraticCurveTo(2.0, -hw - 1.4, -3.0, hw + 5.0); g.stroke();
-  g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = 0.7; g.stroke();
-}
-
-/* ── 4. 다이아몬드검 ──────────────────────────── */
-function wS4(g, L, hw, t) {
-  wAura(g, L, hw, '#cdf2ff', 0.85, t, 2.2);
-  var o = { taper: 0.38, tipStart: 0.86, tipHalf: 0.7, tip: 'point' };
-  wPath(g, L, hw, o);
-  g.fillStyle = wSteelGrad(g, hw, [
-    [0, '#4b8499'], [0.1, '#a9e2f6'], [0.26, '#ffffff'], [0.42, '#d9f2fd'],
-    [0.54, '#ffffff'], [0.72, '#9ad6ec'], [0.9, '#5f9db4'], [1, '#3d6878']
-  ]);
-  g.fill();
-  /* 크리스탈 면 — 대각으로 갈라진 결정 */
-  var A = [0.0, 0.24, 0.5, 0.74, 0.92];
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  for (var i = 0; i < 4; i++) {
-    var x0 = L * A[i], x1 = L * A[i + 1];
-    g.fillStyle = i % 2 ? 'rgba(120,215,255,.30)' : 'rgba(255,255,255,.20)';
-    g.beginPath();
-    g.moveTo(x0, -wHalf(hw, A[i], 0.38)); g.lineTo(x1, -wHalf(hw, A[i + 1], 0.38) * 0.2);
-    g.lineTo(x1, wHalf(hw, A[i + 1], 0.38)); g.lineTo(x0, wHalf(hw, A[i], 0.38) * 0.2);
-    g.closePath(); g.fill();
-  }
-  g.restore();
-  /* 능선 */
-  g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.0;
-  g.beginPath(); g.moveTo(L * 0.02, -hw * 0.04); g.lineTo(L * 0.9, -hw * 0.02); g.stroke();
-  g.strokeStyle = 'rgba(120,200,228,.42)'; g.lineWidth = 0.7;
-  for (var k = 1; k < 4; k++) {
-    g.beginPath();
-    g.moveTo(L * A[k], -wHalf(hw, A[k], 0.38) * 0.92);
-    g.lineTo(L * A[k] + L * 0.05, wHalf(hw, A[k], 0.38) * 0.92);
-    g.stroke();
-  }
-  /* 스파클 */
-  for (var s = 0; s < 3; s++) {
-    var tw = 0.55 + 0.45 * Math.sin(t * 2.6 + s * 1.9);
-    wSpark(g, L * (0.22 + s * 0.24), hw * (s % 2 ? 0.55 : -0.5), hw * (0.55 + 0.3 * tw), tw * 0.85);
-  }
-  wCollar(g, hw, '#3d7488', '#eafcff', 2.0);
-  /* 결정 가드 */
-  var dg = g.createLinearGradient(-3.4, -hw - 6, 1.2, hw + 6);
-  dg.addColorStop(0, '#ffffff'); dg.addColorStop(0.45, 'rgba(206,244,255,.95)'); dg.addColorStop(1, 'rgba(138,206,232,.92)');
-  g.fillStyle = dg;
-  g.beginPath(); g.moveTo(-3.4, -hw - 6.0); g.lineTo(1.2, -hw - 1.8); g.lineTo(1.2, hw + 1.8); g.lineTo(-3.4, hw + 6.0); g.closePath(); g.fill();
-  g.strokeStyle = 'rgba(96,180,210,.9)'; g.lineWidth = 0.9; g.stroke();
-  g.fillStyle = 'rgba(255,255,255,.95)';
-  g.beginPath(); g.arc(-2.2, -hw - 4.4, 0.8, 0, 6.283); g.fill();
-  g.beginPath(); g.arc(-2.2, hw + 4.4, 0.8, 0, 6.283); g.fill();
-}
-
-/* ── 5. 화염 룬블레이드 ───────────────────────── */
-function wS5(g, L, hw, t) {
-  var p = 0.75 + 0.25 * Math.sin(t * 6.2);
-  wAura(g, L, hw, '#ff6a1e', 1.15, t, 5.0);
-  var o = { edge: 'w', amp: 0.17, freq: 3.0, taper: 0.46, tipStart: 0.88, tipHalf: 0.6, tip: 'point', wob: Math.sin(t * 3) * 0.4 };
-  /* 칼날을 감싸는 열기 — 위 모서리를 따라 타오르는 불길 */
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.strokeStyle = 'rgba(255,104,24,.42)';
-  g.lineWidth = hw * 0.9;
-  g.lineJoin = 'round';
-  g.beginPath();
-  for (var i = 0; i <= 18; i++) {
-    var u = 0.03 + 0.9 * i / 18;
-    var h = -wHalf(hw, u, 0.46) * (1 + 0.17 * Math.sin(u * Math.PI * 2 * 3.0 + Math.sin(t * 3) * 0.4));
-    if (i === 0) g.moveTo(L * u, h); else g.lineTo(L * u, h);
-  }
-  g.stroke();
-  g.strokeStyle = 'rgba(255,206,120,.55)';
-  g.lineWidth = hw * 0.34;
-  g.stroke();
-  /* 작은 불꽃 혀 (몇 군데만) */
-  for (var k = 0; k < 3; k++) {
-    var uu = 0.22 + k * 0.26;
-    var fl = 0.6 + 0.4 * Math.sin(t * 6.5 + k * 2.1);
-    var hgt = hw * (1.1 + fl * 0.9);
-    var lx = L * uu;
-    g.fillStyle = 'rgba(255,150,60,.34)';
-    g.beginPath();
-    g.moveTo(lx - hw * 0.5, -hw * 0.5);
-    g.quadraticCurveTo(lx - hw * 0.55, -hw - hgt * 0.75, lx + hw * 0.35, -hw - hgt);
-    g.quadraticCurveTo(lx + hw * 0.42, -hw - hgt * 0.4, lx + hw * 0.5, -hw * 0.5);
-    g.closePath(); g.fill();
-    g.fillStyle = 'rgba(255,230,170,.5)';
-    g.beginPath();
-    g.moveTo(lx - hw * 0.2, -hw * 0.45);
-    g.quadraticCurveTo(lx - hw * 0.2, -hw - hgt * 0.45, lx + hw * 0.28, -hw - hgt * 0.6);
-    g.quadraticCurveTo(lx + hw * 0.26, -hw - hgt * 0.3, lx + hw * 0.3, -hw * 0.45);
-    g.closePath(); g.fill();
-  }
-  g.restore();
-  wPath(g, L, hw, o);
-  g.fillStyle = wSteelGrad(g, hw, [
-    [0, '#4a0f04'], [0.12, '#a82708'], [0.3, '#ff6a14'], [0.46, '#ffcf70'],
-    [0.6, '#ff7a1e'], [0.82, '#8f1c05'], [1, '#3d0c02']
-  ]);
-  g.fill();
-  /* 타오르는 심 */
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.strokeStyle = 'rgba(255,140,40,' + (0.25 + 0.2 * p) + ')';
-  g.lineWidth = hw * 0.8;
-  g.beginPath(); g.moveTo(L * 0.05, 0); g.lineTo(L * 0.9, -hw * 0.05); g.stroke();
-  g.strokeStyle = 'rgba(255,238,180,' + (0.6 + 0.35 * p) + ')';
-  g.lineWidth = hw * 0.28;
-  g.beginPath(); g.moveTo(L * 0.05, 0); g.lineTo(L * 0.88, -hw * 0.05); g.stroke();
-  g.restore();
-  /* 룬 균열 */
-  g.strokeStyle = 'rgba(255,206,110,' + (0.45 + 0.35 * p) + ')';
-  g.lineWidth = 0.95;
-  for (var r = 0; r < 3; r++) {
-    var x = L * (0.18 + r * 0.2);
-    g.beginPath();
-    g.moveTo(x, -hw * 0.5); g.lineTo(x + hw * 0.28, -hw * 0.06); g.lineTo(x, hw * 0.42);
-    g.stroke();
-  }
-  /* 불티 */
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  for (var e = 0; e < 6; e++) {
-    var ph = (t * 0.8 + e * 0.41) % 1;
-    var ex = L * (0.15 + ((e * 0.37) % 0.75));
-    var ey = -hw * (0.8 + ph * 2.8);
-    g.fillStyle = 'rgba(255,' + Math.round(190 - 90 * ph) + ',90,' + (0.75 * (1 - ph)) + ')';
-    g.beginPath(); g.arc(ex, ey, hw * 0.13 * (1 - ph * 0.4), 0, 6.283); g.fill();
-  }
-  g.restore();
-  wCollar(g, hw, '#6e2007', '#ffb14a', 2.2);
-  wGuard(g, hw, 6.6, 2.2, 0.6, '#381005', 'rgba(255,140,50,' + (0.5 + 0.25 * p) + ')');
-}
-
-/* ── 6. 뇌전 마검 ─────────────────────────────── */
-function wS6(g, L, hw, t) {
-  var p = 0.6 + 0.4 * Math.sin(t * 9.0);
-  wAura(g, L, hw, '#ffd257', 1.0, t, 4.2);
-  var o = { edge: 'j', amp: 0.13, taper: 0.38, tipStart: 0.9, tipHalf: 0.6, tip: 'point' };
-  wPath(g, L, hw, o);
-  g.fillStyle = wSteelGrad(g, hw, [
-    [0, '#5f4210'], [0.12, '#c99a34'], [0.32, '#fff0b6'], [0.46, '#ffd35c'],
-    [0.64, '#d8a03a'], [0.86, '#6f4c10'], [1, '#3f2c06']
-  ]);
-  g.fill();
-  /* 백금 심 */
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.strokeStyle = 'rgba(255,255,235,.8)';
-  g.lineWidth = hw * 0.18;
-  g.beginPath(); g.moveTo(L * 0.04, -hw * 0.08); g.lineTo(L * 0.9, -hw * 0.08); g.stroke();
-  g.restore();
-  /* 칼날을 타고 흐르는 전류 */
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  for (var a = 0; a < 2; a++) {
-    var ph = t * (7 + a * 3.1) + a * 2.1;
-    var y0 = hw * (a ? 0.55 : -0.6);
-    var alpha = 0.35 + 0.4 * Math.abs(Math.sin(ph));
-    g.strokeStyle = 'rgba(' + (a ? '180,240,255' : '255,244,190') + ',' + alpha + ')';
-    g.lineWidth = 0.8 + 0.5 * Math.abs(Math.sin(ph * 1.7));
-    g.beginPath();
-    var steps = 5;
-    for (var s = 0; s <= steps; s++) {
-      var xx = L * (0.08 + 0.8 * s / steps);
-      var yy = y0 * (1 - 0.3 * s / steps) + (s % 2 ? 1 : -1) * hw * (0.3 + 0.3 * Math.abs(Math.sin(ph + s)));
-      if (s === 0) g.moveTo(xx, yy); else g.lineTo(xx, yy);
+    g.moveTo(L * 0.08, -hw * 0.15);
+    for (i = 1; i <= 6; i++) {
+      u = 0.08 + (i / 6) * 0.78;
+      g.lineTo(L * u, (i % 2 ? 1 : -1) * hw * (0.16 + 0.08 * (i % 3)));
     }
     g.stroke();
-  }
-  g.restore();
-  /* 번개 문양 */
-  g.strokeStyle = 'rgba(255,252,210,.85)'; g.lineWidth = 0.95;
-  for (var r = 0; r < 3; r++) {
-    var x = L * (0.22 + r * 0.2);
     g.beginPath();
-    g.moveTo(x, -hw * 0.45); g.lineTo(x + hw * 0.3, -hw * 0.08); g.lineTo(x - hw * 0.16, hw * 0.1); g.lineTo(x + hw * 0.26, hw * 0.45);
+    g.moveTo(L * 0.34, hw * 0.1); g.lineTo(L * 0.42, hw * 0.52); g.lineTo(L * 0.52, hw * 0.2);
     g.stroke();
-  }
-  wCollar(g, hw, '#5f4210', '#ffe08a', 2.0);
-  wGuard(g, hw, 6.6, 2.4, 0.6, '#3f2c06', 'rgba(255,215,110,.9)');
-  /* 스파크 */
-  g.save(); g.globalCompositeOperation = 'lighter';
-  for (var e = 0; e < 3; e++) {
-    var f = 0.5 + 0.5 * Math.sin(t * 13 + e * 2.3);
-    if (f < 0.5) continue;
-    wSpark(g, L * (0.28 + e * 0.24), -hw * (1.2 + 0.4 * e % 1), hw * (0.5 + 0.4 * f), (f - 0.5) * 1.1);
+  } else if (mk === 'frost') {
+    g.strokeStyle = col; g.lineWidth = 0.75;
+    g.globalAlpha = 0.6 + 0.3 * Math.abs(Math.sin(t * 1.1));
+    for (i = 0; i < 4; i++) {
+      u = 0.16 + i * 0.18;
+      x = L * u; h = wHalf(hw, u, tp) * 0.7;
+      g.beginPath();
+      g.moveTo(x, -h);
+      g.lineTo(x + h * 0.5, -h * 0.4); g.lineTo(x + h * 0.2, -h * 0.1);
+      g.moveTo(x, h);
+      g.lineTo(x - h * 0.5, h * 0.4); g.lineTo(x - h * 0.2, h * 0.1);
+      g.stroke();
+    }
+  } else if (mk === 'lightning') {
+    g.globalCompositeOperation = 'lighter';
+    g.strokeStyle = col; g.lineWidth = 1.0;
+    g.globalAlpha = 0.55 + 0.4 * Math.abs(Math.sin(t * 5.2));
+    g.beginPath();
+    g.moveTo(L * 0.1, -hw * 0.2);
+    for (i = 1; i <= 7; i++) {
+      u = 0.1 + (i / 7) * 0.74;
+      g.lineTo(L * u, (i % 2 ? 1 : -1) * hw * (0.28 + 0.1 * (i % 2)));
+    }
+    g.stroke();
+  } else if (mk === 'scale') {
+    g.strokeStyle = col; g.lineWidth = 0.85;
+    for (i = 0; i < 6; i++) {
+      u = 0.1 + i * 0.13; x = L * u;
+      g.beginPath(); g.arc(x, 0, wHalf(hw, u, tp) * 0.44, -1.15, 1.15); g.stroke();
+    }
+  } else if (mk === 'feather') {
+    g.strokeStyle = col; g.lineWidth = 0.7;
+    for (i = 0; i < 7; i++) {
+      u = 0.1 + i * 0.1; x = L * u; h = wHalf(hw, u, tp);
+      g.beginPath();
+      g.moveTo(x, -h * 0.85); g.lineTo(x + L * 0.055, h * 0.55);
+      g.stroke();
+    }
+  } else if (mk === 'void') {
+    g.strokeStyle = col; g.lineWidth = hw * 0.5;
+    g.lineCap = 'round';
+    g.beginPath(); g.moveTo(L * 0.03, 0); g.lineTo(L * 0.9, 0); g.stroke();
+    g.globalCompositeOperation = 'lighter';
+    g.strokeStyle = a.mkc2 || col; g.lineWidth = hw * 0.13;
+    g.beginPath(); g.moveTo(L * 0.05, 0); g.lineTo(L * 0.93, 0); g.stroke();
+  } else if (mk === 'facet') {
+    g.strokeStyle = col; g.lineWidth = 0.7; g.globalAlpha = 0.55;
+    for (i = 0; i < 5; i++) {
+      u = 0.1 + i * 0.16; x = L * u; h = wHalf(hw, u, tp) * 0.8;
+      g.beginPath();
+      g.moveTo(x, -h); g.lineTo(x + L * 0.09, 0); g.lineTo(x, h);
+      g.moveTo(x, -h); g.lineTo(x + L * 0.05, h * 0.3);
+      g.stroke();
+    }
+  } else if (mk === 'wave') {
+    g.strokeStyle = col; g.lineWidth = 0.8; g.globalAlpha = 0.5;
+    for (var k = 0; k < 3; k++) {
+      g.beginPath();
+      for (i = 0; i <= 14; i++) {
+        u = 0.06 + (i / 14) * 0.8;
+        var y = Math.sin(u * 9 + t * 1.4 + k) * hw * 0.22 + (k - 1) * hw * 0.3;
+        if (i === 0) g.moveTo(L * u, y); else g.lineTo(L * u, y);
+      }
+      g.stroke();
+    }
+  } else if (mk === 'streak') {
+    g.globalCompositeOperation = 'lighter';
+    g.strokeStyle = col; g.lineWidth = 1.0;
+    for (i = 0; i < 3; i++) {
+      var of = ((t * 0.55 + i * 0.33) % 1);
+      g.globalAlpha = 0.35 + 0.4 * of;
+      g.beginPath();
+      g.moveTo(L * (0.1 + of * 0.4), -hw * (0.5 - i * 0.28));
+      g.lineTo(L * (0.45 + of * 0.4), -hw * (0.4 - i * 0.28));
+      g.stroke();
+    }
+  } else if (mk === 'eye') {
+    var ex = L * 0.44, ey = 0;
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = col;
+    g.beginPath(); g.ellipse(ex, ey, L * 0.09, hw * 0.34, 0, 0, 6.283); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.95)';
+    g.beginPath(); g.arc(ex, ey, hw * 0.14, 0, 6.283); g.fill();
   }
   g.restore();
 }
 
-/* ── 7. 드래곤 슬레이어 ───────────────────────── */
-function wS7(g, L, hw, t) {
-  var p = 0.8 + 0.2 * Math.sin(t * 2.0);
-  wAura(g, L, hw, '#ffc24a', 1.2, t, 2.0);
-  var o = { edge: 'sc', amp: 0.13, taper: 0.28, tipStart: 0.9, tipHalf: 0.85, tip: 'point' };
-  wPath(g, L, hw, o);
-  g.fillStyle = wSteelGrad(g, hw, [
-    [0, '#171b21'], [0.07, '#414a56'], [0.22, '#78828f'],
-    [0.4, '#a6b0bc'], [0.56, '#717b87'], [0.72, '#454d58'], [0.88, '#282e36'], [1, '#14181e']
-  ]);
-  g.fill();
-  /* 용비늘 결 */
-  g.strokeStyle = 'rgba(226,188,100,.42)';
-  g.lineWidth = 0.9;
-  for (var i = 0; i < 6; i++) {
-    var x = L * (0.1 + i * 0.13);
+/* ── 무기별 디테일: 가드 모양 ───────────────────── */
+function wGuardShape(g, L, hw, t, a) {
+  var gc = a.gc || ['#20242c', '#c8d4e0'];
+  var gd = a.gd || 'cross';
+  var out = a.go == null ? 7.0 : a.go;
+  wCollar(g, hw, gc[0], gc[1], a.gw == null ? 2.6 : a.gw);
+  var i, p;
+  if (gd === 'none') return;
+  if (gd === 'cross') {
+    wGuard(g, hw, out, 2.4, 0.62, gc[0], gc[1]);
+    g.fillStyle = gc[1];
+    g.beginPath(); g.arc(-0.6, -hw - out * 0.72, 1.05, 0, 6.283); g.fill();
+    g.beginPath(); g.arc(-0.6, hw + out * 0.72, 1.05, 0, 6.283); g.fill();
+  } else if (gd === 'wing') {
     g.beginPath();
-    g.arc(x, 0, hw * 0.4, -1.15, 1.15);
-    g.stroke();
-  }
-  /* 황금 능선 */
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.strokeStyle = 'rgba(240,196,104,' + (0.42 + 0.2 * p) + ')';
-  g.lineWidth = hw * 0.11;
-  g.beginPath(); g.moveTo(L * 0.03, 0); g.lineTo(L * 0.9, 0); g.stroke();
-  g.restore();
-  /* 금장 테두리 */
-  g.strokeStyle = 'rgba(240,198,108,.9)';
-  g.lineWidth = 1.4;
-  wPath(g, L, hw * 0.97, o);
-  g.stroke();
-  wCollar(g, hw, '#22262c', '#d8b45c', 3.0);
-  /* 용머리 가드 */
-  wGuard(g, hw, 7.8, 2.4, 0.58, '#20262e', 'rgba(228,182,96,.95)');
-  /* 뿔 */
-  g.strokeStyle = '#f0d08c'; g.lineWidth = 1.4;
-  g.beginPath(); g.moveTo(-3.6, -hw - 7.2); g.quadraticCurveTo(-7.6, -hw - 7.4, -7.0, -hw - 10.6); g.stroke();
-  g.beginPath(); g.moveTo(-3.6, hw + 7.2); g.quadraticCurveTo(-7.6, hw + 7.4, -7.0, hw + 10.6); g.stroke();
-  /* 눈 */
-  g.fillStyle = 'rgba(255,214,90,' + (0.65 + 0.35 * p) + ')';
-  g.beginPath(); g.arc(-0.5, -hw * 0.5, 1.0, 0, 6.283); g.fill();
-  g.beginPath(); g.arc(-0.5, hw * 0.5, 1.0, 0, 6.283); g.fill();
-}
-
-/* ── 8. 심연의 신화검 ─────────────────────────── */
-function wS8(g, L, hw, t) {
-  var p = 0.62 + 0.38 * Math.sin(t * 2.4);
-  wAura(g, L, hw, '#c65cff', 1.75, t, 2.4);
-  wAura(g, L, hw, '#ff3d6e', 1.05, t + 1.1, 3.3);
-  var tp = 0.4, ts = 0.86;
-  var o = { taper: tp, tipStart: ts, tipHalf: 0.7, tip: 'point' };
-  wPath(g, L, hw, o);
-  /* 위쪽 날(크림슨) / 아래쪽 날(심연 퍼플) */
-  g.save();
-  g.beginPath();
-  g.moveTo(0, -hw); g.lineTo(L * 0.93, -wHalf(hw, 0.93, tp) * 0.8);
-  g.lineTo(L, 0); g.lineTo(0, 0); g.closePath();
-  g.fillStyle = wSteelGrad(g, -hw * 0.01, [
-    [0, '#2a0610'], [0.3, '#8f0c30'], [0.55, '#ff3d6e'], [0.8, '#a80f3c'], [1, '#3c0814']
-  ]);
-  g.fill();
-  g.beginPath();
-  g.moveTo(0, hw); g.lineTo(L * 0.93, wHalf(hw, 0.93, tp) * 0.8);
-  g.lineTo(L, 0); g.lineTo(0, 0); g.closePath();
-  g.fillStyle = wSteelGrad(g, hw * 0.01, [
-    [0, '#1c0733'], [0.3, '#5b1a94'], [0.55, '#a855f7'], [0.8, '#6b1fb8'], [1, '#200b38']
-  ]);
-  g.fill();
-  g.restore();
-  /* 어두운 심연 코어 */
-  g.strokeStyle = 'rgba(16,2,26,.75)';
-  g.lineWidth = hw * 0.55;
-  g.beginPath(); g.moveTo(L * 0.02, 0); g.lineTo(L * 0.9, -hw * 0.02); g.stroke();
-  /* 심연 균열 빛 */
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.strokeStyle = 'rgba(255,70,160,' + (0.35 + 0.25 * p) + ')';
-  g.lineWidth = hw * 0.34;
-  g.beginPath(); g.moveTo(L * 0.04, 0); g.lineTo(L * 0.92, -hw * 0.02); g.stroke();
-  g.strokeStyle = 'rgba(255,232,255,' + (0.6 + 0.3 * p) + ')';
-  g.lineWidth = hw * 0.12;
-  g.beginPath(); g.moveTo(L * 0.05, 0); g.lineTo(L * 0.92, -hw * 0.02); g.stroke();
-  g.restore();
-  /* 떠 있는 룬 */
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  for (var i = 0; i < 3; i++) {
-    var ph = t * 1.6 + i * 2.1;
-    var rx = L * (0.3 + i * 0.22);
-    var ry = Math.sin(ph) * hw * 1.25;
-    var sc = hw * (0.55 + 0.12 * Math.sin(ph * 1.7));
+    g.moveTo(-3.0, -hw - 1);
+    g.quadraticCurveTo(2.4, -hw - out * 1.5, -1.2, -hw - out * 2.1);
+    g.quadraticCurveTo(-5.4, -hw - out * 1.1, -3.0, -hw - 1);
+    g.closePath();
+    g.fillStyle = gc[0]; g.fill();
+    g.strokeStyle = gc[1]; g.lineWidth = 0.9; g.stroke();
+    g.beginPath();
+    g.moveTo(-3.0, hw + 1);
+    g.quadraticCurveTo(2.4, hw + out * 1.5, -1.2, hw + out * 2.1);
+    g.quadraticCurveTo(-5.4, hw + out * 1.1, -3.0, hw + 1);
+    g.closePath();
+    g.fillStyle = gc[0]; g.fill();
+    g.strokeStyle = gc[1]; g.lineWidth = 0.9; g.stroke();
+    g.strokeStyle = gc[1]; g.globalAlpha = 0.6; g.lineWidth = 0.6;
+    for (i = 0; i < 3; i++) {
+      g.beginPath();
+      g.moveTo(-1.6, -hw - 2.4 - i * 2.2);
+      g.quadraticCurveTo(0.6, -hw - 3.6 - i * 2.4, -0.9, -hw - 5.4 - i * 2.2);
+      g.stroke();
+    }
+  } else if (gd === 'ring') {
+    g.strokeStyle = gc[1]; g.lineWidth = 1.7;
+    g.beginPath(); g.ellipse(1.4, 0, hw * 0.72 + 3.2, hw + 4.2, 0, 0, 6.283); g.stroke();
+    g.strokeStyle = gc[0]; g.lineWidth = 2.6;
+    g.beginPath(); g.ellipse(1.4, 0, hw * 0.72 + 3.2, hw + 4.2, 0, 0, 6.283); g.stroke();
+    g.strokeStyle = gc[1]; g.lineWidth = 1.4;
+    g.beginPath(); g.ellipse(1.4, 0, hw * 0.72 + 3.2, hw + 4.2, 0, 0, 6.283); g.stroke();
+  } else if (gd === 'orb') {
     g.save();
-    g.translate(rx, ry);
-    g.rotate(ph * 0.5);
-    g.strokeStyle = 'rgba(236,186,255,' + (0.45 + 0.4 * Math.abs(Math.sin(ph))) + ')';
-    g.lineWidth = 1.0;
-    g.beginPath();
-    g.moveTo(-sc, -sc * 0.9); g.lineTo(sc * 0.3, -sc * 0.9);
-    g.lineTo(sc * 0.3, sc * 0.9); g.lineTo(-sc, sc * 0.9);
-    g.stroke();
+    g.beginPath(); g.arc(1.2, 0, hw * 0.9 + 2.6, 0, 6.283);
+    var og = g.createRadialGradient(0, -hw * 0.4, 0, 1.2, 0, hw + 3.4);
+    og.addColorStop(0, '#ffffff'); og.addColorStop(0.45, gc[1]); og.addColorStop(1, gc[0]);
+    g.fillStyle = og; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 0.7; g.stroke();
     g.restore();
+  } else if (gd === 'claw') {
+    g.strokeStyle = gc[1]; g.lineWidth = 1.5; g.lineCap = 'round';
+    for (i = -1; i <= 1; i += 2) {
+      g.beginPath();
+      g.moveTo(-2.4, i * (hw + 1.6));
+      g.quadraticCurveTo(-out * 0.6, i * (hw + out * 1.3), -out * 0.15, i * (hw + out * 0.5));
+      g.stroke();
+      g.beginPath();
+      g.moveTo(-2.4, i * (hw + 1.6));
+      g.quadraticCurveTo(-out * 0.2, i * (hw + out * 1.7), 1.6, i * (hw + out * 0.9));
+      g.stroke();
+    }
+    g.fillStyle = gc[0];
+    g.beginPath(); g.arc(1.0, 0, hw * 0.5 + 1.2, 0, 6.283); g.fill();
+  } else if (gd === 'dragon') {
+    wGuard(g, hw, out + 0.8, 2.4, 0.58, gc[0], gc[1]);
+    g.strokeStyle = gc[1]; g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(-3.6, -hw - 7.2); g.quadraticCurveTo(-7.6, -hw - 7.4, -7.0, -hw - 10.6); g.stroke();
+    g.beginPath(); g.moveTo(-3.6, hw + 7.2); g.quadraticCurveTo(-7.6, hw + 7.4, -7.0, hw + 10.6); g.stroke();
+    p = 0.65 + 0.35 * Math.sin(t * 2.0);
+    g.fillStyle = 'rgba(255,214,90,' + p.toFixed(3) + ')';
+    g.beginPath(); g.arc(-0.5, -hw * 0.5, 1.0, 0, 6.283); g.fill();
+    g.beginPath(); g.arc(-0.5, hw * 0.5, 1.0, 0, 6.283); g.fill();
+  } else if (gd === 'chain') {
+    g.strokeStyle = gc[1]; g.lineWidth = 1.3;
+    for (i = 0; i < 3; i++) {
+      var rr = hw + 3.4 + i * 2.2;
+      g.beginPath(); g.arc(0.4, 0, rr, -0.8, 0.8); g.stroke();
+      g.beginPath(); g.arc(0.4, 0, rr, Math.PI - 0.8, Math.PI + 0.8); g.stroke();
+    }
+    g.strokeStyle = gc[0]; g.lineWidth = 0.8;
+    g.beginPath(); g.moveTo(-4.2, -hw - 6.8); g.quadraticCurveTo(1.8, -hw - 3.8, 1.2, 0); g.quadraticCurveTo(1.8, hw + 3.8, -4.2, hw + 6.8); g.stroke();
+  } else if (gd === 'flame') {
+    p = 0.6 + 0.4 * Math.sin(t * 6.4);
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (i = -1; i <= 1; i += 2) {
+      g.fillStyle = 'rgba(255,140,50,.55)';
+      g.beginPath();
+      g.moveTo(-2.6, i * (hw + 1.2));
+      g.quadraticCurveTo(-out * 0.5, i * (hw + 3 + p * 3), 0.8, i * (hw + out * 1.5));
+      g.quadraticCurveTo(-1.4, i * (hw + 3.4), -2.6, i * (hw + 1.2));
+      g.fill();
+      g.fillStyle = 'rgba(255,232,170,.6)';
+      g.beginPath();
+      g.moveTo(-2.2, i * (hw + 1.4));
+      g.quadraticCurveTo(-out * 0.2, i * (hw + 2.4 + p * 2), 0.6, i * (hw + out * 0.95));
+      g.fill();
+    }
+    g.restore();
+  } else if (gd === 'thorn') {
+    g.fillStyle = gc[0];
+    g.strokeStyle = gc[1]; g.lineWidth = 0.8;
+    for (i = -1; i <= 1; i += 2) {
+      g.beginPath();
+      g.moveTo(-1.6, i * (hw + 0.8));
+      g.lineTo(-out * 0.55, i * (hw + out * 0.55));
+      g.lineTo(-out * 0.2, i * (hw + out * 1.45));
+      g.lineTo(2.2, i * (hw + 1.2));
+      g.closePath(); g.fill(); g.stroke();
+    }
+  } else if (gd === 'halo') {
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.strokeStyle = gc[1]; g.lineWidth = 1.3;
+    g.globalAlpha = 0.8;
+    g.beginPath(); g.ellipse(-1.2, 0, hw * 0.6 + 2.2, hw + out * 0.9, 0, 0, 6.283); g.stroke();
+    g.globalAlpha = 0.5;
+    g.beginPath(); g.ellipse(-1.2, 0, hw * 0.6 + 3.4, hw + out * 1.25, 0, 0, 6.283); g.stroke();
+    g.restore();
+    wGuard(g, hw, out * 0.7, 2.2, 0.6, gc[0], gc[1]);
+  } else if (gd === 'trident') {
+    g.strokeStyle = gc[1]; g.lineWidth = 1.5; g.lineCap = 'round';
+    for (i = -1; i <= 1; i += 2) {
+      g.beginPath();
+      g.moveTo(0.6, i * (hw + 1.4));
+      g.lineTo(L * 0.2, i * (hw + 3.4));
+      g.lineTo(L * 0.34, i * (hw + 1.0));
+      g.stroke();
+    }
+    g.fillStyle = gc[0];
+    g.beginPath(); g.moveTo(-3.2, -hw - 2.4); g.lineTo(3.4, -hw - 0.8);
+    g.lineTo(3.4, hw + 0.8); g.lineTo(-3.2, hw + 2.4); g.closePath(); g.fill();
+    g.strokeStyle = gc[1]; g.lineWidth = 0.9; g.stroke();
   }
-  g.restore();
-  /* 날 가장자리 발광 */
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.strokeStyle = 'rgba(255,110,190,' + (0.35 + 0.25 * p) + ')';
-  g.lineWidth = 1.2;
-  wPath(g, L, hw * 0.99, o);
-  g.stroke();
-  g.restore();
-  wCollar(g, hw, '#2a0d4a', '#ff6ab0', 2.8);
-  /* 사슬형 가드 */
-  g.strokeStyle = '#c9a6ff'; g.lineWidth = 1.4;
-  g.beginPath(); g.moveTo(-4.2, -hw - 6.8); g.quadraticCurveTo(1.8, -hw - 3.8, 1.2, 0); g.quadraticCurveTo(1.8, hw + 3.8, -4.2, hw + 6.8); g.stroke();
-  g.strokeStyle = 'rgba(255,120,190,.85)'; g.lineWidth = 0.7; g.stroke();
-  /* 신화의 눈 */
-  g.fillStyle = 'rgba(255,80,140,' + (0.8 + 0.2 * p) + ')';
-  g.beginPath(); g.arc(-0.8, 0, 1.6, 0, 6.283); g.fill();
-  g.fillStyle = 'rgba(255,240,255,.95)';
-  g.beginPath(); g.arc(-0.8, 0, 0.65, 0, 6.283); g.fill();
 }
+
+/* ── 24종 무기 아트 표 ────────────────────────────
+   len/thick = 손에 쥔 검의 길이·두께 배율, sh = 칼날 형태(WOUT),
+   cols = [어두움, 중간, 밝음, 하이라이트], gd = 가드, mk = 칼날 새김 */
+var WARTS = [
+  /* 0 · 일반 1등급 — 낡은 나무검 */
+  { len: 0.78, thick: 1.34, sh: { taper: 0.3, tipStart: 0.86, tipHalf: 0.62, tip: 'point' },
+    cols: ['#120a03', '#3b2511', '#66462a', '#8a6238'], base: '#0a0502',
+    edge: 'rgba(255,244,214,.8)', shade: 'rgba(28,15,5,.42)',
+    bevel: 'rgba(255,236,196,0.12)', spec: 'rgba(255,240,205,0.18)',
+    grip: ['#241608', '#6d4c2b', 'rgba(16,9,4,.85)', '#54401f', '#c9a778', 'rgba(255,230,186,.45)'],
+    gd: 'none', gc: ['#241608', '#a8875c'], mk: 'grain', mkc: 'rgba(58,36,14,.55)',
+    aura: [], gem: null, gl: 0 },
+  /* 1 · 일반 2등급 — 수련생 목검 */
+  { len: 0.82, thick: 1.12, sh: { taper: 0.36, tipStart: 0.88, tipHalf: 0.66, tip: 'chisel' },
+    cols: ['#2a1e08', '#5f4413', '#8f6d26', '#c9a350'], base: '#100b03',
+    edge: 'rgba(255,246,210,.85)', shade: 'rgba(36,24,6,.42)',
+    bevel: 'rgba(255,238,190,0.14)', spec: 'rgba(255,244,208,0.2)',
+    grip: ['#2b1c09', '#7a5a2a', 'rgba(20,12,4,.85)', '#5c4420', '#d8bb84', 'rgba(255,236,190,.45)'],
+    gd: 'cross', gc: ['#33240c', '#c3a268'], mk: 'notch', mkc: 'rgba(44,28,8,.55)',
+    aura: [], gem: null, gl: 0 },
+  /* 2 · 일반 3등급 — 경비대 숏소드 */
+  { len: 0.86, thick: 0.95, sh: { taper: 0.42, tipStart: 0.87, tipHalf: 0.72, tip: 'point' },
+    cols: ['#121a22', '#2c3a48', '#5d7186', '#93a9bc'], base: '#080c10',
+    edge: 'rgba(255,255,255,.95)', shade: 'rgba(16,22,28,.45)',
+    bevel: 'rgba(255,255,255,0.17)', spec: 'rgba(255,255,255,0.21)',
+    grip: ['#232a30', '#5d6873', 'rgba(8,12,16,.8)', '#4a545e', '#cdd8e2', 'rgba(230,242,255,.5)'],
+    gd: 'cross', gc: ['#232b33', '#b9c6d2'], mk: 'none', mkc: 'rgba(255,255,255,.3)',
+    aura: [{ c: '#7fc6ff', s: 0.55, p: 2.2 }], gem: null, gl: 0 },
+  /* 3 · 일반 4등급 — 단단한 쇠검 */
+  { len: 0.94, thick: 0.9, sh: { taper: 0.44, tipStart: 0.86, tipHalf: 0.8, tip: 'point' },
+    cols: ['#0e141a', '#26313c', '#57697c', '#9db2c6'], base: '#070a0e',
+    edge: 'rgba(255,255,255,.95)', shade: 'rgba(16,22,28,.46)',
+    bevel: 'rgba(255,255,255,0.18)', spec: 'rgba(255,255,255,0.22)',
+    grip: ['#1e262c', '#4f5c68', 'rgba(8,12,16,.82)', '#46525e', '#d6e4f2', 'rgba(230,242,255,.55)'],
+    gd: 'cross', gc: ['#1f2830', '#c8d8e8'], mk: 'notch', mkc: 'rgba(10,16,22,.5)',
+    aura: [{ c: '#9fd4ff', s: 0.6, p: 2.6 }], gem: { x: 0.02, r: 1.2, c0: '#2b6c8a', c1: '#c8f2ff', glow: 'rgba(140,220,255,.5)' }, gl: 0 },
+  /* 4 · 고급 1등급 — 견습 기사검 */
+  { len: 0.98, thick: 1.0, sh: { taper: 0.36, tipStart: 0.88, tipHalf: 0.7, tip: 'chisel' },
+    cols: ['#101c16', '#254232', '#4e7a5c', '#9cc7a8'], base: '#08120d',
+    edge: 'rgba(232,255,240,.95)', shade: 'rgba(8,26,18,.44)',
+    bevel: 'rgba(200,255,220,0.16)', spec: 'rgba(210,255,230,0.2)',
+    grip: ['#16241c', '#3f6a4e', 'rgba(8,16,12,.82)', '#3c5f46', '#bfe6cb', 'rgba(170,255,200,.5)'],
+    gd: 'cross', gc: ['#1b3326', '#8fd8ab'], mk: 'rune', mkc: 'rgba(130,255,180,.5)',
+    aura: [{ c: '#5df0a8', s: 0.7, p: 2.8 }], gem: null, gl: 0 },
+  /* 5 · 고급 2등급 — 기사단 강철검 */
+  { len: 1.02, thick: 1.24, sh: { taper: 0.34, tipStart: 0.88, tipHalf: 0.75, tip: 'chisel' },
+    cols: ['#0f1a20', '#24404a', '#4a7480', '#9cc4d2'], base: '#08121a',
+    edge: 'rgba(236,255,255,.98)', shade: 'rgba(10,26,32,.44)',
+    bevel: 'rgba(210,255,255,0.18)', spec: 'rgba(220,255,255,0.22)',
+    grip: ['#14232a', '#2f5c4a', 'rgba(8,18,16,.84)', '#3f5a52', '#d6f2e6', 'rgba(180,255,220,.55)'],
+    gd: 'ring', gc: ['#1a3038', '#9fe8d0'], mk: 'rune', mkc: 'rgba(140,255,205,.55)',
+    aura: [{ c: '#4ade80', s: 0.85, p: 2.6 }], gem: { x: 0.02, r: 1.35, c0: '#1d6b52', c1: '#9bffd0', glow: 'rgba(90,240,160,.55)' }, gl: 0 },
+  /* 6 · 고급 3등급 — 은장식 대검 */
+  { len: 1.05, thick: 1.32, sh: { taper: 0.3, tipStart: 0.86, tipHalf: 0.8, tip: 'leaf' },
+    cols: ['#131a1f', '#2f4048', '#6d8590', '#c2d6de'], base: '#080d11',
+    edge: 'rgba(255,255,255,.95)', shade: 'rgba(14,22,28,.42)',
+    bevel: 'rgba(255,255,255,0.2)', spec: 'rgba(255,255,255,0.24)',
+    grip: ['#20282e', '#4a5c56', 'rgba(8,14,14,.82)', '#8fa8b8', '#eef8ff', 'rgba(210,240,255,.6)'],
+    gd: 'wing', gc: ['#22303a', '#cfe4ee'], mk: 'feather', mkc: 'rgba(190,235,225,.45)',
+    aura: [{ c: '#7ef5b6', s: 0.75, p: 2.2 }], gem: { x: 0.03, r: 1.3, c0: '#2f6b58', c1: '#d8fff0', glow: 'rgba(140,255,200,.5)' }, gl: 0 },
+  /* 7 · 고급 4등급 — 룬 각인 세이버 */
+  { len: 1.08, thick: 0.98, sh: { edge: 'w', amp: 0.12, freq: 2.0, taper: 0.44, tipStart: 0.87, tipHalf: 0.62, tip: 'point' },
+    cols: ['#0d1a14', '#1f4230', '#3f7a55', '#9be0b4'], base: '#06120c',
+    edge: 'rgba(210,255,225,.95)', shade: 'rgba(6,24,16,.44)',
+    bevel: 'rgba(180,255,205,0.17)', spec: 'rgba(190,255,215,0.21)',
+    grip: ['#122019', '#356b4c', 'rgba(6,16,11,.84)', '#2f5a41', '#a9f0c4', 'rgba(150,255,190,.55)'],
+    gd: 'ring', gc: ['#173528', '#8dffc0'], mk: 'rune', mkc: 'rgba(150,255,205,.7)',
+    aura: [{ c: '#5df0a8', s: 1.05, p: 3.0 }], gem: null, gl: 1 },
+  /* 8 · 희귀 1등급 — 미스릴 소드 */
+  { len: 1.10, thick: 0.82, sh: { taper: 0.58, tipStart: 0.8, tipHalf: 0.55, tip: 'point' },
+    cols: ['#0b2530', '#1b4b5c', '#3f8fa8', '#b6ecf8'], base: '#061820',
+    edge: 'rgba(240,255,255,.98)', shade: 'rgba(10,40,52,.42)',
+    bevel: 'rgba(190,248,255,0.19)', spec: 'rgba(200,250,255,0.23)',
+    grip: ['#16323c', '#3f8fa8', 'rgba(8,24,30,.8)', '#2f6d80', '#c8f2fd', 'rgba(200,245,255,.6)'],
+    gd: 'ring', gc: ['#143640', '#a8f4ff'], mk: 'rune', mkc: 'rgba(150,245,255,.65)',
+    aura: [{ c: '#38bdf8', s: 0.95, p: 2.8 }], gem: null, gl: 1 },
+  /* 9 · 희귀 2등급 — 빙결 크리스탈검 */
+  { len: 1.12, thick: 1.06, sh: { edge: 'j', amp: 0.1, taper: 0.4, tipStart: 0.89, tipHalf: 0.62, tip: 'point' },
+    cols: ['#0a2430', '#1d5570', '#5fa8c8', '#e4f8ff'], base: '#06161d',
+    edge: 'rgba(255,255,255,1)', shade: 'rgba(8,36,50,.4)',
+    bevel: 'rgba(220,252,255,0.24)', spec: 'rgba(240,255,255,0.26)',
+    grip: ['#123039', '#3d7f92', 'rgba(6,22,28,.8)', '#4f9ab0', '#e6fbff', 'rgba(210,250,255,.65)'],
+    gd: 'orb', gc: ['#123844', '#c8f4ff'], mk: 'frost', mkc: 'rgba(220,252,255,.8)',
+    aura: [{ c: '#9fe8ff', s: 1.25, p: 2.2 }], gem: { x: 0.03, r: 1.5, c0: '#2a7f9c', c1: '#f2feff', glow: 'rgba(200,245,255,.65)' }, gl: 1 },
+  /* 10 · 희귀 3등급 — 흑요석 대검 */
+  { len: 1.14, thick: 1.3, sh: { taper: 0.28, tipStart: 0.87, tipHalf: 0.85, tip: 'chisel' },
+    cols: ['#06070c', '#141726', '#2c3350', '#6476a2'], base: '#04050a',
+    edge: 'rgba(180,215,255,.9)', shade: 'rgba(4,6,14,.5)',
+    bevel: 'rgba(150,190,255,0.16)', spec: 'rgba(170,210,255,0.2)',
+    grip: ['#101222', '#2a3352', 'rgba(4,6,14,.88)', '#242c48', '#8fa8dd', 'rgba(150,190,255,.5)'],
+    gd: 'thorn', gc: ['#111428', '#7fa6d8'], mk: 'crack', mkc: 'rgba(120,210,255,.75)',
+    aura: [{ c: '#38bdf8', s: 0.7, p: 2.0 }], gem: null, gl: 1 },
+  /* 11 · 희귀 4등급 — 다이아몬드검 */
+  { len: 1.16, thick: 1.1, sh: { taper: 0.38, tipStart: 0.86, tipHalf: 0.7, tip: 'leaf' },
+    cols: ['#0e2b38', '#2a6e86', '#7fc9df', '#f4feff'], base: '#0a2430',
+    edge: 'rgba(255,255,255,1)', shade: 'rgba(40,80,96,.34)',
+    bevel: 'rgba(255,255,255,0.23)', spec: 'rgba(255,255,255,0.26)',
+    grip: ['#2a4a58', '#8fd8ef', 'rgba(12,30,38,.78)', '#4f8ea4', '#f2feff', 'rgba(230,252,255,.7)'],
+    gd: 'orb', gc: ['#1a4e60', '#eafcff'], mk: 'facet', mkc: 'rgba(240,255,255,.7)',
+    aura: [{ c: '#dff8ff', s: 1.0, p: 2.4 }], gem: { x: 0.03, r: 1.55, c0: '#4f9ab0', c1: '#ffffff', glow: 'rgba(230,252,255,.7)' }, gl: 1 },
+  /* 12 · 영웅 1등급 — 바람의 쌍날검 */
+  { len: 1.18, thick: 0.96, sh: { edge: 'w', amp: 0.14, freq: 2.4, taper: 0.42, tipStart: 0.88, tipHalf: 0.6, tip: 'point' },
+    cols: ['#0d2018', '#245040', '#4f9e7e', '#c0f4dd'], base: '#08180f',
+    edge: 'rgba(220,255,240,.95)', shade: 'rgba(8,30,22,.42)',
+    bevel: 'rgba(190,255,225,0.18)', spec: 'rgba(200,255,230,0.22)',
+    grip: ['#12241b', '#3d7a5c', 'rgba(6,18,12,.84)', '#2f5a45', '#b8f4d2', 'rgba(160,255,200,.55)'],
+    gd: 'wing', gc: ['#173a2a', '#a9ffd0'], mk: 'feather', mkc: 'rgba(190,255,225,.55)',
+    aura: [{ c: '#5df0a8', s: 0.85, p: 2.6 }, { c: '#6fe3ff', s: 0.45, p: 3.4 }], gem: null, gl: 1 },
+  /* 13 · 영웅 2등급 — 성기사 홀리소드 */
+  { len: 1.20, thick: 1.16, sh: { taper: 0.32, tipStart: 0.88, tipHalf: 0.72, tip: 'point' },
+    cols: ['#2a2410', '#6a5a24', '#b9a052', '#fff2c6'], base: '#1c1808',
+    edge: 'rgba(255,250,220,1)', shade: 'rgba(50,40,10,.4)',
+    bevel: 'rgba(255,244,190,0.2)', spec: 'rgba(255,248,210,0.24)',
+    grip: ['#2a2412', '#8a7030', 'rgba(20,16,6,.82)', '#7a6428', '#ffe8a8', 'rgba(255,226,150,.65)'],
+    gd: 'cross', gc: ['#3a3016', '#ffe8a8'], mk: 'rune', mkc: 'rgba(255,240,170,.65)',
+    aura: [{ c: '#ffd479', s: 1.1, p: 2.2 }, { c: '#dff8ff', s: 0.4, p: 3.0 }], gem: { x: 0.03, r: 1.4, c0: '#a8862c', c1: '#fffbe0', glow: 'rgba(255,232,150,.6)' }, gl: 1 },
+  /* 14 · 영웅 3등급 — 화염 룬블레이드 */
+  { len: 1.22, thick: 1.16, sh: { edge: 'w', amp: 0.17, freq: 3.0, taper: 0.46, tipStart: 0.88, tipHalf: 0.6, tip: 'point' },
+    cols: ['#200a04', '#5a1f08', '#a5481a', '#ffc07a'], base: '#140602',
+    edge: 'rgba(255,236,180,.95)', shade: 'rgba(60,12,4,.45)',
+    bevel: 'rgba(255,214,140,0.17)', spec: 'rgba(255,226,150,0.21)',
+    grip: ['#2c0f06', '#7a2a0c', 'rgba(24,6,2,.82)', '#71230a', '#ffb85c', 'rgba(255,180,90,.65)'],
+    gd: 'flame', gc: ['#3a1206', '#ff9a4d'], mk: 'rune', mkc: 'rgba(255,190,110,.8)',
+    aura: [{ c: '#ff8a3d', s: 1.3, p: 3.4 }], gem: { x: 0.03, r: 1.4, c0: '#8a2f0c', c1: '#ffd9a0', glow: 'rgba(255,150,70,.6)' }, gl: 2 },
+  /* 15 · 영웅 4등급 — 심해의 삼지창검 */
+  { len: 1.24, thick: 1.04, sh: { taper: 0.36, tipStart: 0.87, tipHalf: 0.66, tip: 'leaf' },
+    cols: ['#0a1530', '#1b2f66', '#3d5fb0', '#a8c8ff'], base: '#070e22',
+    edge: 'rgba(220,236,255,.95)', shade: 'rgba(8,18,48,.44)',
+    bevel: 'rgba(180,210,255,0.18)', spec: 'rgba(190,220,255,0.22)',
+    grip: ['#0e1a38', '#2a4a8a', 'rgba(6,10,26,.85)', '#1f3a72', '#9fc4ff', 'rgba(150,190,255,.6)'],
+    gd: 'trident', gc: ['#122a52', '#9fc4ff'], mk: 'wave', mkc: 'rgba(140,220,255,.6)',
+    aura: [{ c: '#38bdf8', s: 0.9, p: 2.4 }, { c: '#a97bff', s: 0.5, p: 3.2 }], gem: null, gl: 1 },
+  /* 16 · 전설 1등급 — 서리한 마검 */
+  { len: 1.26, thick: 1.3, sh: { edge: 'sc', amp: 0.11, taper: 0.3, tipStart: 0.89, tipHalf: 0.82, tip: 'point' },
+    cols: ['#0b2230', '#1d4a63', '#4f92b5', '#e0f6ff'], base: '#07161f',
+    edge: 'rgba(255,255,255,1)', shade: 'rgba(10,34,48,.44)',
+    bevel: 'rgba(215,248,255,0.22)', spec: 'rgba(230,252,255,0.26)',
+    grip: ['#0e2a36', '#3a7f9c', 'rgba(6,18,24,.84)', '#2f6478', '#d8f6ff', 'rgba(190,240,255,.65)'],
+    gd: 'claw', gc: ['#124050', '#cbefff'], mk: 'frost', mkc: 'rgba(230,252,255,.85)',
+    aura: [{ c: '#bfeaff', s: 1.3, p: 2.0 }, { c: '#dff8ff', s: 0.5, p: 3.2 }], gem: { x: 0.03, r: 1.5, c0: '#2f7f9c', c1: '#ffffff', glow: 'rgba(210,245,255,.7)' }, gl: 2 },
+  /* 17 · 전설 2등급 — 뇌전 마검 */
+  { len: 1.28, thick: 1.02, sh: { edge: 'j', amp: 0.13, taper: 0.38, tipStart: 0.9, tipHalf: 0.6, tip: 'point' },
+    cols: ['#241a06', '#5a4310', '#a5801f', '#ffe9a6'], base: '#1a1204',
+    edge: 'rgba(255,252,220,.95)', shade: 'rgba(44,28,4,.44)',
+    bevel: 'rgba(255,246,190,0.17)', spec: 'rgba(255,248,200,0.22)',
+    grip: ['#2b1e06', '#7a5a16', 'rgba(22,15,3,.82)', '#6a4c10', '#ffe08a', 'rgba(255,220,120,.6)'],
+    gd: 'claw', gc: ['#3a2c0a', '#ffe08a'], mk: 'lightning', mkc: 'rgba(255,248,190,.9)',
+    aura: [{ c: '#ffd479', s: 1.35, p: 4.2 }], gem: { x: 0.03, r: 1.35, c0: '#8a6a10', c1: '#fffbe0', glow: 'rgba(255,230,140,.7)' }, gl: 2 },
+  /* 18 · 전설 3등급 — 황혼의 성검 */
+  { len: 1.30, thick: 1.12, sh: { taper: 0.34, tipStart: 0.88, tipHalf: 0.74, tip: 'leaf' },
+    cols: ['#241a10', '#5c4020', '#a8814a', '#ffe6b8'], base: '#180f08',
+    edge: 'rgba(255,246,220,1)', shade: 'rgba(48,30,12,.42)',
+    bevel: 'rgba(255,226,170,0.2)', spec: 'rgba(255,236,190,0.24)',
+    grip: ['#2a1c10', '#7a5424', 'rgba(20,12,6,.84)', '#6a4a1e', '#ffd9a0', 'rgba(255,210,150,.65)'],
+    gd: 'halo', gc: ['#3a2a12', '#ffd9a0'], mk: 'rune', mkc: 'rgba(255,220,170,.75)',
+    aura: [{ c: '#ffb347', s: 1.15, p: 2.4 }, { c: '#ffd479', s: 0.55, p: 3.0 }], gem: { x: 0.03, r: 1.5, c0: '#a8702c', c1: '#fff4d0', glow: 'rgba(255,200,130,.65)' }, gl: 2 },
+  /* 19 · 전설 4등급 — 드래곤 슬레이어 */
+  { len: 1.32, thick: 1.42, sh: { edge: 'sc', amp: 0.13, taper: 0.28, tipStart: 0.9, tipHalf: 0.85, tip: 'point' },
+    cols: ['#171b21', '#414a56', '#78828f', '#c2ccd8'], base: '#0e1218',
+    edge: 'rgba(255,236,180,.9)', shade: 'rgba(14,18,24,.5)',
+    bevel: 'rgba(226,196,130,0.14)', spec: 'rgba(255,236,190,0.19)',
+    grip: ['#181c22', '#4a3a22', 'rgba(10,8,4,.85)', '#5c4a24', '#e8c884', 'rgba(240,200,110,.6)'],
+    gd: 'dragon', gc: ['#20262e', '#e4c06a'], mk: 'scale', mkc: 'rgba(226,188,100,.5)',
+    aura: [{ c: '#ffc24a', s: 1.2, p: 2.0 }], gem: null, gl: 2 },
+  /* 20 · 신화 1등급 — 심연의 검아 */
+  { len: 1.34, thick: 1.22, sh: { taper: 0.42, tipStart: 0.86, tipHalf: 0.68, tip: 'point' },
+    cols: ['#1a0624', '#3d1152', '#7a2f9e', '#d78bff'], base: '#0e0316',
+    edge: 'rgba(250,225,255,.98)', shade: 'rgba(20,2,30,.5)',
+    bevel: 'rgba(230,160,255,0.17)', spec: 'rgba(240,190,255,0.23)',
+    grip: ['#1c0828', '#5b1a8c', 'rgba(12,2,20,.85)', '#4a1470', '#d9a6ff', 'rgba(200,130,255,.65)'],
+    gd: 'chain', gc: ['#2a0d4a', '#c98bff'], mk: 'void', mkc: 'rgba(14,2,24,.75)', mkc2: 'rgba(215,139,255,.85)',
+    aura: [{ c: '#c65cff', s: 1.3, p: 2.6 }, { c: '#ff3d6e', s: 0.5, p: 3.6 }], gem: { x: 0.03, r: 1.5, c0: '#7a2f9e', c1: '#f4e0ff', glow: 'rgba(200,110,255,.7)' }, gl: 2 },
+  /* 21 · 신화 2등급 — 유성의 파검 */
+  { len: 1.36, thick: 1.06, sh: { edge: 'w', amp: 0.16, freq: 2.6, taper: 0.44, tipStart: 0.88, tipHalf: 0.62, tip: 'point' },
+    cols: ['#240812', '#5c1030', '#a32650', '#ffa6c0'], base: '#16040c',
+    edge: 'rgba(255,235,242,1)', shade: 'rgba(40,6,18,.48)',
+    bevel: 'rgba(255,190,215,0.18)', spec: 'rgba(255,210,230,0.24)',
+    grip: ['#240a16', '#7a1a3c', 'rgba(14,2,8,.86)', '#5e1230', '#ffb0c8', 'rgba(255,150,180,.65)'],
+    gd: 'chain', gc: ['#3a0c20', '#ff8fb0'], mk: 'streak', mkc: 'rgba(255,200,220,.85)',
+    aura: [{ c: '#ff5d8a', s: 1.25, p: 3.2 }, { c: '#ff9db0', s: 0.55, p: 2.2 }], gem: { x: 0.03, r: 1.45, c0: '#a32650', c1: '#fff0f5', glow: 'rgba(255,120,160,.7)' }, gl: 2 },
+  /* 22 · 신화 3등급 — 종말의 서약검 */
+  { len: 1.38, thick: 1.36, sh: { edge: 'j', amp: 0.15, taper: 0.36, tipStart: 0.9, tipHalf: 0.78, tip: 'chisel' },
+    cols: ['#120610', '#3a0a20', '#7a1235', '#ff7a9c'], base: '#0b0308',
+    edge: 'rgba(255,225,235,.98)', shade: 'rgba(26,2,12,.5)',
+    bevel: 'rgba(255,160,190,0.16)', spec: 'rgba(255,190,210,0.22)',
+    grip: ['#18060e', '#5a0f2a', 'rgba(10,2,6,.88)', '#4a0a22', '#ff8fa8', 'rgba(255,120,150,.7)'],
+    gd: 'thorn', gc: ['#2a0818', '#ff6b8f'], mk: 'eye', mkc: 'rgba(255,90,130,.95)',
+    aura: [{ c: '#ff2d55', s: 1.4, p: 2.8 }, { c: '#ff9db0', s: 0.5, p: 4.0 }], gem: { x: 0.03, r: 1.5, c0: '#7a1235', c1: '#ffe0e8', glow: 'rgba(255,70,110,.75)' }, gl: 3 },
+  /* 23 · 신화 4등급 — 심연의 신화검 */
+  { len: 1.40, thick: 1.32, sh: { taper: 0.4, tipStart: 0.86, tipHalf: 0.7, tip: 'point' },
+    cols: ['#1c0733', '#5b1a94', '#a855f7', '#f0c8ff'], base: '#100420',
+    edge: 'rgba(255,225,250,.98)', shade: 'rgba(20,2,30,.5)',
+    bevel: 'rgba(255,180,235,0.15)', spec: 'rgba(255,200,245,0.23)',
+    grip: ['#1c0828', '#5b1a8c', 'rgba(12,2,20,.85)', '#5a1a7a', '#ff8ecb', 'rgba(255,140,200,.65)'],
+    gd: 'chain', gc: ['#2a0d4a', '#ff6ab0'], mk: 'rune', mkc: 'rgba(255,150,215,.8)',
+    aura: [{ c: '#c65cff', s: 1.55, p: 2.4 }, { c: '#ff3d6e', s: 0.9, p: 3.3 }], gem: { x: 0.03, r: 1.8, c0: '#a855f7', c1: '#fff4ff', glow: 'rgba(255,110,190,.8)' }, gl: 3 }
+];
+
+var SWORD_STYLE = WARTS.map(function (a) { return { len: a.len, thick: a.thick }; });
+
+/* 무기별 재질 팔레트: 베벨·스펙큘러·그립·폼멜 */
+var WSKIN = WARTS.map(function (a) {
+  return {
+    bevel: a.bevel, shade: a.shade, edge: a.edge, spec: a.spec,
+    grip0: a.grip[0], grip1: a.grip[1], wrap: a.grip[2],
+    pom0: a.grip[3], pom1: a.grip[4], pomEdge: a.grip[5]
+  };
+});
+
+/* 칼날 형태 표 — 윤곽·베벨용 (각 무기의 sh 와 같은 값) */
+var WOUT = WARTS.map(function (a) { return a.sh; });
 
 function drawWeaponSword(g, id, L, hw, t) {
-  var f = [wS0, wS1, wS2, wS3, wS4, wS5, wS6, wS7, wS8][id] || wS0;
-  var o = WOUT[id] || WOUT[0];
+  var a = WARTS[id] || WARTS[0];
   var skin = WSKIN[id] || WSKIN[0];
-  wContour(g, L, hw, o);      // 실루엣 윤곽
-  wGrip(g, hw, skin, id === 8 ? 14 : 12.5);   // 손잡이 + 폼멜 (가드 아래)
-  f(g, L, hw, t);             // 무기 본체 (칼날·가드·룬·오라)
-  wBevel(g, L, hw, o, skin);  // 양날 베벨 + 날 끝 하이라이트
-  wSpecular(g, L, hw, o, skin, t); // 흐르는 반사광
+  var i, au;
+  wContour(g, L, hw, a.sh);      // 실루엣 윤곽
+  wGrip(g, hw, skin, id === 0 ? 12 : 12.5);   // 손잡이 + 폼멜 (가드 아래)
+  for (i = 0; i < a.aura.length; i++) {       // 무기별 오라
+    au = a.aura[i];
+    wAura(g, L, hw, au.c, au.s, t + i * 1.1, au.p || 3.1);
+  }
+  /* 칼날 본체 */
+  wPath(g, L, hw, a.sh);
+  var c = a.cols;
+  g.fillStyle = wSteelGrad(g, hw, [
+    [0, c[0]], [0.09, c[1]], [0.26, c[2]], [0.45, c[3]],
+    [0.62, c[2]], [0.78, c[1]], [0.92, c[0]], [1, a.base || '#05040a']
+  ]);
+  g.fill();
+  wMark(g, L, hw, t, a);         // 새김·룬·균열
+  wGuardShape(g, L, hw, t, a);   // 이음쇠 + 가드
+  if (a.gem) wGem(g, L * a.gem.x, 0, a.gem.r, a.gem.c0, a.gem.c1, a.gem.glow);
+  wBevel(g, L, hw, a.sh, skin);  // 양날 베벨 + 날 끝 하이라이트
+  wSpecular(g, L, hw, a.sh, skin, t); // 흐르는 반사광
+  if (a.gl) {                    // 등급 높은 검의 잔불
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (i = 0; i < a.gl + 1; i++) {
+      var f = 0.5 + 0.5 * Math.sin(t * (9 + i * 2.6) + i * 2.1);
+      if (f < 0.45) continue;
+      wSpark(g, L * (0.2 + 0.3 * i), (i % 2 ? 1 : -1) * hw * 0.55, hw * (0.32 + 0.26 * f), (f - 0.45) * 1.3);
+    }
+    g.restore();
+  }
 }
 
-  /*<<<SWORD_ART_END>>>*/
+/*<<<SWORD_ART_END>>>*/
   function heroWeaponId() {
     var w = S.weap;
     if (!w || !w.own) return 0;
@@ -2130,18 +2179,18 @@ function drawWeaponSword(g, id, L, hw, t) {
 
   /* 스킬 3종 — 레벨(Lv.1~)이 오를수록 효과가 강해지고,
      Lv.5마다 광폭화·골드 러시는 지속 +0.5초, 메테오는 쿨 -2초 보너스가 붙는다. */
-  var SK_LV_CAP = 30;      // 스킬 최대 레벨
+  var SK_LV_CAP = 100;     // 스킬 최대 레벨 (Lv.100 까지 성장)
   var SK_LV_MILE = 5;      // 이 레벨마다 성장 보너스
 
   var SKILLS = [
     { key: 'berserk', name: '광폭화', icon: '💢', cd: 60, dur: 10, cdMin: 20,
-      base: 2, step: 0.12, durBonus: 0.5, durMax: 30, upCost: 3000, upMul: 1.50,
+      base: 2, step: 0.12, durBonus: 0.5, durMax: 30, upCost: 3000, upMul: 1.40,
       unit: '배', color: '#ff6b6b' },
     { key: 'gold', name: '골드 러시', icon: '💰', cd: 90, dur: 15, cdMin: 30,
-      base: 3, step: 0.20, durBonus: 0.5, durMax: 40, upCost: 6000, upMul: 1.50,
+      base: 3, step: 0.20, durBonus: 0.5, durMax: 40, upCost: 6000, upMul: 1.40,
       unit: '배', color: '#ffd479' },
-    { key: 'meteor', name: '메테오', icon: '☄️', cd: 45, dur: 0, cdMin: 12,
-      base: 60, step: 8, cdBonus: 2, durBonus: 0, upCost: 1500, upMul: 1.50,
+    { key: 'meteor', name: '메테오', icon: '☄️', cd: 45, dur: 0, cdMin: 15,
+      base: 60, step: 8, cdBonus: 2, durBonus: 0, upCost: 1500, upMul: 1.40,
       unit: '배', color: '#a97bff' }
   ];
 
@@ -2168,11 +2217,14 @@ function drawWeaponSword(g, id, L, hw, t) {
     return d.base + d.step * (lv - 1);
   }
   function skPower(i) { return skPowerAt(i, skLvOf(i)); }
+  /* 쿨타임: 5레벨마다 보너스만큼 줄지만, 무기처럼 0초가 되지 않도록 하한(cdMin)을 둔다
+     (메테오는 Lv.100 에서도 15초 밑으로 내려가지 않는다) */
   function skCdAt(i, lv) {
     var d = SKILLS[i];
     if (!d) return 0;
+    var floor = Math.max(15, d.cdMin || 1);
     var v = d.cd - (d.cdBonus || 0) * skMile(lv);
-    return Math.max(d.cdMin || 1, v);
+    return Math.max(floor, v);
   }
   function skCdOf(i) { return skCdAt(i, skLvOf(i)); }
   function skDurAt(i, lv) {
@@ -2231,55 +2283,103 @@ function drawWeaponSword(g, id, L, hw, t) {
     { id: 5, name: '신화', color: '#fb7185', rgb: '251,113,133' }
   ];
 
-  var WLV_CAP = 120;      // 무기 강화 최대 레벨
-  var WLV_STEP = 0.09;    // 레벨당 공격력 배율 +9%
+  var WLV_CAP = 120;         // 무기 강화 최대 레벨
+  var WLV_STEP = 0.09;       // 레벨당 공격력 배율 +9%
+  var WLV_ATK_STEP = 0.06;   // 레벨당 기본 공격력 +6%
 
-  /* 각 무기의 검기/스파크 색: a=일반공격 b=강타 c=치명타, alt=보조 아크 색 */
+  /* 무기 24종 = 6등급(일반·고급·희귀·영웅·전설·신화) × 등급 안 1~4등급.
+     baseAtk = 무기의 고유 기본 공격력(강화하면 함께 오른다).
+     pal = 검기/스파크 색: a=일반공격 b=강타 c=치명타, alt=보조 아크 색 */
   var WEAPONS = [
-    { name: '낡은 나무검', tier: 0, mul: 1.00, crit: 0, critDmg: 0, cost: 0, up: 40,
+    /* ── 일반 ─────────────────────────────── */
+    { name: '낡은 나무검', tier: 0, grade: 1, mul: 1.00, baseAtk: 4, crit: 0, critDmg: 0, cost: 0, up: 40,
       pal: { a: 'ice', b: 'cyan', c: 'gold', alt: 'gold', altGold: 'cyan', spark: ['#bfeaff', '#ffffff'] },
       note: '던전 입구에서 주워온 목검' },
-    { name: '단단한 쇠검', tier: 0, mul: 1.28, crit: 0, critDmg: 0, cost: 300, up: 90,
+    { name: '수련생 목검', tier: 0, grade: 2, mul: 1.12, baseAtk: 6, crit: 0, critDmg: 0, cost: 120, up: 60,
+      pal: { a: 'ice', b: 'ice', c: 'gold', alt: 'gold', altGold: 'cyan', spark: ['#d8c08a', '#fff4d8'] },
+      note: '수련장에서 수천 번 휘두른 목검' },
+    { name: '경비대 숏소드', tier: 0, grade: 3, mul: 1.20, baseAtk: 8, crit: 0, critDmg: 0, cost: 220, up: 75,
+      pal: { a: 'ice', b: 'ice', c: 'gold', alt: 'gold', altGold: 'cyan', spark: ['#cfe3ff', '#ffffff'] },
+      note: '성문을 지키던 경비대의 짧은 검' },
+    { name: '단단한 쇠검', tier: 0, grade: 4, mul: 1.28, baseAtk: 10, crit: 0, critDmg: 0, cost: 300, up: 90,
       pal: { a: 'ice', b: 'ice', c: 'gold', alt: 'gold', altGold: 'cyan', spark: ['#cfe3ff', '#ffffff'] },
       note: '대장장이가 벼린 첫 쇠검' },
-    { name: '기사단 강철검', tier: 1, mul: 1.70, crit: 0.01, critDmg: 0.05, cost: 2500, up: 260,
+    /* ── 고급 ─────────────────────────────── */
+    { name: '견습 기사검', tier: 1, grade: 1, mul: 1.45, baseAtk: 14, crit: 0.005, critDmg: 0.02, cost: 900, up: 150,
+      pal: { a: 'green', b: 'green', c: 'gold', alt: 'gold', altGold: 'cyan', spark: ['#b5ffcf', '#eafff2'] },
+      note: '견습 기사가 처음 받는 제식검' },
+    { name: '기사단 강철검', tier: 1, grade: 2, mul: 1.70, baseAtk: 18, crit: 0.01, critDmg: 0.05, cost: 2500, up: 260,
       pal: { a: 'green', b: 'green', c: 'gold', alt: 'gold', altGold: 'cyan', spark: ['#b5ffcf', '#eafff2'] },
       note: '기사단의 문장이 새겨진 강철검' },
-    { name: '미스릴 소드', tier: 2, mul: 2.45, crit: 0.02, critDmg: 0.10, cost: 18000, up: 900,
+    { name: '은장식 대검', tier: 1, grade: 3, mul: 1.95, baseAtk: 22, crit: 0.014, critDmg: 0.07, cost: 5200, up: 400,
+      pal: { a: 'green', b: 'cyan', c: 'gold', alt: 'cyan', altGold: 'cyan', spark: ['#c9fff0', '#ffffff'] },
+      note: '은세공 날개가 감긴 대검' },
+    { name: '룬 각인 세이버', tier: 1, grade: 4, mul: 2.20, baseAtk: 26, crit: 0.018, critDmg: 0.09, cost: 9000, up: 560,
+      pal: { a: 'green', b: 'green', c: 'gold', alt: 'gold', altGold: 'cyan', spark: ['#8affc0', '#effff6'] },
+      note: '룬을 새겨 검기에 마력을 실은 세이버' },
+    /* ── 희귀 ─────────────────────────────── */
+    { name: '미스릴 소드', tier: 2, grade: 1, mul: 2.45, baseAtk: 34, crit: 0.02, critDmg: 0.10, cost: 18000, up: 900,
       pal: { a: 'cyan', b: 'cyan', c: 'cyan', alt: 'ice', altGold: 'ice', spark: ['#a8f4ff', '#ffffff'] },
       note: '가볍고 푸른 빛을 띠는 미스릴' },
-    { name: '다이아몬드검', tier: 2, mul: 3.50, crit: 0.03, critDmg: 0.15, cost: 120000, up: 3200,
+    { name: '빙결 크리스탈검', tier: 2, grade: 2, mul: 2.75, baseAtk: 42, crit: 0.024, critDmg: 0.12, cost: 42000, up: 1500,
+      pal: { a: 'cyan', b: 'ice', c: 'cyan', alt: 'ice', altGold: 'ice', spark: ['#e6fbff', '#ffffff'] },
+      note: '얼음 결정을 벼려 만든 검' },
+    { name: '흑요석 대검', tier: 2, grade: 3, mul: 3.10, baseAtk: 50, crit: 0.028, critDmg: 0.14, cost: 75000, up: 2200,
+      pal: { a: 'cyan', b: 'cyan', c: 'cyan', alt: 'ice', altGold: 'ice', spark: ['#9fd8ff', '#eaf8ff'] },
+      note: '검은 유리처럼 빛나는 흑요석' },
+    { name: '다이아몬드검', tier: 2, grade: 4, mul: 3.50, baseAtk: 58, crit: 0.03, critDmg: 0.15, cost: 120000, up: 3200,
       pal: { a: 'diamond', b: 'diamond', c: 'cyan', alt: 'cyan', altGold: 'cyan', spark: ['#eafcff', '#ffffff'] },
       note: '빛을 쪼개는 다이아몬드 날' },
-    { name: '화염 룬블레이드', tier: 3, mul: 5.10, crit: 0.04, critDmg: 0.22, cost: 850000, up: 11000,
+    /* ── 영웅 ─────────────────────────────── */
+    { name: '바람의 쌍날검', tier: 3, grade: 1, mul: 4.05, baseAtk: 76, crit: 0.034, critDmg: 0.17, cost: 260000, up: 5200,
+      pal: { a: 'green', b: 'cyan', c: 'gold', alt: 'cyan', altGold: 'cyan', spark: ['#c8ffe8', '#ffffff'] },
+      note: '바람을 두 갈래로 가르는 쌍날' },
+    { name: '성기사 홀리소드', tier: 3, grade: 2, mul: 4.55, baseAtk: 90, crit: 0.036, critDmg: 0.19, cost: 480000, up: 8000,
+      pal: { a: 'gold', b: 'diamond', c: 'gold', alt: 'gold', altGold: 'diamond', spark: ['#fff2c4', '#ffffff'] },
+      note: '축복이 깃든 성기사의 검' },
+    { name: '화염 룬블레이드', tier: 3, grade: 3, mul: 5.10, baseAtk: 104, crit: 0.04, critDmg: 0.22, cost: 850000, up: 11000,
       pal: { a: 'ember', b: 'ember', c: 'gold', alt: 'gold', altGold: 'gold', spark: ['#ffcf8a', '#fff0c4'] },
       note: '룬이 타오르며 화염을 두릅니다' },
-    { name: '뇌전 마검', tier: 4, mul: 7.60, crit: 0.05, critDmg: 0.30, cost: 6000000, up: 42000,
+    { name: '심해의 삼지창검', tier: 3, grade: 4, mul: 5.70, baseAtk: 118, crit: 0.042, critDmg: 0.24, cost: 1600000, up: 15000,
+      pal: { a: 'cyan', b: 'cyan', c: 'cyan', alt: 'violet', altGold: 'violet', spark: ['#a8d8ff', '#e6f4ff'] },
+      note: '심해의 물결을 머금은 삼지창' },
+    /* ── 전설 ─────────────────────────────── */
+    { name: '서리한 마검', tier: 4, grade: 1, mul: 6.40, baseAtk: 150, crit: 0.045, critDmg: 0.26, cost: 2800000, up: 22000,
+      pal: { a: 'ice', b: 'ice', c: 'diamond', alt: 'ice', altGold: 'ice', spark: ['#dff6ff', '#ffffff'] },
+      note: '닿는 것을 얼려 버리는 서리한' },
+    { name: '뇌전 마검', tier: 4, grade: 2, mul: 7.60, baseAtk: 180, crit: 0.05, critDmg: 0.30, cost: 6000000, up: 42000,
       pal: { a: 'gold', b: 'gold', c: 'gold', alt: 'cyan', altGold: 'cyan', spark: ['#ffe6a8', '#a8f4ff'] },
       note: '벼락을 머금은 전설의 마검' },
-    { name: '드래곤 슬레이어', tier: 4, mul: 11.2, crit: 0.07, critDmg: 0.38, cost: 45000000, up: 150000,
+    { name: '황혼의 성검', tier: 4, grade: 3, mul: 9.20, baseAtk: 210, crit: 0.058, critDmg: 0.33, cost: 13000000, up: 68000,
+      pal: { a: 'gold', b: 'ember', c: 'gold', alt: 'ember', altGold: 'ember', spark: ['#ffd9a0', '#fff2d8'] },
+      note: '해 질 녘의 빛을 담은 성검' },
+    { name: '드래곤 슬레이어', tier: 4, grade: 4, mul: 11.2, baseAtk: 240, crit: 0.07, critDmg: 0.38, cost: 45000000, up: 150000,
       pal: { a: 'gold', b: 'ember', c: 'gold', alt: 'ember', altGold: 'ember', spark: ['#ffd479', '#ff9a4d'] },
       note: '용의 비늘을 가른 사냥검' },
-    { name: '심연의 신화검', tier: 5, mul: 17.5, crit: 0.10, critDmg: 0.55, cost: 350000000, up: 600000,
+    /* ── 신화 ─────────────────────────────── */
+    { name: '심연의 검아', tier: 5, grade: 1, mul: 13.8, baseAtk: 300, crit: 0.08, critDmg: 0.44, cost: 120000000, up: 260000,
+      pal: { a: 'neon', b: 'crimson', c: 'neon', alt: 'violet', altGold: 'violet', spark: ['#e0a8ff', '#ffffff'] },
+      note: '심연의 틈에서 건져 올린 검' },
+    { name: '유성의 파검', tier: 5, grade: 2, mul: 15.6, baseAtk: 360, crit: 0.086, critDmg: 0.47, cost: 180000000, up: 330000,
+      pal: { a: 'neon', b: 'crimson', c: 'neon', alt: 'crimson', altGold: 'crimson', spark: ['#ffb3c8', '#ffe8f0'] },
+      note: '별이 떨어질 때 벼려진 파검' },
+    { name: '종말의 서약검', tier: 5, grade: 3, mul: 18.2, baseAtk: 420, crit: 0.093, critDmg: 0.51, cost: 280000000, up: 440000,
+      pal: { a: 'crimson', b: 'neon', c: 'crimson', alt: 'neon', altGold: 'neon', spark: ['#ff8fa8', '#ffd0dc'] },
+      note: '끝을 약속한 자만이 쥘 수 있는 검' },
+    { name: '심연의 신화검', tier: 5, grade: 4, mul: 21.0, baseAtk: 500, crit: 0.10, critDmg: 0.55, cost: 350000000, up: 600000,
       pal: { a: 'neon', b: 'crimson', c: 'neon', alt: 'violet', altGold: 'violet', spark: ['#ff9db0', '#d9b3ff'] },
       note: '심연을 벤다는 신화 속 검' }
   ];
 
-  var WICON = [
-    '<g transform="rotate(45 12 12)"><path d="M12 3.2l1.7 2.8v9h-3.4v-9z"/><path d="M9.6 15.4h4.8"/><path d="M12 15.8v3.9"/><path d="M11 19.7h2"/></g>',
-    '<g transform="rotate(45 12 12)"><path d="M12 2.6l2 3.4v9h-4v-9z"/><path d="M7 15.2h10"/><path d="M12 15.4v3.8"/><circle cx="12" cy="20" r="1.1"/></g>',
-    '<g transform="rotate(45 12 12)"><path d="M12 2.4l2.3 3.6v8.8h-4.6V6z"/><path d="M6.4 14.9c1.8.9 9.4.9 11.2 0"/><path d="M12 15.2v3.9"/><circle cx="12" cy="20" r="1.2"/><path d="M12 6.4v7.8"/></g>',
-    '<g transform="rotate(45 12 12)"><path d="M12 2.4l1.6 3.2v8.9h-3.2V5.6z"/><path d="M8.6 15.1c1 .8 5.8.8 6.8 0"/><circle cx="12" cy="16.3" r="1.2"/><path d="M12 17.5v2.4"/><path d="M10.6 20h2.8"/></g>',
-    '<g transform="rotate(45 12 12)"><path d="M12 2.2l3 3.6v9.2h-6V5.8z"/><path d="M9 5.8h6"/><path d="M12 2.2v12.8"/><path d="M7.4 15.3h9.2"/><path d="M12 15.6v3.6"/><circle cx="12" cy="20" r="1.1"/></g>',
-    '<g transform="rotate(45 12 12)"><path d="M12 2.4c1.2 1.6 2.4 3 2.4 4.6v8.4H9.6V7c0-1.6 1.2-3 2.4-4.6z"/><path d="M6.8 15.2h10.4"/><path d="M12 15.4v3.8"/><circle cx="12" cy="20" r="1.1"/><path d="M12 7v2.4"/><path d="M12 10.2v2.4"/><path d="M12 13.4v1.4"/></g>',
-    '<g transform="rotate(45 12 12)"><path d="M12 2.2l2.2 3.6v9h-4.4V5.8z"/><path d="M6.8 15.1h10.4"/><path d="M12 15.3v3.9"/><circle cx="12" cy="20" r="1.1"/><path d="M13 6.4l-2.2 3.8h2.6l-2 3.6"/></g>',
-    '<g transform="rotate(45 12 12)"><path d="M12 2.2l2.6 3.8v8.6H9.4V6z"/><path d="M9.4 8.6l-1.4 1.6 1.4 1.4"/><path d="M14.6 8.6l1.4 1.6-1.4 1.4"/><path d="M6 15.2c2-1 10-1 12 0"/><path d="M12 15.4v3.6"/><circle cx="12" cy="19.8" r="1.2"/></g>',
-    '<g transform="rotate(45 12 12)"><path d="M12 2l2 3.4v9.4h-4V5.4z"/><path d="M8.8 15.3h6.4"/><path d="M12 15.6v3.4"/><path d="M9.2 20.2l5.6-2.4"/><path d="M10.4 8.4h3.2"/><circle cx="12" cy="19.2" r="1"/></g>'
-  ];
-
   function weaponDef(i) { return WEAPONS[i] || WEAPONS[0]; }
   function tierOf(i) { return TIERS[clamp(weaponDef(i).tier | 0, 0, TIERS.length - 1)]; }
-  /* 검기 색 사전: ice/cyan/gold 는 기존 색 그대로, 나머지는 등급별 색 */
+  /* 등급 안 1~4등급 · 배지 문구 ("일반 3등급") */
+  function gradeOf(i) { return clamp(weaponDef(i).grade | 0, 1, 4); }
+  function weaponLabel(i) { return tierOf(i).name + ' ' + gradeOf(i) + '등급'; }
+  /* 이 등급 첫 무기의 인덱스 (등급별 4종) */
+  function tierFirst(t) { return t * 4; }
+  /* 구버전 9종 세이브 인덱스 → 지금 24종 자리 (같은 이름의 무기로 옮긴다) */
+  var OLD_WEAP_MAP = [0, 3, 5, 8, 11, 14, 17, 19, 23];
   var HUES = {
     ice: { g0: 'rgba(90,180,255,0)', g1: 'rgba(130,205,255,.9)', g2: 'rgba(240,252,255,1)', shadow: 'rgba(110,195,255,.95)', ring: 'rgba(200,232,255,.9)' },
     cyan: { g0: 'rgba(40,220,255,0)', g1: 'rgba(120,245,255,.92)', g2: 'rgba(240,255,255,1)', shadow: 'rgba(110,240,255,.95)', ring: 'rgba(150,240,255,.9)' },
@@ -2291,17 +2391,87 @@ function drawWeaponSword(g, id, L, hw, t) {
     crimson: { g0: 'rgba(255,60,90,0)', g1: 'rgba(255,110,130,.9)', g2: 'rgba(255,235,240,1)', shadow: 'rgba(255,80,110,.95)', ring: 'rgba(255,122,142,.9)' },
     neon: { g0: 'rgba(255,80,160,0)', g1: 'rgba(255,130,190,.92)', g2: 'rgba(255,245,255,1)', shadow: 'rgba(255,100,180,.95)', ring: 'rgba(255,142,200,.9)' }
   };
+  /* 장착 무기 공격력 배율 */
   function weaponMul(i, lv) {
     var w = weaponDef(i);
     lv = Math.max(1, lv | 0);
     return w.mul * (1 + WLV_STEP * (lv - 1));
   }
-  function weaponIcon(i, cls) {
-    var ti = tierOf(i);
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="' + ti.color + '" stroke-width="1.5" ' +
-      'stroke-linecap="round" stroke-linejoin="round" style="color:' + ti.color + '"' +
-      (cls ? ' class="' + cls + '"' : '') + '>' + (WICON[i] || WICON[0]) + '</svg>';
+  /* 무기 고유 기본 공격력 — 강화 레벨이 오르면 함께 오른다 (레벨당 +6%) */
+  function weaponBaseAtk(i, lv) {
+    var w = weaponDef(i);
+    lv = Math.max(1, lv | 0);
+    return Math.round((w.baseAtk || 0) * (1 + WLV_ATK_STEP * (lv - 1)));
   }
+  /* 지금 장착한 무기의 기본 공격력 (강화 반영) */
+  function equippedBaseAtk() {
+    var i = (S.weap && S.weap.own && S.weap.own[S.weap.eq]) ? (S.weap.eq | 0) : 0;
+    var lv = Math.max(1, (S.weap && S.weap.lv) ? (S.weap.lv[i] | 0) : 1);
+    return weaponBaseAtk(i, lv);
+  }
+
+  /* ── 무기 아이콘 (인라인 SVG) ──────────────────────
+     칼날 폭 · 끝모양 · 가드 · 새김 · 등급 점이 무기마다 달라 24종이 모두 다르게 보인다. */
+  function n1(v) { return Math.round(v * 10) / 10; }
+  function iconBlade(a) {
+    var hw = n1(1.15 + (a.thick - 0.9) * 0.7);
+    var y0 = 2.2, y1 = 15.0, tip = a.sh.tip;
+    var d = 'M' + n1(12 - hw * 0.78) + ' ' + y0 + 'H' + n1(12 + hw * 0.78);
+    if (tip === 'point') d += 'V' + y1 + 'L12 ' + n1(y1 + 2.5) + 'L' + n1(12 - hw) + ' ' + y1;
+    else if (tip === 'chisel') d += 'V' + n1(y1 + 0.5) + 'L12 ' + n1(y1 + 2) + 'L' + n1(12 - hw) + ' ' + n1(y1 + 0.2);
+    else if (tip === 'leaf') d += 'V' + n1(y1 + 0.9) + 'Q12 ' + n1(y1 + 3.4) + ' ' + n1(12 - hw) + ' ' + n1(y1 + 0.9);
+    else d += 'V' + y1 + 'Q12 ' + n1(y1 + 2.8) + ' ' + n1(12 - hw) + ' ' + y1;
+    return d + 'V' + y0 + 'Z';
+  }
+  function iconGuard(a, hw) {
+    var g = a.gd;
+    if (g === 'cross') return '<path d="M7.8 15.0h8.4"/><circle cx="7.8" cy="15.0" r=".55"/><circle cx="16.2" cy="15.0" r=".55"/>';
+    if (g === 'wing') return '<path d="M9 15q-2-1.2-.4-2.8M15 15q2-1.2.4-2.8"/>';
+    if (g === 'ring') return '<ellipse cx="12" cy="15.6" rx="2.5" ry="2.1"/>';
+    if (g === 'orb') return '<circle cx="12" cy="15.7" r="1.9"/>';
+    if (g === 'claw') return '<path d="M9.2 15l-1.1 2.4M14.8 15l1.1 2.4M9.4 15l.7 1.5M14.6 15l-.7 1.5"/>';
+    if (g === 'dragon') return '<path d="M9 15l-1.8 2 2 .5M15 15l1.8 2-2 .5"/><circle cx="10.4" cy="14.6" r=".4"/><circle cx="13.6" cy="14.6" r=".4"/>';
+    if (g === 'chain') return '<path d="M9 15.5a1.8 1.8 0 003.4.5M11.6 15.6a1.8 1.8 0 003.4.5"/>';
+    if (g === 'flame') return '<path d="M9.4 15q-.5 2.2 1 3.2.3-1.7 1.3-2.2M14.6 15q.5 2.2-1 3.2-.3-1.7-1.3-2.2"/>';
+    if (g === 'thorn') return '<path d="M8.8 15l1 2.4 1-2.4 1.2 2.4 1-2.4 1 2.4 1-2.4"/>';
+    if (g === 'halo') return '<ellipse cx="12" cy="15.4" rx="3.4" ry="2.4" opacity=".75"/><path d="M12 13.6v3.4M10.4 14.8h3.2"/>';
+    if (g === 'trident') return '<path d="M9.6 15l-.6-2.4M14.4 15l.6-2.4M8.6 15h6.8"/>';
+    return '<path d="M' + n1(12 - hw - 0.2) + ' 15h' + n1(2 * hw + 0.4) + '"/>';
+  }
+  function iconMark(a) {
+    var mk = a.mk;
+    if (mk === 'grain') return '<path d="M11.3 5.6v7.6M12.7 6.2v6.4"/>';
+    if (mk === 'notch') return '<path d="M13.6 5.6l.9.6M13.8 8l.9.6M13.9 10.4l.9.6"/>';
+    if (mk === 'rune') return '<path d="M11.1 6.6l.9 1.3M11.1 9.1l.9 1.3M11.1 11.6l.9 1.3"/>';
+    if (mk === 'crack') return '<path d="M12 5.4l.9 2.2-1.4 2.2 1.2 2.4"/>';
+    if (mk === 'frost') return '<path d="M11.4 6.8l-1 1.4M12.6 6.8l1 1.4M11.6 9.6l-1 1.4"/>';
+    if (mk === 'lightning') return '<path d="M12.9 5.4l-1.7 4 2 .6-2.2 4.4"/>';
+    if (mk === 'scale') return '<path d="M11 6.6q1 1 2 0M11 9.2q1 1 2 0"/>';
+    if (mk === 'feather') return '<path d="M11 5.8l2 6.2M12.5 6.2l1.6 5.2"/>';
+    if (mk === 'void') return '<path d="M12 5.4v8.6" stroke-width="2.6"/>';
+    if (mk === 'facet') return '<path d="M10.8 6.2l3 6.4M12.1 6.2l-1.3 6.4"/>';
+    if (mk === 'wave') return '<path d="M10.8 6.8q1.2 1.8 2.4 0M10.8 9.8q1.2 1.8 2.4 0"/>';
+    if (mk === 'streak') return '<path d="M10.6 7.2l3 1M10.6 9.4l3 1"/>';
+    if (mk === 'eye') return '<circle cx="12" cy="9.2" r="1.1"/>';
+    return '';
+  }
+  function iconBody(a, grade) {
+    var i, out = '<g transform="rotate(45 12 12)">';
+    out += '<path d="' + iconBlade(a) + '"/>';
+    out += iconMark(a);
+    out += iconGuard(a, n1(1.15 + (a.thick - 0.9) * 0.7));
+    out += '<path d="M12 15.2v3.4"/><circle cx="12" cy="19.6" r="1"/>';
+    var x0 = 12 - (grade - 1) * 0.75;   // 등급 점 (1~4개)
+    for (i = 0; i < grade; i++) out += '<circle cx="' + n1(x0 + i * 1.5) + '" cy="21.9" r=".5"/>';
+    return out + '</g>';
+  }
+  function weaponIcon(i, cls) {
+    var ti = tierOf(i), a = WARTS[i] || WARTS[0];
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="' + ti.color + '" stroke-width="1.4" ' +
+      'stroke-linecap="round" stroke-linejoin="round" style="color:' + ti.color + '"' +
+      (cls ? ' class="' + cls + '"' : '') + '>' + iconBody(a, gradeOf(i)) + '</svg>';
+  }
+
   /* 장착 무기의 검기 팔레트 */
   function weaponPal() {
     var w = weaponDef(S.weap ? (S.weap.eq | 0) : 0);
@@ -2394,6 +2564,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       skLv: defaultSkLv(),
       sound: true, volume: DEFAULT_VOL, autoBoss: true, speed: 1,
       totalGold: 0, rebirths: 0, playTime: 0, taps: 0,
+      panelCollapsed: false, eqFold: [false, false, false, false, false, false],
       weap: defaultWeap(), quest: defaultQuest(),
       ts: Date.now()
     };
@@ -2433,7 +2604,8 @@ function drawWeaponSword(g, id, L, hw, t) {
     var wdef = weaponDef(wi);
     var wlv = Math.max(1, (S.weap && S.weap.lv) ? (S.weap.lv[wi] | 0) : 1);
     var wMul = weaponMul(wi, wlv);
-    var atk = CFG.heroBaseAtk * Math.pow(CFG.atkMul, u.atk) * (1 + CFG.soulAtk * S.souls) * wMul * bMul;
+    var wBase = weaponBaseAtk(wi, wlv);   // 무기 고유 기본 공격력(강화 반영)
+    var atk = (CFG.heroBaseAtk * Math.pow(CFG.atkMul, u.atk) * (1 + CFG.soulAtk * S.souls) * wMul + wBase) * bMul;
     var aps = (CFG.spdStart + CFG.spdStep * u.spd) * bMul;
     var crit = Math.min(CFG.critMax, CFG.critStart + CFG.critStep * u.crit + (wdef.crit || 0));
     var critMul = CFG.critDmgStart + CFG.critDmgStep * u.critDmg + (wdef.critDmg || 0);
@@ -2453,7 +2625,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       aps: aps, interval: 1 / aps, crit: crit, critMul: critMul,
       goldMul: goldMul, compDps: compDps, dps: heroDps + compDps, berserk: berserk, rush: rush,
       berserkMul: bMul, rushMul: rMul,
-      wIndex: wi, wName: wdef.name, wTier: wdef.tier, wMul: wMul, wLv: wlv
+      wIndex: wi, wName: wdef.name, wTier: wdef.tier, wMul: wMul, wLv: wlv, wBaseAtk: wBase
     };
   }
 
@@ -2534,10 +2706,37 @@ function drawWeaponSword(g, id, L, hw, t) {
     /* 배속: 1 · 3 · 5 만 허용, 없는 세이브는 기본 1 */
     s.speed = (function (v) { var n = Math.round(Number(v)); return (n === 3 || n === 5) ? n : 1; })(s.speed);
     s.ts = num(s.ts, Date.now(), 0, 9e15);
+    /* 하단 패널 접기 상태 · 장비 탭 등급 접기 */
+    s.panelCollapsed = !!s.panelCollapsed;
+    s.eqFold = [];
+    for (var ef = 0; ef < TIERS.length; ef++) {
+      s.eqFold.push(Array.isArray(o && o.eqFold) ? !!o.eqFold[ef] : false);
+    }
 
-    /* 무기: 없는 세이브는 기본값(나무검만 보유·장착) */
+    /* 무기: 없는 세이브는 기본값(나무검만 보유·장착)
+       구버전(9종) 배열이면 지금 24종 중 같은 무기 자리로 옮겨 준다. */
     var oweap = (o && typeof o.weap === 'object' && o.weap) ? o.weap : {};
     var down = defaultWeap();
+    var legacyOwn = Array.isArray(oweap.own) ? oweap.own : null;
+    var legacyLv = Array.isArray(oweap.lv) ? oweap.lv : null;
+    if (legacyOwn && legacyOwn.length > 0 && legacyOwn.length < WEAPONS.length) {
+      var mo = [], ml = [], mi;
+      for (mi = 0; mi < WEAPONS.length; mi++) { mo.push(0); ml.push(0); }
+      for (mi = 0; mi < legacyOwn.length && mi < OLD_WEAP_MAP.length; mi++) {
+        var ni = OLD_WEAP_MAP[mi];
+        if (!(mi === 0 || Number(legacyOwn[mi]))) continue;
+        mo[ni] = 1;
+        var mlv = legacyLv ? Number(legacyLv[mi]) : 1;
+        if (!isFinite(mlv) || mlv < 1) mlv = 1;
+        ml[ni] = clamp(Math.floor(mlv), 1, WLV_CAP);
+      }
+      mo[0] = 1;
+      if (!ml[0]) ml[0] = 1;
+      var rawEq = Number(oweap.eq);
+      var meq = (isFinite(rawEq) && rawEq >= 0 && rawEq < legacyOwn.length)
+        ? (OLD_WEAP_MAP[Math.floor(rawEq)] || 0) : 0;   // 범위 밖 장비값은 안전하게 0번으로
+      oweap = { own: mo, lv: ml, eq: mo[meq] ? meq : 0 };
+    }
     s.weap = { own: [], lv: [], eq: 0 };
     for (var wi = 0; wi < WEAPONS.length; wi++) {
       var ownRaw = Array.isArray(oweap.own) ? oweap.own[wi] : (wi === 0 ? 1 : 0);
@@ -4210,12 +4409,23 @@ function drawWeaponSword(g, id, L, hw, t) {
       var eh = '<div class="card wHero">' +
         '<div class="wHeroIcon" id="wHeroIcon" style="color:#9ca3af"></div>' +
         '<div class="wHeroMid"><div class="lbl2">장착 무기</div>' +
-        '<div class="wHeroName"><span id="wHeroName">낡은 나무검</span><span class="tier" id="wHeroTier">일반</span></div>' +
+        '<div class="wHeroName"><span id="wHeroName">낡은 나무검</span><span class="tier" id="wHeroTier">일반 1등급</span></div>' +
         '<div class="wHeroMeta" id="wHeroMeta">-</div></div></div>';
-      for (var wi2 = 0; wi2 < WEAPONS.length; wi2++) eh += weaponCardHTML(wi2);
-      eh += '<div class="card"><div class="hint">⚔️ 등급이 높을수록 <b>공격력 배율</b>과 <b>치명타 보너스</b>가 커지고, 영웅의 <b>검기 색</b>도 무기 등급을 따라갑니다. 강화 버튼은 <b>꾹 누르면</b> 연속 강화!</div></div>';
+      eh += '<div class="wLegend">무기 <b>' + WEAPONS.length + '종</b> · 6등급 × 1~4등급 · 등급 머리를 누르면 접힙니다</div>';
+      for (var wt = 0; wt < TIERS.length; wt++) {
+        var ownN = 0, wi2;
+        for (wi2 = tierFirst(wt); wi2 < tierFirst(wt) + 4; wi2++) if (S.weap.own[wi2]) ownN++;
+        eh += '<div class="wGroup' + (S.eqFold[wt] ? ' folded' : '') + '" data-act="wfold" data-i="' + wt + '" id="wGroup' + wt + '">' +
+          '<span class="wgDot" style="background:' + TIERS[wt].color + '"></span>' +
+          '<span class="wgName" style="color:' + TIERS[wt].color + '">' + TIERS[wt].name + '</span>' +
+          '<span class="wgCnt" id="wgCnt' + wt + '">' + ownN + '/4</span>' +
+          '<span class="wgArrow" id="wgArrow' + wt + '">' + (S.eqFold[wt] ? '▸' : '▾') + '</span></div>';
+        for (wi2 = tierFirst(wt); wi2 < tierFirst(wt) + 4; wi2++) eh += weaponCardHTML(wi2);
+      }
+      eh += '<div class="card"><div class="hint">⚔️ 무기마다 <b>기본 공격력</b>이 붙어 있어요 — 등급이 높고 강화할수록 커집니다. 등급이 높으면 <b>공격력 배율</b>·<b>치명타 보너스</b>도 커지고, 영웅의 <b>검기 색</b>도 무기를 따라갑니다. 강화 버튼은 <b>꾹 누르면</b> 연속 강화!</div></div>';
       wHeroSig = '';
       p.innerHTML = eh;
+      syncEqFold();
     } else if (currentTab === 'quest') {
       var qh = '<div class="card qHero">' +
         '<div class="qHeroIcon">📜</div>' +
@@ -4223,6 +4433,10 @@ function drawWeaponSword(g, id, L, hw, t) {
         '<div class="qHeroS" id="qSummary">-</div></div></div>';
       for (var qi2 = 0; qi2 < QUESTS.length; qi2++) qh += questCardHTML(qi2);
       qh += '<div class="card"><div class="hint">📜 보상을 받으면 <b>골드</b>가 바로 들어오고 목표가 다음 단계로 올라갑니다. <b>보스 · 스테이지</b> 퀘스트는 <b>영혼석</b>도 조금 줍니다.</div></div>';
+      qh += '<div class="card qAll">' +
+        '<div class="qAllMid"><div class="qAllT">🎁 보상 모두 받기</div>' +
+        '<div class="qAllS" id="qAllInfo">받을 수 있는 보상이 없어요</div></div>' +
+        '<button class="qAllBtn off" data-act="qclaimall" id="qAllBtn">모두 받기<i id="qAllGold">—</i></button></div>';
       p.innerHTML = qh;
     } else if (currentTab === 'comp') {
       var c = '';
@@ -4304,12 +4518,39 @@ function drawWeaponSword(g, id, L, hw, t) {
       ? ('<button class="miniBtn' + (eq ? ' on' : '') + '" data-act="weq" data-i="' + k + '" id="wEq' + k + '"' + (eq ? ' disabled' : '') + '>' + (eq ? '장착중' : '장착') + '</button>' +
         '<button class="buy" data-act="wlv" data-i="' + k + '" id="wLv' + k + '">강화<i>-</i></button>')
       : ('<button class="buy" data-act="wbuy" data-i="' + k + '" id="wBuy' + k + '">해금<i>' + fmt(w.cost) + '</i></button>');
-    return '<div class="card wcard' + (own ? '' : ' locked') + (eq ? ' equipped' : '') + '" data-w="' + k + '">' +
+    return '<div class="card wcard' + (own ? '' : ' locked') + (eq ? ' equipped' : '') + '" data-w="' + k + '" data-g="' + w.tier + '">' +
       '<div class="wtop"><div class="wIco" id="wIco' + k + '">' + weaponIcon(k) + '</div>' +
       '<div class="wMid"><div class="wName">' + w.name +
-      '<span class="tier" style="color:' + ti.color + '">' + ti.name + '</span></div>' +
+      '<span class="tier" style="color:' + ti.color + '">' + ti.name + ' ' + w.grade + '등급</span></div>' +
       '<div class="wMeta" id="wMeta' + k + '">-</div></div></div>' +
       '<div class="wBtns" id="wBtns' + k + '">' + btns + '</div></div>';
+  }
+
+  /* 등급 머리 접기 · 펼치기 */
+  function eqGroupOwned(g) {
+    var n = 0;
+    for (var i = tierFirst(g); i < tierFirst(g) + 4; i++) if (S.weap.own[i]) n++;
+    return n;
+  }
+  function syncEqFold() {
+    for (var g = 0; g < TIERS.length; g++) {
+      var open = !S.eqFold[g];
+      var cards = document.querySelectorAll ? document.querySelectorAll('.wcard[data-g="' + g + '"]') : [];
+      for (var i = 0; i < cards.length; i++) {
+        if (cards[i].style) cards[i].style.display = open ? '' : 'none';
+      }
+      setText('wgArrow' + g, open ? '▾' : '▸');
+      setText('wgCnt' + g, eqGroupOwned(g) + '/4');
+      var hd = $('wGroup' + g);
+      if (hd && hd.classList) { if (open) hd.classList.remove('folded'); else hd.classList.add('folded'); }
+    }
+  }
+  function toggleEqGroup(g) {
+    g = g | 0;
+    if (g < 0 || g >= TIERS.length) return;
+    S.eqFold[g] = !S.eqFold[g];
+    syncEqFold();
+    save();
   }
 
   var wHeroSig = '';
@@ -4325,14 +4566,18 @@ function drawWeaponSword(g, id, L, hw, t) {
       if (hIco && hIco.style) hIco.style.color = ti.color;
     }
     setText('wHeroName', w.name);
-    setText('wHeroTier', ti.name);
+    setText('wHeroTier', weaponLabel(i));
     var hTier = $('wHeroTier');
     if (hTier && hTier.style) hTier.style.color = ti.color;
-    var hm = '공격력 <b>x' + weaponMul(i, lv).toFixed(2) + '</b> · Lv.' + lv;
+    var hm = 'Lv.' + lv + ' · <b>⚔️ 기본 공격력 +' + fmt(weaponBaseAtk(i, lv)) + '</b>' +
+      ' · 배율 x' + weaponMul(i, lv).toFixed(2);
+    var hbNext = weaponBaseAtk(i, lv + 1);
+    if (lv < WLV_CAP && hbNext > weaponBaseAtk(i, lv)) hm += ' <span style="opacity:.65">→ +' + fmt(hbNext) + '</span>';
     if (w.crit) hm += ' · 치명 +' + (w.crit * 100).toFixed(0) + '%p';
     if (w.critDmg) hm += ' · 치명피해 +' + w.critDmg.toFixed(2);
     setHTML('wHeroMeta', hm);
     for (var k = 0; k < WEAPONS.length; k++) updateWeaponRow(k);
+    syncEqFold();
   }
 
   function updateWeaponRow(k) {
@@ -4340,12 +4585,15 @@ function drawWeaponSword(g, id, L, hw, t) {
     var lv = Math.max(1, S.weap.lv[k] | 0);
     var meta;
     if (own) {
-      meta = 'Lv.' + lv + ' · 공격력 <b>x' + weaponMul(k, lv).toFixed(2) + '</b>';
-      if (lv < WLV_CAP) meta += ' <span style="opacity:.65">→ x' + weaponMul(k, lv + 1).toFixed(2) + '</span>';
+      meta = 'Lv.' + lv + ' · x' + weaponMul(k, lv).toFixed(2) +
+        ' · <b>⚔️ 기본 공격력 +' + fmt(weaponBaseAtk(k, lv)) + '</b>';
+      var bNext = weaponBaseAtk(k, lv + 1);
+      if (lv < WLV_CAP && bNext > weaponBaseAtk(k, lv)) meta += ' <span style="opacity:.65">→ +' + fmt(bNext) + '</span>';
       if (w.crit) meta += ' · <span class="wCrit">치명 +' + (w.crit * 100).toFixed(0) + '%p</span>';
       if (w.critDmg) meta += ' · <span class="wCrit">치명피해 +' + w.critDmg.toFixed(2) + '</span>';
     } else {
-      meta = '공격력 <b>x' + weaponMul(k, 1).toFixed(2) + '</b> · ' + w.note;
+      meta = '<b>⚔️ 기본 공격력 +' + fmt(weaponBaseAtk(k, 1)) + '</b> · x' + weaponMul(k, 1).toFixed(2) +
+        ' · <span style="opacity:.75">' + w.note + '</span>';
     }
     setHTML('wMeta' + k, meta);
     if (!own) {
@@ -4397,6 +4645,20 @@ function drawWeaponSword(g, id, L, hw, t) {
     setHTML('qSummary', n > 0
       ? '완료 <b>' + n + '</b>개 · 지금 보상 받을 수 있어요!'
       : '완료 <b>0</b>개 · 사냥하면 채워집니다');
+    /* 맨 아래 — 보상 모두 받기 */
+    var allG = 0, allS = 0;
+    for (var qi = 0; qi < QUESTS.length; qi++) {
+      if (!questReady(qi)) continue;
+      allG += questGold(qi);
+      allS += questSoul(qi);
+    }
+    setHTML('qAllInfo', n > 0
+      ? '받을 보상 <b>' + n + '개</b> · 🪙 <b>' + fmt(allG) + '</b>' + (allS > 0 ? ' · 💀 ' + fmt(allS) : '')
+      : '받을 수 있는 보상이 없어요');
+    setHTML('qAllBtn', n > 0 ? '모두 받기<i>' + fmt(allG) + '</i>' : '모두 받기<i>—</i>');
+    setOn('qAllBtn', 'off', n <= 0);
+    var qAll = $('qAllBtn');
+    if (qAll && qAll.classList) { if (n > 0) qAll.classList.add('on'); else qAll.classList.remove('on'); }
   }
 
   function renderTab() {
@@ -4688,6 +4950,29 @@ function drawWeaponSword(g, id, L, hw, t) {
     return g;
   }
 
+  /* 받을 수 있는 퀘스트 보상을 한 번에 모두 수령 */
+  function claimAllQuests() {
+    var n = 0, gold = 0, souls = 0, i;
+    for (i = 0; i < QUESTS.length; i++) {
+      if (!questReady(i)) continue;
+      var need = questNeed(i), g = questGold(i), so = questSoul(i);
+      S.gold += g; S.totalGold += g;
+      if (so > 0) S.souls += so;
+      S.quest.prog[i] = Math.max(0, (S.quest.prog[i] | 0) - need);
+      if ((S.quest.tier[i] | 0) < Q_MAX_TIER) S.quest.tier[i] = (S.quest.tier[i] | 0) + 1;
+      gold += g; souls += so; n++;
+    }
+    if (!n) return 0;
+    Sfx.coin();
+    toast('🎁 퀘스트 ' + n + '개 보상 +' + fmt(gold) + (souls > 0 ? ' · 💀' + fmt(souls) : ''));
+    var L = layout();
+    pushRing(L.heroX, L.gy - 4, 6, L.heroH * 0.8, 'rgba(255,214,130,.9)', 0.6, 3);
+    emitBurst(L.heroX, L.gy - L.heroH * 0.5, '#ffd479', 26, { speed: 1.25 });
+    save();
+    updateUI();
+    return gold;
+  }
+
   function doRebirth() {
     var gain = rebirthGain();
     if (S.runBest < 15 || gain < 1) return;
@@ -4784,7 +5069,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     var st = stats(true);          // 스킬 버프를 뺀 순수 전투력으로 올려야 순위가 흔들리지 않는다
     return {
       v: 1, id: profile.id, n: cleanNick(profile.nick),
-      s: S.best | 0, d: Math.round(st.dps), w: st.wIndex | 0, wl: st.wLv | 0,
+      s: S.best | 0, d: Math.round(st.dps), w: st.wIndex | 0, wv: 1, wl: st.wLv | 0,
       r: S.rebirths | 0, t: Date.now()
     };
   }
@@ -4811,24 +5096,30 @@ function drawWeaponSword(g, id, L, hw, t) {
       id: id, nick: nick || '용사',
       stage: rankNum(m.s, 1, 1e6, 1),
       dps: rankNum(m.d, 0, 1e15, 0),
-      w: rankNum(m.w, 0, WEAPONS.length - 1, 0),
+      w: (function (raw) {
+        var n = rankNum(raw, 0, 9999, 0);
+        /* wv 없는 기록은 구버전(9종) 인덱스 → 지금 24종 자리로 옮긴다 */
+        if ((m.wv === undefined || m.wv === null) && OLD_WEAP_MAP[n] != null) n = OLD_WEAP_MAP[n];
+        return clamp(n, 0, WEAPONS.length - 1);
+      })(m.w),
       wl: rankNum(m.wl, 1, WLV_CAP, 1),
       rebirths: rankNum(m.r, 0, 1e6, 0),
       t: rankNum(m.t, 0, 9e15, 0)
     };
   }
 
+  /* 정렬 기준: 환생 횟수 → 최고 스테이지 → DPS → 최신 기록 */
   function rankRowsSort(a, b) {
+    if (b.rebirths !== a.rebirths) return b.rebirths - a.rebirths;
     if (b.stage !== a.stage) return b.stage - a.stage;
     if (b.dps !== a.dps) return b.dps - a.dps;
-    if (b.rebirths !== a.rebirths) return b.rebirths - a.rebirths;
     return (b.t - a.t) || 0;
   }
 
   /* 내 기록을 목록에 즉시 반영 (서버 응답을 기다리지 않고) */
   function rankUpsertLocal(rec) {
     if (!rec) return;
-    var row = rankClean({ id: rec.id, n: rec.n, s: rec.s, d: rec.d, w: rec.w, wl: rec.wl, r: rec.r, t: rec.t });
+    var row = rankClean({ id: rec.id, n: rec.n, s: rec.s, d: rec.d, w: rec.w, wv: (rec.wv == null ? 1 : rec.wv), wl: rec.wl, r: rec.r, t: rec.t });
     if (!row) return;
     var list = rank.rows, hit = -1, i;
     for (i = 0; i < list.length; i++) if (list[i].id === row.id) { hit = i; break; }
@@ -5102,9 +5393,9 @@ function drawWeaponSword(g, id, L, hw, t) {
       '<div class="rkForm"><span class="rkLbl">방 코드</span>' +
       '<input class="rkIn" id="rkRoom" maxlength="16" placeholder="' + RANK_DEFAULT_ROOM + '" value="' + escHTML(normRoom(profile.room)) + '" spellcheck="false" autocapitalize="none">' +
       '<button class="rkSave" data-act="rkRoomSave">입장</button></div>' +
-      '<div class="rkNote">같은 방 코드를 넣은 사람끼리 순위가 같이 보여요. 올라가는 건 <b>닉네임·최고 스테이지·DPS·무기·환생 횟수</b>뿐이고, 이름 외 개인정보는 전혀 없어요. 기록은 올린 뒤 12시간 정도 남습니다.</div>' +
+      '<div class="rkNote">같은 방 코드를 넣은 사람끼리 순위가 같이 보여요. 올라가는 건 <b>닉네임·환생 횟수·최고 스테이지·DPS·무기</b>뿐이고, 이름 외 개인정보는 전혀 없어요. 기록은 올린 뒤 12시간 정도 남습니다.</div>' +
       '</div>' +
-      '<div class="secTitle">순위</div>' +
+      '<div class="secTitle">순위 · 환생 많은 순</div>' +
       '<div id="rkList">' + rankListHTML() + '</div>';
     rankPaint();
   }
@@ -5646,9 +5937,50 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (document.addEventListener) document.addEventListener('pointerdown', arm, true);
   }
 
+  /* ---- 하단 패널 접기 / 펼치기 (전투 화면 크게 보기) ---- */
+  function collapsedHeight() {
+    var tb = $('tabs'), hb = $('panelHandle');
+    var hT = (tb && tb.offsetHeight) ? tb.offsetHeight : 46;
+    var hH = (hb && hb.offsetHeight) ? hb.offsetHeight : 26;
+    return hT + hH;
+  }
+  function applyPanelCollapsed() {
+    var app = $('app'), b = $('bottom'), hb = $('panelHandle'), ht = $('panelHandleTxt');
+    if (!app || !b || !b.style) return;
+    if (S.panelCollapsed) {
+      b.style.height = collapsedHeight() + 'px';
+      if (app.classList) app.classList.add('panelCollapsed');
+      if (hb && hb.setAttribute) hb.setAttribute('aria-expanded', 'false');
+      if (ht) ht.textContent = '🔼 창 올리기';
+    } else {
+      b.style.height = '';
+      if (app.classList) app.classList.remove('panelCollapsed');
+      if (hb && hb.setAttribute) hb.setAttribute('aria-expanded', 'true');
+      if (ht) ht.textContent = '🔽 창 내리기';
+    }
+  }
+  function setPanelCollapsed(v, quiet) {
+    S.panelCollapsed = !!v;
+    applyPanelCollapsed();
+    if (!quiet) save();
+    /* 높이가 바뀌는 동안 캔버스도 같이 커지도록 여러 번 맞춰 준다 */
+    setTimeout(function () { resize(); }, 20);
+    setTimeout(function () { resize(); }, 180);
+    setTimeout(function () { resize(); }, 400);
+    setTimeout(function () { resize(); }, 700);
+    return S.panelCollapsed;
+  }
+  function togglePanelCollapsed() {
+    setPanelCollapsed(!S.panelCollapsed);
+    if (Sfx && Sfx.ui) Sfx.ui();
+    toast(S.panelCollapsed ? '🔽 창을 내렸어요 — 캐릭터가 크게 보입니다' : '🔼 창을 올렸어요');
+    return S.panelCollapsed;
+  }
+
   function switchTab(tab) {
     holdStop('tab');
     holdGuard = false;
+    if (S.panelCollapsed) setPanelCollapsed(false, true);   // 접힌 창에서 탭을 누르면 다시 올린다
     currentTab = tab;
     var tabs = document.querySelectorAll ? document.querySelectorAll('.tab') : [];
     for (var i = 0; i < tabs.length; i++) {
@@ -5661,8 +5993,7 @@ function drawWeaponSword(g, id, L, hw, t) {
   }
 
   function bindEvents() {
-    var tabs = document.querySelectorAll ? document.querySelectorAll('.tab') : [];
-    for (var i = 0; i < tabs.length; i++) {
+    var tabs = document.querySelectorAll ? document.querySelectorAll('.tab') : [];    for (var i = 0; i < tabs.length; i++) {
       (function (t) {
         t.addEventListener('click', function () {
           switchTab(t.getAttribute('data-tab'));
@@ -5698,6 +6029,8 @@ function drawWeaponSword(g, id, L, hw, t) {
           buyComp(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'wbuy') {
           weaponBuy(parseInt(t.getAttribute('data-i'), 10));
+        } else if (act === 'wfold') {
+          toggleEqGroup(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'wlv') {
           weaponUpgrade(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'sklv') {
@@ -5706,6 +6039,8 @@ function drawWeaponSword(g, id, L, hw, t) {
           weaponEquip(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'qclaim') {
           claimQuest(parseInt(t.getAttribute('data-i'), 10));
+        } else if (act === 'qclaimall') {
+          claimAllQuests();
         } else if (act === 'skill') {
           useSkill(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'auto') {
@@ -5772,6 +6107,12 @@ function drawWeaponSword(g, id, L, hw, t) {
     var bossBtn = $('bossBtn');
     if (bossBtn) bossBtn.addEventListener('click', function () { startBoss(); });
 
+    var hb = $('panelHandle');
+    if (hb) hb.addEventListener('click', function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      togglePanelCollapsed();
+    });
+
     var abBtn = $('autoBossBtn');
     if (abBtn) abBtn.addEventListener('click', function () {
       S.autoBoss = !S.autoBoss;
@@ -5815,7 +6156,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       sv.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
     }
 
-    window.addEventListener('resize', function () { resize(); });
+    window.addEventListener('resize', function () { resize(); if (S.panelCollapsed) applyPanelCollapsed(); });
     window.addEventListener('orientationchange', function () { setTimeout(resize, 250); });
   }
 
@@ -5893,6 +6234,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     armAudio();
     spawnT = 0.3;
     buildPanel();
+    applyPanelCollapsed();
     updateUI();
 
     if (S.kills >= CFG.killsPerStage) gateT = 2.0;
@@ -5926,12 +6268,14 @@ function drawWeaponSword(g, id, L, hw, t) {
     skCdOf: skCdOf, skCdAt: skCdAt, skDurOf: skDurOf, skDurAt: skDurAt, skMile: skMile,
     skEffTxt: skEffTxt, skDescTxt: skDescTxt, skLevelUp: skLevelUp, defaultSkLv: defaultSkLv,
     startBoss: startBoss, spawnMonster: spawnMonster, save: save, load: load,
-    WEAPONS: WEAPONS, TIERS: TIERS, QUESTS: QUESTS, HUES: HUES, WLV_CAP: WLV_CAP, WLV_STEP: WLV_STEP,
+    WEAPONS: WEAPONS, TIERS: TIERS, QUESTS: QUESTS, HUES: HUES, WLV_CAP: WLV_CAP, WLV_STEP: WLV_STEP, WLV_ATK_STEP: WLV_ATK_STEP,
     weaponMul: weaponMul, weaponDef: weaponDef, tierOf: tierOf, weaponPal: weaponPal, weaponTier: weaponTier,
+    weaponBaseAtk: weaponBaseAtk, equippedBaseAtk: equippedBaseAtk, gradeOf: gradeOf, weaponLabel: weaponLabel,
+    OLD_WEAP_MAP: OLD_WEAP_MAP, fmt: fmt,
     weaponUpCost: weaponUpCost, weaponBuy: weaponBuy, weaponEquip: weaponEquip, weaponUpgrade: weaponUpgrade,
     questNeed: questNeed, questGold: questGold, questSoul: questSoul, questReady: questReady,
-    questReadyCount: questReadyCount, questAdd: questAdd, claimQuest: claimQuest,
-    weaponIcon: weaponIcon,
+    questReadyCount: questReadyCount, questAdd: questAdd, claimQuest: claimQuest, claimAllQuests: claimAllQuests,
+    weaponIcon: weaponIcon, WARTS: WARTS,
     drawWeaponSword: drawWeaponSword, SWORD_STYLE: SWORD_STYLE, WPOSE: WPOSE, drawHeroWeapon: drawHeroWeapon, drawWeaponInPose: drawWeaponInPose, heroWeaponId: heroWeaponId,
     atkPose: atkPose, swordGeom: swordGeom, SWING: SWING, WSKIN: WSKIN, WOUT: WOUT,
     encodeSave: encodeSave, decodeSave: decodeSave, normalize: normalize,
@@ -5990,7 +6334,23 @@ function drawWeaponSword(g, id, L, hw, t) {
     get monster() { return mon; }, get boss() { return boss; },
     get skillState() { return sk; },
     tapAt: tapAt, defaultState: defaultState,
-    ui: { update: updateUI, build: buildPanel, tab: switchTab, toast: toast },
+    ui: { update: updateUI, build: buildPanel, tab: switchTab, toast: toast, foldEq: toggleEqGroup, syncEqFold: syncEqFold },
+    /* 하단 패널 접기/펼치기 */
+    panel: {
+      collapse: setPanelCollapsed,
+      toggle: togglePanelCollapsed,
+      apply: applyPanelCollapsed,
+      get collapsed() { return !!S.panelCollapsed; },
+      get heights() {
+        var b = $('bottom'), sv = $('stageView'), cvv = $('cv');
+        return {
+          bottom: b ? b.offsetHeight : 0,
+          stage: sv ? sv.offsetHeight : 0,
+          canvas: cvv ? cvv.offsetHeight : 0,
+          view: H
+        };
+      }
+    },
     get hiddenAtState() { return { gateT: gateT, spawnT: spawnT, heroT: heroT }; },
     /* 테스트용: 전투 타이머를 초기화해 배속별 진행을 같은 조건에서 비교할 수 있게 */
     resetTimers: function () {
