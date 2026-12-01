@@ -2013,6 +2013,7 @@ function drawWeaponSword(g, id, L, hw, t) {
   }
 
   /* 이미 걸려 있는 포즈 변환 위에 검만 얹는다(잔상에서도 같은 검을 그린다) */
+  var SWORD_LEN_FIX = 0.945;   // 화면 밖으로 검끝이 살짝 나가지 않도록 전체 길이만 4% 줄인다
   function drawWeaponInPose(im, key, def, w, h, sw) {
     if (!im || !im.width || !im.height) return;
     var wp = WPOSE[key] || WPOSE.hero;
@@ -2024,7 +2025,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     ctx.translate(-def.ax * im.width, -def.ay * im.height);
     ctx.translate(wp.hx + (sw ? (sw.dx || 0) : 0), wp.hy + (sw ? (sw.dy || 0) : 0));
     ctx.rotate(wp.ang + (sw ? (sw.ang || 0) : 0));
-    drawWeaponSword(ctx, id, wp.len * st.len, 7.9 * st.thick, T);
+    drawWeaponSword(ctx, id, wp.len * st.len * SWORD_LEN_FIX, 7.9 * st.thick, T);
     ctx.restore();
   }
 
@@ -2041,7 +2042,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     var sc = R.h / R.im.height;
     var hilt = posePoint(key, (wp.hx + (ps.swDx || 0)) / R.im.width, (wp.hy + (ps.swDy || 0)) / R.im.height, ps);
     var ang = wp.ang + (ps.swAng || 0);
-    var len = wp.len * st.len * sc;
+    var len = wp.len * st.len * SWORD_LEN_FIX * sc;
     return {
       hilt: hilt, ang: ang, len: len,
       tip: { x: hilt.x + Math.cos(ang) * len, y: hilt.y + Math.sin(ang) * len }
@@ -3638,7 +3639,7 @@ function drawWeaponSword(g, id, L, hw, t) {
   function layout() {
     return {
       gy: Math.round(H * 0.855),
-      heroX: W * 0.265,
+      heroX: W * 0.278,
       monX: W * (mon && mon.isBoss ? 0.725 : 0.745),
       heroH: clamp(H * 0.58, 110, 258),
       monH: clamp(H * 0.52, 100, 214),
