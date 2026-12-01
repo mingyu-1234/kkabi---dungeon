@@ -236,6 +236,20 @@
   #regionTag i{font-style:normal; font-size:10px; line-height:1;}
   #regionTag.flash{animation:tagPop .9s ease-out;}
   @keyframes tagPop{0%{transform:scale(1);}30%{transform:scale(1.1);}100%{transform:scale(1);}}
+  /* ================= 칭호 배지 (전투 화면 상단) ================= */
+  #titleBadge{
+    position:absolute; right:10px; top:8px; z-index:3; display:none; align-items:center; gap:3px;
+    padding:2px 8px 3px; border-radius:99px; pointer-events:none; white-space:nowrap;
+    font-size:9px; font-weight:900; letter-spacing:-.2px; color:#ffe6a8;
+    background:linear-gradient(180deg,rgba(56,38,10,.82),rgba(22,14,6,.66));
+    border:1px solid rgba(255,212,121,.45);
+    box-shadow:0 2px 8px rgba(0,0,0,.4), 0 0 12px rgba(255,180,60,.22), inset 0 1px 0 rgba(255,255,255,.1);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    transition:opacity .2s, transform .2s;
+  }
+  #titleBadge.on{display:flex; animation:ttPop .5s ease-out;}
+  #titleBadge .tbIco{font-size:10px; line-height:1; filter:drop-shadow(0 0 4px rgba(255,200,90,.7));}
+  @keyframes ttPop{0%{transform:scale(.86); opacity:0;}60%{transform:scale(1.06);}100%{transform:scale(1); opacity:1;}}
   #toast{
     position:absolute; left:50%; top:34%; z-index:5; transform:translate(-50%,-50%) scale(.9);
     padding:9px 18px; border-radius:99px; font-size:12.5px; font-weight:800; color:#fff;
@@ -486,6 +500,30 @@
   .compBtn:active{transform:translateY(1px) scale(.985);}
   .compBtn.off{opacity:.55; background:linear-gradient(180deg,#2a2338,#171221); border-color:rgba(255,255,255,.08); color:#8f87a8;}
   .compBtn.off i{color:#6f6788;}
+
+  /* ================= 동료 일괄 레벨업 ================= */
+  .compBulkCard{padding:9px 10px 10px; border:1px solid rgba(255,212,121,.22);
+    background:linear-gradient(165deg,rgba(255,212,121,.09),rgba(255,255,255,.015));}
+  .cbTop{display:flex; align-items:center; gap:9px; margin-bottom:8px;}
+  .cbIco{width:34px; height:34px; flex:0 0 auto; border-radius:11px; font-size:17px;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 32% 24%, rgba(255,255,255,.2), rgba(255,255,255,.02) 62%), linear-gradient(160deg,#4a3410,#1c1408);
+    box-shadow:inset 0 0 0 1px rgba(255,212,121,.3);}
+  .cbMid{flex:1; min-width:0;}
+  .cbName{font-size:12px; font-weight:900; letter-spacing:-.35px; color:#ffe6a8;}
+  .cbSub{font-size:9.5px; color:var(--dim); margin-top:2px; line-height:1.35; font-variant-numeric:tabular-nums;}
+  .compBulkBtn{
+    display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;
+    padding:10px 12px; border-radius:12px; font-family:inherit; text-align:left;
+    color:#2a1602; background:linear-gradient(180deg,#ffe9ae,#ffd479 44%,#e8a53a);
+    border:1px solid rgba(255,240,190,.8);
+    box-shadow:0 0 16px rgba(255,180,60,.28), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .compBulkBtn .cbLbl{font-size:12.5px; font-weight:900; letter-spacing:-.35px;}
+  .compBulkBtn .cbInfo{font-size:9.5px; font-weight:900; color:#7a4a08; font-variant-numeric:tabular-nums;
+    padding:2px 7px; border-radius:99px; background:rgba(255,255,255,.42); white-space:nowrap;}
+  .compBulkBtn:active{transform:translateY(1px) scale(.99);}
+  .compBulkBtn.off{filter:grayscale(.75) brightness(.72); box-shadow:none; color:#6a5a3a;}
 
   /* ================= 스킬 ================= */
   .skTop{display:flex; align-items:center; gap:10px;}
@@ -832,6 +870,8 @@
   .rkMid{flex:1; min-width:0;}
   .rkName{display:flex; align-items:center; gap:5px; min-width:0; font-size:12px; font-weight:900; letter-spacing:-.3px;}
   .rkName .nm{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .rkName .rkTtl{flex:0 0 auto; font-size:9.6px; font-weight:900; color:#ffd479;
+    text-shadow:0 0 8px rgba(255,180,60,.35);}
   .rkName .tag{
     flex:0 0 auto; padding:1px 5px 2px; border-radius:99px; font-size:8px; font-weight:900; letter-spacing:0;
     color:#2a1704; background:linear-gradient(180deg,#ffe9ae,#f0b33e);
@@ -1059,6 +1099,53 @@
   }
   .dxBonus .b.gold{color:#ffe6a8; background:rgba(255,212,121,.1); box-shadow:inset 0 0 0 1px rgba(255,212,121,.22);}
   .dxBonus .b.hp{color:#ffc2d0; background:rgba(255,110,150,.1); box-shadow:inset 0 0 0 1px rgba(255,120,150,.22);}
+  /* ================= 업적 · 칭호 ================= */
+  .achTop .rtV.achNow{font-size:11.5px; color:#ffd479;}
+  .achTitleRow{display:flex; flex-wrap:wrap; gap:5px; margin:0 0 4px;}
+  .ttChip{
+    padding:5px 9px; border-radius:99px; font-family:inherit;
+    font-size:9.6px; font-weight:900; letter-spacing:-.3px; color:#cfc6e6;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.11);
+  }
+  .ttChip.locked{color:#6f6788; background:rgba(255,255,255,.02); border-color:rgba(255,255,255,.06); opacity:.7;}
+  .ttChip.on{
+    color:#2a1704; border-color:rgba(255,240,190,.85);
+    background:linear-gradient(180deg,#ffe9ae,#ffd479 50%,#e8a53a);
+    box-shadow:0 0 12px rgba(255,190,80,.4), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .ttChip:active{transform:scale(.97);}
+  .achList{display:flex; flex-direction:column; gap:5px; margin-bottom:4px;}
+  .achCard{
+    display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:12px;
+    background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+  }
+  .achCard.done{
+    border:1px solid rgba(255,212,121,.28);
+    background:linear-gradient(160deg,rgba(255,212,121,.12),rgba(255,212,121,.02));
+    box-shadow:0 0 10px rgba(255,180,60,.14), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .achCard .aIco{
+    width:28px; height:28px; flex:0 0 auto; border-radius:9px; font-size:15px;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 32% 24%, rgba(255,255,255,.16), rgba(255,255,255,.02) 62%), linear-gradient(160deg,#2b2050,#140e26);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);
+  }
+  .achCard .aMid{flex:1; min-width:0;}
+  .achCard .aName{font-size:10.5px; font-weight:900; letter-spacing:-.4px; color:#e9e2ff;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .achCard .aName .aTtl{font-size:8.6px; font-weight:900; color:#8f87a8; margin-left:4px;}
+  .achCard.done .aName .aTtl{color:#ffd479;}
+  .achCard .aDesc{font-size:8.6px; color:var(--dim); margin-top:1px; line-height:1.3;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .achCard .aCnt{font-style:normal; color:#9fe6ff; font-variant-numeric:tabular-nums; margin-left:4px;}
+  .achCard .aBar{height:3px; border-radius:99px; margin-top:3px; background:rgba(255,255,255,.08); overflow:hidden;}
+  .achCard .aBar i{display:block; height:100%; border-radius:99px;
+    background:linear-gradient(90deg,rgba(169,123,255,.9),rgba(255,212,121,.9));
+    transition:width .25s;}
+  .achCard .aFx{flex:0 0 auto; font-size:8.4px; font-weight:900; color:#8ff0c0;
+    text-align:right; font-variant-numeric:tabular-nums; max-width:78px; line-height:1.25;}
+  .achCard.done .aFx{color:#ffe6a8;}
   .pullList{margin:6px 0 2px; display:flex; flex-direction:column; gap:4px;}
   .pullRow{display:flex; align-items:center; gap:8px; padding:7px 9px; border-radius:10px;
     background:rgba(255,255,255,.05); box-shadow:inset 0 0 0 1px rgba(255,255,255,.07); font-size:11px; font-weight:800; color:#e6dcff;}
@@ -1152,6 +1239,7 @@
     <canvas id="cv"></canvas>
     <div class="vignette"></div>
     <div id="regionTag"><i id="regionIco">🏰</i><span id="regionName">고대 석조 던전</span></div>
+    <div id="titleBadge"><span class="tbIco">🏅</span><span id="titleBadgeTxt"></span></div>
     <div id="bossBarWrap">
       <div id="bossTop"><span id="bossName">보스</span><span id="bossTimer">30.0s</span></div>
     </div>
@@ -3731,6 +3819,156 @@ function drawWeaponSword(g, id, L, hw, t) {
   }
 
   /* =========================================================
+     2-d. 업적 · 칭호
+     ---------------------------------------------------------
+     업적 10종: 달성하는 순간 고유 칭호가 열리고 영구 보너스가 붙는다.
+     칭호는 하나만 장착할 수 있고, 전투 화면 배지와 순위표 닉네임 앞에 붙는다.
+     ========================================================= */
+  function monKillTotal() {
+    var n = 0;
+    for (var i = 0; i < MON_KINDS.length; i++) n += (S.dexMon && S.dexMon[i]) | 0;
+    return n;
+  }
+  function bossKillTotal() {
+    var n = 0;
+    for (var i = 0; i < BOSS_KINDS.length; i++) n += (S.dexBoss && S.dexBoss[i]) | 0;
+    return n;
+  }
+  function ownWeaponCount() {
+    var n = 0;
+    for (var i = 0; i < WEAPONS.length; i++) if (S.weap && S.weap.own && S.weap.own[i]) n++;
+    return n;
+  }
+  function ownRelicCount() {
+    var n = 0;
+    for (var i = 0; i < RELICS.length; i++) if (relicLv(i) > 0) n++;
+    return n;
+  }
+
+  /* stat/val = 달성 시 붙는 영구 보너스, title = 열리는 칭호,
+     need + prog() = 달성 조건(진행도 표시에도 쓴다) */
+  var ACHS = [
+    { key: 'mon100', icon: '⚔️', name: '백 번의 칼날', desc: '몬스터 100마리 처치', need: 100,
+      title: '새벽의 사냥꾼', stat: 'atk', val: 0.03, prog: monKillTotal },
+    { key: 'mon1000', icon: '💀', name: '천 마리의 주인', desc: '몬스터 1,000마리 처치', need: 1000,
+      title: '천 마리 학살자', stat: 'atk', val: 0.05, prog: monKillTotal },
+    { key: 'boss10', icon: '👑', name: '보스 사냥꾼', desc: '보스 10회 격파', need: 10,
+      title: '보스 브레이커', stat: 'boss', val: 0.05, prog: bossKillTotal },
+    { key: 'boss50', icon: '🐲', name: '군주 사냥꾼', desc: '보스 50회 격파', need: 50,
+      title: '군주 사냥꾼', stat: 'boss', val: 0.08, prog: bossKillTotal },
+    { key: 'stage30', icon: '🏰', name: '던전 탐험가', desc: '스테이지 30 돌파', need: 30,
+      title: '던전 탐험가', stat: 'gold', val: 0.05, prog: function () { return S.best | 0; } },
+    { key: 'stage100', icon: '🌌', name: '심연의 검성', desc: '스테이지 100 돌파', need: 100,
+      title: '심연의 검성', stat: 'gold', val: 0.08, prog: function () { return S.best | 0; } },
+    { key: 'weapon12', icon: '🗡️', name: '무기 수집가', desc: '무기 12종 보유', need: 12,
+      title: '무기 수집가', stat: 'atk', val: 0.04, prog: ownWeaponCount },
+    { key: 'relic16', icon: '🔮', name: '유물의 지배자', desc: '유물 16종 보유', need: 16,
+      title: '유물의 지배자', stat: 'hp', val: 0.08, prog: ownRelicCount },
+    { key: 'rebirth5', icon: '♻️', name: '영혼의 계승자', desc: '환생 5회', need: 5,
+      title: '영혼의 계승자', stat: 'gold', val: 0.06, prog: function () { return S.rebirths | 0; } },
+    { key: 'perfect', icon: '💫', name: '퍼펙트 마스터', desc: '퍼펙트 치명타 해금 (퍼펙트 확률 Lv.100)', need: CFG.critLvCap,
+      title: '퍼펙트 마스터', stat: 'atk', val: 0.05, prog: function () { return S.up.pcrit | 0; } }
+  ];
+
+  function achProg(i) { var a = ACHS[i]; return a ? (a.prog() | 0) : 0; }
+  function achCount() {
+    var n = 0;
+    for (var i = 0; i < ACHS.length; i++) if (S.achClaimed && (S.achClaimed[i] | 0)) n++;
+    return n;
+  }
+  function achDone(i) { return !!(S.achClaimed && (S.achClaimed[i] | 0)); }
+
+  /* 달성한 업적이 주는 영구 보너스 합 (stats 계산에 곱해진다) */
+  function achBonus(st) {
+    st = st || S;
+    var b = { atk: 0, hp: 0, def: 0, gold: 0, boss: 0, critDmg: 0, crit: 0, aspd: 0 };
+    if (!st || !st.achClaimed) return b;
+    for (var i = 0; i < ACHS.length; i++) {
+      if (!(st.achClaimed[i] | 0)) continue;
+      var a = ACHS[i];
+      if (b[a.stat] == null) continue;
+      b[a.stat] += a.val;
+      if (a.stat2 && b[a.stat2] != null) b[a.stat2] += a.val2;
+    }
+    return b;
+  }
+
+  /* 장착한 칭호 이름 (없으면 '') · 전투 화면 배지 문구 */
+  function titleName(idx) {
+    if (idx == null) idx = (S.titleIdx == null ? -1 : S.titleIdx);
+    idx = Math.floor(Number(idx));
+    if (!isFinite(idx) || idx < 0 || idx >= ACHS.length) return '';
+    if (!achDone(idx)) return '';
+    return ACHS[idx].title;
+  }
+  function titleBadgeTxt(idx) {
+    var t = titleName(idx);
+    return t ? '[' + t + ']' : '';
+  }
+  function titleClean(v) {
+    return String(v == null ? '' : v).replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  }
+
+  /* 업적 달성 검사 — 새로 열린 업적 인덱스 배열을 돌려준다 */
+  function achCheck(quiet) {
+    if (!Array.isArray(S.achClaimed)) S.achClaimed = defaultAch();
+    var news = [], i, before = achCount();
+    for (i = 0; i < ACHS.length; i++) {
+      if (S.achClaimed[i] | 0) continue;
+      if (achProg(i) >= ACHS[i].need) { S.achClaimed[i] = 1; news.push(i); }
+    }
+    if (!news.length) return news;
+    /* 첫 칭호가 열리면 자동으로 달아 준다 (그 뒤로는 사용자가 고른 칭호를 건드리지 않는다) */
+    if (before <= 0 && (S.titleIdx == null || S.titleIdx < 0)) S.titleIdx = news[0];
+    S.achNew = true;
+    save();
+    if (!quiet) {
+      var a = ACHS[news[news.length - 1]];
+      toast(news.length > 1
+        ? '🏅 업적 ' + news.length + '개 달성! 칭호 [' + a.title + ']'
+        : '🏅 업적 달성! ' + a.name + ' · 칭호 [' + a.title + ']');
+      Sfx.win();
+      var L = layout();
+      pushRing(L.heroX, L.gy - 4, 6, L.heroH * 0.8, 'rgba(255,214,130,.9)', 0.65, 3);
+      emitBurst(L.heroX, L.gy - L.heroH * 0.5, '#ffd479', 22, { speed: 1.1 });
+    }
+    if (currentTab === 'dex' && S.dexTab === 2) buildPanel();
+    syncTitleBadge();
+    syncDexBadge();
+    return news;
+  }
+
+  /* 칭호 장착 (i < 0 이면 해제) */
+  function setTitle(i) {
+    i = Math.floor(Number(i));
+    if (!isFinite(i)) i = -1;
+    if (i >= 0 && (i >= ACHS.length || !achDone(i))) return 0;
+    if (i < 0) i = -1;
+    S.titleIdx = i;
+    save();
+    syncTitleBadge();
+    rankTouch();
+    Sfx.ui();
+    toast(i < 0 ? '🏅 칭호를 해제했어요' : '🏅 칭호 장착 [' + ACHS[i].title + ']');
+    if (currentTab === 'dex' && S.dexTab === 2) buildPanel();
+    else if (currentTab === 'rank') rankBuild();
+    return 1;
+  }
+
+  function syncTitleBadge() {
+    var el = $('titleBadge');
+    if (!el) return;
+    var t = titleBadgeTxt();
+    if (el.classList) { if (t) el.classList.add('on'); else el.classList.remove('on'); }
+    setText('titleBadgeTxt', t);
+  }
+
+  /* 도감 탭 배지 — 유물 뽑기 가능 또는 새 업적 알림 */
+  function syncDexBadge() {
+    setOn('dexBadge', 'on', (S.relicShard | 0) >= RELIC_DRAW_COST || !!S.achNew);
+  }
+
+  /* =========================================================
      3. 상태 (저장 포맷 v:1 그대로)
      ========================================================= */
   var SAVE_KEY = 'kkabi_idle_rpg_v1';
@@ -3761,6 +3999,11 @@ function drawWeaponSword(g, id, L, hw, t) {
     for (var i = 0; i < BOSS_KINDS.length; i++) a.push(0);
     return a;
   }
+  function defaultAch() {
+    var a = [];
+    for (var i = 0; i < ACHS.length; i++) a.push(0);
+    return a;
+  }
 
   function defaultState() {
     return {
@@ -3778,6 +4021,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       weap: defaultWeap(), quest: defaultQuest(),
       relics: defaultRelics(), relicShard: 0, relicPulls: 0, autoRelic: false,
       dexMon: defaultDexMon(), dexBoss: defaultDexBoss(), dexTab: 0,
+      achClaimed: defaultAch(), titleIdx: -1, achNew: false,
       ts: Date.now()
     };
   }
@@ -3855,23 +4099,23 @@ function drawWeaponSword(g, id, L, hw, t) {
     var wlv = Math.max(1, (S.weap && S.weap.lv) ? (S.weap.lv[wi] | 0) : 1);
     var wMul = weaponMul(wi, wlv);
     var wBase = weaponBaseAtk(wi, wlv);   // 무기 고유 기본 공격력(강화 반영)
-    /* 유물 · 도감이 주는 영구 보너스 */
-    var rel = relicBonus(S), dxb = dexBonus(S);
-    var atkBon = 1 + rel.atk + dxb.atk;
-    var hpBon = 1 + rel.hp + dxb.hp;
-    var defBon = 1 + rel.def + dxb.def;
-    var aspdBon = 1 + rel.aspd + dxb.aspd;
-    var bossMul = 1 + rel.boss + dxb.boss;
+    /* 유물 · 도감 · 업적이 주는 영구 보너스 */
+    var rel = relicBonus(S), dxb = dexBonus(S), achb = achBonus(S);
+    var atkBon = 1 + rel.atk + dxb.atk + achb.atk;
+    var hpBon = 1 + rel.hp + dxb.hp + achb.hp;
+    var defBon = 1 + rel.def + dxb.def + achb.def;
+    var aspdBon = 1 + rel.aspd + dxb.aspd + achb.aspd;
+    var bossMul = 1 + rel.boss + dxb.boss + achb.boss;
     var atk = (CFG.heroBaseAtk * Math.pow(CFG.atkMul, u.atk) * (1 + CFG.soulAtk * S.souls) * wMul + wBase) * bMul * atkBon;
     var aps = (CFG.spdStart + CFG.spdStep * u.spd) * bMul * aspdBon;
     /* 치명타 3단계: 확률은 Lv×1%p (무기·유물·도감 보너스 포함), 피해는 단계별 배율 */
-    var crit = clamp(CFG.critStep * (u.crit | 0) + (wdef.crit || 0) + rel.crit + dxb.crit, 0, 1);
+    var crit = clamp(CFG.critStep * (u.crit | 0) + (wdef.crit || 0) + rel.crit + dxb.crit + achb.crit, 0, 1);
     var scrit = clamp(CFG.critStep * (u.scrit | 0), 0, 1);
     var pcrit = clamp(CFG.critStep * (u.pcrit | 0), 0, 1);
-    var critMul = CFG.critDmgStart + CFG.critDmgStep * (u.critDmg | 0) + (wdef.critDmg || 0) + rel.critDmg + dxb.critDmg;
+    var critMul = CFG.critDmgStart + CFG.critDmgStep * (u.critDmg | 0) + (wdef.critDmg || 0) + rel.critDmg + dxb.critDmg + achb.critDmg;
     var scritMul = CFG.scritDmgStart + CFG.scritDmgStep * (u.scritDmg | 0);
     var pcritMul = CFG.pcritDmgStart + CFG.pcritDmgStep * (u.pcritDmg | 0);
-    var goldMul = (1 + CFG.goldStep * u.gold) * (1 + CFG.soulGold * S.souls) * rMul * (1 + rel.gold + dxb.gold);
+    var goldMul = (1 + CFG.goldStep * u.gold) * (1 + CFG.soulGold * S.souls) * rMul * (1 + rel.gold + dxb.gold + achb.gold);
     /* 방어력 = (기본 × 강화 배율 + 장착 무기 등급 보너스) × 영혼석 보너스 × 유물·도감 */
     var defLv = u.def | 0;
     var defTier = CFG.defTier[clamp(wdef.tier | 0, 0, CFG.defTier.length - 1)] || 0;
@@ -3892,7 +4136,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       hp: hp, maxHp: maxHp, dmgTaken: 100 / (100 + Math.max(0, def) * CFG.defReduceK),
       goldMul: goldMul, compDps: compDps, dps: heroDps + compDps, berserk: berserk, rush: rush,
       berserkMul: bMul, rushMul: rMul, bossMul: bossMul,
-      relicBonus: rel, dexBonus: dxb, atkBon: atkBon, hpBon: hpBon, defBon: defBon, aspdBon: aspdBon,
+      relicBonus: rel, dexBonus: dxb, achBonus: achb, atkBon: atkBon, hpBon: hpBon, defBon: defBon, aspdBon: aspdBon,
       wIndex: wi, wName: wdef.name, wTier: wdef.tier, wMul: wMul, wLv: wlv, wBaseAtk: wBase
     };
   }
@@ -3925,9 +4169,58 @@ function drawWeaponSword(g, id, L, hw, t) {
   function rebirthGain() {
     return rebirthGainAt(S.runBest);
   }
-  function compLevelCost(i) {
-    var c = COMPS[i], lvl = S.comps[i] | 0;
+  var COMP_LV_CAP = 9999;    // 동료 레벨 상한 (세이브와 같은 값)
+
+  /* 동료의 다음 구매 비용 — 0레벨(미해금)이면 해금값 */
+  function compCostAt(i, lvl) {
+    var c = COMPS[i];
+    if (!c) return Infinity;
+    lvl = lvl | 0;
+    if (lvl <= 0) return c.unlock;
+    if (lvl >= COMP_LV_CAP) return Infinity;
     return Math.floor(c.cost * Math.pow(c.costMul, Math.max(0, lvl - 1)));
+  }
+  function compLevelCost(i) { return compCostAt(i, S.comps[i] | 0); }
+
+  /* 동료 일괄 레벨업 예상 — 가장 싼 다음 구매부터 하나씩 사 모은다.
+     지금 골드로 닿는 만큼의 { n: 오를 레벨 수, cost: 드는 골드, lv: 구매 후 레벨 } */
+  function compBulkPlan(gold, baseLv) {
+    var g = (gold == null) ? (S.gold || 0) : gold;
+    if (!isFinite(g) || g < 0) g = 0;
+    var lv = [], i;
+    for (i = 0; i < COMPS.length; i++) lv.push(baseLv ? (baseLv[i] | 0) : (S.comps[i] | 0));
+    var n = 0, cost = 0, guard = 0;
+    while (guard++ < 4000) {
+      var best = -1, bestC = Infinity;
+      for (i = 0; i < COMPS.length; i++) {
+        var cc = compCostAt(i, lv[i]);
+        if (cc < bestC) { bestC = cc; best = i; }
+      }
+      if (best < 0 || !isFinite(bestC) || bestC > g - cost) break;
+      cost += bestC; lv[best]++; n++;
+    }
+    return { n: n, cost: cost, lv: lv };
+  }
+
+  /* 버튼 한 번으로 지금 골드가 닿는 만큼 일괄 레벨업 */
+  function compBulkBuy() {
+    var plan = compBulkPlan();
+    if (plan.n <= 0) {
+      toast('🧙 동료를 올릴 골드가 모자라요');
+      Sfx.fail();
+      return 0;
+    }
+    S.gold -= plan.cost;
+    for (var i = 0; i < COMPS.length; i++) S.comps[i] = plan.lv[i];
+    questAdd('upg', plan.n);
+    Sfx.win();
+    toast('🧙 동료 일괄 +' + plan.n + '레벨! · 🪙' + fmt(plan.cost));
+    var L = layout();
+    pushRing(L.heroX, L.gy - 4, 6, L.heroH * 0.85, 'rgba(255,214,130,.9)', 0.65, 3);
+    emitBurst(L.heroX, L.gy - L.heroH * 0.5, '#ffd479', 24, { speed: 1.15 });
+    save();
+    updateUI();
+    return plan.n;
   }
 
   /* =========================================================
@@ -4056,11 +4349,21 @@ function drawWeaponSword(g, id, L, hw, t) {
       var dbv = (o && Array.isArray(o.dexBoss)) ? Number(o.dexBoss[db]) : 0;
       s.dexBoss.push(clamp(Math.floor(num(dbv, 0, 0, 999999)), 0, 999999));
     }
-    s.dexTab = (o && (o.dexTab | 0) === 1) ? 1 : 0;
+    s.dexTab = (function (v) { var n = Math.floor(Number(v)); return (n === 1 || n === 2) ? n : 0; })(o && o.dexTab);
+
+    /* 업적 · 칭호: 없는 세이브는 전부 미달성 · 칭호 없음 */
+    s.achClaimed = defaultAch();
+    if (o && Array.isArray(o.achClaimed)) {
+      for (var ac = 0; ac < ACHS.length; ac++) s.achClaimed[ac] = (Number(o.achClaimed[ac]) ? 1 : 0);
+    }
+    var tIdx = (o && o.titleIdx != null) ? Math.floor(Number(o.titleIdx)) : -1;
+    if (!isFinite(tIdx) || tIdx < 0 || tIdx >= ACHS.length || !s.achClaimed[tIdx]) tIdx = -1;
+    s.titleIdx = tIdx;
+    s.achNew = (o && o.achNew === true);
 
     /* 현재 체력: 없는 세이브는 풀피, 0(쓰러진 상태)은 풀피로 되살린다.
-       유물·도감의 최대 체력 보너스까지 반영한 값으로 자른다. */
-    var hb = 1 + relicBonus(s).hp + dexBonus(s).hp;
+       유물·도감·업적의 최대 체력 보너스까지 반영한 값으로 자른다. */
+    var hb = 1 + relicBonus(s).hp + dexBonus(s).hp + achBonus(s).hp;
     var mhp0 = (CFG.heroHpBase + CFG.heroHpPerLv * s.up.hp) * hb;
     s.heroHp = Math.round(clamp(num(s.heroHp, mhp0, 0, mhp0), 0, mhp0));
     if (!(s.heroHp > 0)) s.heroHp = mhp0;
@@ -4621,6 +4924,9 @@ function drawWeaponSword(g, id, L, hw, t) {
     }
     updateHold(dt);                // 꾹 누르기 연속 구매는 배속과 무관하게 실제 시간
     autoRelicTick(dt);             // 파편 자동 뽑기 체크(켜져 있을 때만)
+    /* 업적 달성 검사 — 0.5초에 한 번이면 충분하다 */
+    achT -= dt;
+    if (achT <= 0) { achT = 0.5; achCheck(); }
   }
 
   function simStep(dt) {
@@ -6022,7 +6328,8 @@ function drawWeaponSword(g, id, L, hw, t) {
     setOn('reBadge', 'on', S.runBest >= CFG.rebStage);
     setOn('compBadge', 'on', S.comps[0] <= 0 && S.gold >= COMPS[0].unlock);
     setOn('questBadge', 'on', questReadyCount() > 0);
-    setOn('dexBadge', 'on', (S.relicShard | 0) >= RELIC_DRAW_COST);
+    syncDexBadge();
+    syncTitleBadge();
     var ab = $('autoBossBtn');
     if (ab) {
       if (ab.classList) { if (S.autoBoss) ab.classList.add('on'); else ab.classList.remove('on'); }
@@ -6149,6 +6456,13 @@ function drawWeaponSword(g, id, L, hw, t) {
           '</div>';
       }
       c += '<div class="card"><div class="hint">🧚 동료는 <b>자동으로 계속 피해</b>를 줍니다. 해금만 해도 DPS가 붙고, 레벨업하면 배로 강해집니다.</div></div>';
+      c += '<div class="card compBulkCard">' +
+        '<div class="cbTop"><span class="cbIco">⬆️</span>' +
+        '<div class="cbMid"><div class="cbName">동료 일괄 레벨업</div>' +
+        '<div class="cbSub" id="compBulkSub">가장 싼 동료부터 골드가 닿는 만큼 한 번에</div></div></div>' +
+        '<button class="compBulkBtn off" data-act="compbulk" id="compBulkBtn">' +
+        '<span class="cbLbl">⬆️ 동료 일괄 레벨업</span>' +
+        '<span class="cbInfo" id="compBulkInfo">🪙 0 · +0레벨</span></button></div>';
       p.innerHTML = c;
     } else if (currentTab === 'skill') {
       var skh = '';
@@ -6443,6 +6757,15 @@ function drawWeaponSword(g, id, L, hw, t) {
         }
       }
     }
+    /* 동료 일괄 레벨업 — 필요 골드와 오를 총 레벨 수 */
+    var plan = compBulkPlan();
+    setText('compBulkInfo', '🪙 ' + fmt(plan.cost) + ' · +' + plan.n + '레벨');
+    setText('compBulkSub', plan.n > 0
+      ? '가장 싼 동료부터 · 해금 포함 ' + plan.n + '번 구매'
+      : '가장 싼 동료부터 골드가 닿는 만큼 한 번에');
+    setOn('compBulkBtn', 'off', plan.n <= 0);
+    var cbb = $('compBulkBtn');
+    if (cbb && cbb.setAttribute) cbb.setAttribute('aria-disabled', plan.n <= 0 ? 'true' : 'false');
     setOn('compBadge', 'on', S.gold >= COMPS[0].unlock && S.comps[0] <= 0);
   }
 
@@ -6546,12 +6869,79 @@ function drawWeaponSword(g, id, L, hw, t) {
     return out.length ? out.join('') : '<span class="b">아직 영구 보너스가 없어요</span>';
   }
 
+  /* 업적 보너스 → 표시 문자열 */
+  function achFxTxt(a) {
+    if (!a) return '';
+    var nm = DEX_STAT_TXT[a.stat] || '';
+    if (a.stat === 'critDmg') return nm + ' +' + a.val.toFixed(2) + '배';
+    if (a.stat === 'crit') return nm + ' +' + (a.val * 100).toFixed(1) + '%p';
+    return nm + ' +' + (Math.round(a.val * 1000) / 10) + '%';
+  }
+  function achBonusHTML() {
+    var b = achBonus();
+    var pairs = [['atk', '공격력'], ['hp', '체력'], ['def', '방어력'], ['gold', '골드'],
+      ['boss', '보스 피해'], ['critDmg', '치피'], ['crit', '치명'], ['aspd', '공속']];
+    var out = [];
+    for (var k = 0; k < pairs.length; k++) {
+      var v = b[pairs[k][0]];
+      if (!(v > 0.0001)) continue;
+      var cls = pairs[k][0] === 'gold' ? ' gold' : (pairs[k][0] === 'hp' ? ' hp' : '');
+      var txt = pairs[k][0] === 'critDmg' ? '+' + v.toFixed(2) + '배'
+        : '+' + (v * 100).toFixed(1).replace(/\.0$/, '') + (pairs[k][0] === 'crit' ? '%p' : '%');
+      out.push('<span class="b' + cls + '">' + pairs[k][1] + ' ' + txt + '</span>');
+    }
+    return out.length ? out.join('') : '<span class="b">아직 업적 보너스가 없어요</span>';
+  }
+
+  function achCardHTML(i) {
+    var a = ACHS[i], p = achProg(i), got = achDone(i);
+    var pc = clamp(a.need > 0 ? p / a.need : 1, 0, 1);
+    return '<div class="achCard' + (got ? ' done' : '') + '" id="achCard' + i + '" title="' + a.desc + '">' +
+      '<div class="aIco">' + (got ? a.icon : '🔒') + '</div>' +
+      '<div class="aMid"><div class="aName">' + a.name + '<span class="aTtl">[' + a.title + ']</span></div>' +
+      '<div class="aDesc">' + a.desc + '<b class="aCnt" id="achpTxt' + i + '">' + fmt(Math.min(p, a.need)) + '/' + fmt(a.need) + '</b></div>' +
+      '<div class="aBar"><i id="achBar' + i + '" style="width:' + (pc * 100).toFixed(0) + '%"></i></div></div>' +
+      '<div class="aFx" id="achFxTxt' + i + '">' + achFxTxt(a) + '</div></div>';
+  }
+
+  function achTitleChipsHTML() {
+    var h = '<div class="achTitleRow" id="achTitleRow">';
+    h += '<button class="ttChip' + (S.titleIdx < 0 ? ' on' : '') + '" data-act="title" data-i="-1" id="ttChipNone">칭호 없음</button>';
+    for (var i = 0; i < ACHS.length; i++) {
+      var got = achDone(i);
+      h += '<button class="ttChip' + (got ? '' : ' locked') + ((S.titleIdx | 0) === i ? ' on' : '') + '"' +
+        ' data-act="title" data-i="' + i + '" id="ttChip' + i + '"' + (got ? '' : ' disabled') + '>' +
+        '[' + ACHS[i].title + ']</button>';
+    }
+    return h + '</div>';
+  }
+
+  function buildAchPanel() {
+    var h = '<div class="relicTop achTop"><div class="rtIco">🏅</div>' +
+      '<div class="rtMid"><div class="rtK">달성한 업적</div>' +
+      '<div class="rtV" id="achCnt">' + achCount() + '/' + ACHS.length + '</div></div>' +
+      '<div class="rtMid" style="text-align:right"><div class="rtK">장착한 칭호</div>' +
+      '<div class="rtV achNow" id="achNow">' + (titleBadgeTxt() || '없음') + '</div></div></div>';
+    h += '<div class="dxBonus" id="achBonusBox">' + achBonusHTML() + '</div>';
+    h += '<div class="dxSection">칭호 장착 <b id="achTitleCnt">' + achCount() + '/' + ACHS.length + '</b></div>';
+    h += achTitleChipsHTML();
+    h += '<div class="hint" style="margin:5px 2px 9px">칭호는 하나만 장착해요. 장착한 칭호는 <b>전투 화면 상단 배지</b>와 <b>순위표 닉네임 앞</b>에 함께 보입니다.</div>';
+    h += '<div class="dxSection">업적 <b id="achCnt2">' + achCount() + '/' + ACHS.length + '</b></div>';
+    h += '<div class="achList">';
+    for (var i = 0; i < ACHS.length; i++) h += achCardHTML(i);
+    h += '</div>';
+    h += '<div class="card" style="margin-top:8px"><div class="hint">🏅 업적을 달성하면 <b>고유 칭호</b>와 <b>영구 보너스</b>가 바로 열립니다. 환생해도 업적과 칭호는 그대로 남아요.</div></div>';
+    return h;
+  }
+
   function buildDexPanel() {
     var p = $('panel');
     if (!p) return;
+    if (S.dexTab !== 1 && S.dexTab !== 2) S.dexTab = 0;
     var h = '<div class="dxPills">' +
-      '<button class="dxPill' + (S.dexTab ? '' : ' on') + '" data-act="dxtab" data-i="0">🏺 유물 뽑기</button>' +
-      '<button class="dxPill' + (S.dexTab ? ' on' : '') + '" data-act="dxtab" data-i="1">📖 도감</button></div>';
+      '<button class="dxPill' + (S.dexTab === 0 ? ' on' : '') + '" data-act="dxtab" data-i="0">🏺 유물 뽑기</button>' +
+      '<button class="dxPill' + (S.dexTab === 1 ? ' on' : '') + '" data-act="dxtab" data-i="1">📖 도감</button>' +
+      '<button class="dxPill' + (S.dexTab === 2 ? ' on' : '') + '" data-act="dxtab" data-i="2">🏅 업적·칭호</button></div>';
 
     if (!S.dexTab) {
       var shard = S.relicShard | 0, souls = S.souls | 0;
@@ -6580,7 +6970,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       h += '<div class="dxBonus" id="dxBonusR"></div>';
       h += '<div class="card" style="margin-top:8px"><div class="hint">💡 유물 16종은 <b>공격력 · 방어력 · 체력 · 골드 · 보스 피해 · 치명타 피해 · 치명타 확률 · 공속 · 동료 공격력</b>을 영구히 올립니다. 100스테이지 전에도 보스를 잡아 파편을 모아 뽑을 수 있어요.</div></div>';
       p.innerHTML = h;
-    } else {
+    } else if (S.dexTab === 1) {
       h += '<div class="relicTop"><div class="rtIco">📖</div>' +
         '<div class="rtMid"><div class="rtK">도감 완성도</div>' +
         '<div class="rtV" id="dxTotal">0/' + dexMaxCount() + '</div></div>' +
@@ -6598,12 +6988,16 @@ function drawWeaponSword(g, id, L, hw, t) {
       h += '</div>';
       h += '<div class="card" style="margin-top:8px"><div class="hint">📖 몬스터·보스를 <b>처음 잡으면</b> 도감에 등록되고 영구 보너스가 붙습니다. <b>무기</b>는 기본 나무검을 뺀 <b>추가 무기마다</b> 공격력·체력 +' + Math.round(DEX_W_VAL * 100) + '%씩 쌓입니다 (지금 <b id="dxWown">0</b>종 보유).</div></div>';
       p.innerHTML = h;
+    } else {
+      h += buildAchPanel();
+      p.innerHTML = h;
     }
     updateDexPanel();
   }
 
   function updateDexPanel() {
     var relN = 0, i;
+    if (S.dexTab === 2 && S.achNew) { S.achNew = false; save(); }   // 업적물을 보고 있으면 알림 배지를 내린다
     for (i = 0; i < RELICS.length; i++) if (relicLv(i) > 0) relN++;
     if ($('dxShard')) setText('dxShard', fmt(S.relicShard | 0));
     if ($('dxSoul')) setText('dxSoul', fmt(S.souls | 0));
@@ -6660,7 +7054,38 @@ function drawWeaponSword(g, id, L, hw, t) {
         if (bc > 0 && dbc && dbc.innerHTML && dbc.innerHTML.indexOf('❓') >= 0) { buildDexPanel(); return; }
       }
     }
-    setOn('dexBadge', 'on', (S.relicShard | 0) >= RELIC_DRAW_COST);
+    /* 업적 · 칭호 팬널은 달성 상태가 바뀔 때만 다시 그린다(스크롤 유지) */
+    if ($('achCnt')) {
+      var ac = achCount();
+      setText('achCnt', ac + '/' + ACHS.length);
+      if ($('achCnt2')) setText('achCnt2', ac + '/' + ACHS.length);
+      if ($('achTitleCnt')) setText('achTitleCnt', ac + '/' + ACHS.length);
+      if ($('achNow')) setText('achNow', titleBadgeTxt() || '없음');
+      if ($('achBonusBox')) setHTML('achBonusBox', achBonusHTML());
+      for (i = 0; i < ACHS.length; i++) {
+        var got = achDone(i);
+        if ($('achpTxt' + i)) {
+          setText('achpTxt' + i, fmt(Math.min(achProg(i), ACHS[i].need)) + '/' + fmt(ACHS[i].need));
+          var bar = $('achBar' + i);
+          if (bar && bar.style) bar.style.width = (clamp(achProg(i) / ACHS[i].need, 0, 1) * 100).toFixed(0) + '%';
+          var acd = $('achCard' + i);
+          if (acd && acd.classList) { if (got) acd.classList.add('done'); else acd.classList.remove('done'); }
+        }
+        if ($('ttChip' + i)) {
+          setOn('ttChip' + i, 'on', (S.titleIdx | 0) === i && got);
+          setOn('ttChip' + i, 'locked', !got);
+          var chip = $('ttChip' + i);
+          if (chip) {
+            if (got) chip.removeAttribute ? chip.removeAttribute('disabled') : null;
+            else if (chip.setAttribute) chip.setAttribute('disabled', 'disabled');
+          }
+          /* 업적이 막 열렸으면 잠금 아이콘·칭호칩까지 생겨야 하므로 한 번 다시 그린다 */
+          if (got && acd && acd.innerHTML && acd.innerHTML.indexOf('🔒') >= 0) { buildDexPanel(); return; }
+        }
+      }
+      setOn('ttChipNone', 'on', (S.titleIdx | 0) < 0);
+    }
+    syncDexBadge();
   }
 
   function showRelicResult(list) {
@@ -6703,6 +7128,7 @@ function drawWeaponSword(g, id, L, hw, t) {
      켜 둔 채로 파편만 쌓아 둔다(사용자가 직접 끌 때까지 ON 유지).
      ========================================================= */
   var relicAutoT = 0;
+  var achT = 0;          // 업적 달성 검사 타이머(0.5초 간격)
 
   function allRelicsMax() {
     for (var i = 0; i < RELICS.length; i++) if (relicLv(i) < RELIC_LV_CAP) return false;
@@ -7058,13 +7484,13 @@ function drawWeaponSword(g, id, L, hw, t) {
   function rankRecord() {
     var st = stats(true);          // 스킬 버프를 뺀 순수 전투력으로 올려야 순위가 흔들리지 않는다
     return {
-      v: 1, id: profile.id, n: cleanNick(profile.nick),
+      v: 1, id: profile.id, n: cleanNick(profile.nick), tt: titleName(),
       s: S.best | 0, d: Math.round(st.dps), w: st.wIndex | 0, wv: 1, wl: st.wLv | 0,
       r: S.rebirths | 0, t: Date.now()
     };
   }
   function rankSigOf(rec) {
-    return [rec.n, rec.s, rec.d, rec.w, rec.wl, rec.r].join('|');
+    return [rec.n, rec.tt, rec.s, rec.d, rec.w, rec.wl, rec.r].join('|');
   }
   function escHTML(s) {
     return String(s == null ? '' : s)
@@ -7083,7 +7509,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (!id) return null;
     var nick = String(m.n == null ? '' : m.n).replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
     return {
-      id: id, nick: nick || '용사',
+      id: id, nick: nick || '용사', title: titleClean(m.tt),
       stage: rankNum(m.s, 1, 1e6, 1),
       dps: rankNum(m.d, 0, 1e15, 0),
       w: (function (raw) {
@@ -7109,7 +7535,7 @@ function drawWeaponSword(g, id, L, hw, t) {
   /* 내 기록을 목록에 즉시 반영 (서버 응답을 기다리지 않고) */
   function rankUpsertLocal(rec) {
     if (!rec) return;
-    var row = rankClean({ id: rec.id, n: rec.n, s: rec.s, d: rec.d, w: rec.w, wv: (rec.wv == null ? 1 : rec.wv), wl: rec.wl, r: rec.r, t: rec.t });
+    var row = rankClean({ id: rec.id, n: rec.n, tt: rec.tt, s: rec.s, d: rec.d, w: rec.w, wv: (rec.wv == null ? 1 : rec.wv), wl: rec.wl, r: rec.r, t: rec.t });
     if (!row) return;
     var list = rank.rows, hit = -1, i;
     for (i = 0; i < list.length; i++) if (list[i].id === row.id) { hit = i; break; }
@@ -7127,7 +7553,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     var sg = '', i;
     for (i = 0; i < rank.rows.length; i++) {
       var r = rank.rows[i];
-      sg += r.id + ':' + r.nick + ':' + r.stage + ':' + r.dps + ':' + r.w + ':' + r.wl + ':' + r.r + ';';
+      sg += r.id + ':' + r.nick + ':' + (r.title || '') + ':' + r.stage + ':' + r.dps + ':' + r.w + ':' + r.wl + ':' + r.r + ';';
     }
     if (sg === rankSigStr) return false;
     rankSigStr = sg;
@@ -7341,7 +7767,9 @@ function drawWeaponSword(g, id, L, hw, t) {
     var posCls = idx < 3 ? 'md' : '';
     return '<div class="rkRow' + (me ? ' me' : '') + '" data-rk="' + idx + '">' +
       '<div class="rkPos ' + posCls + '">' + medal + '</div>' +
-      '<div class="rkMid"><div class="rkName"><span class="nm">' + escHTML(row.nick) + '</span>' +
+      '<div class="rkMid"><div class="rkName">' +
+      (row.title ? '<span class="rkTtl">[' + escHTML(row.title) + ']</span>' : '') +
+      '<span class="nm">' + escHTML(row.nick) + '</span>' +
       (me ? '<span class="tag">나</span>' : '') + '</div>' +
       '<div class="rkMeta">' +
       '<span>🏰 <b>' + fmt(row.stage) + '</b></span>' +
@@ -8021,6 +8449,10 @@ function drawWeaponSword(g, id, L, hw, t) {
           buyUp(t.getAttribute('data-key'), n === 'max' ? 'max' : parseInt(n, 10));
         } else if (act === 'comp') {
           buyComp(parseInt(t.getAttribute('data-i'), 10));
+        } else if (act === 'compbulk') {
+          compBulkBuy();
+        } else if (act === 'title') {
+          setTitle(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'wbuy') {
           weaponBuy(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'wfold') {
@@ -8032,8 +8464,11 @@ function drawWeaponSword(g, id, L, hw, t) {
         } else if (act === 'weq') {
           weaponEquip(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'dxtab') {
-          S.dexTab = (t.getAttribute('data-i') === '1') ? 1 : 0;
+          var dti = parseInt(t.getAttribute('data-i'), 10);
+          S.dexTab = (dti === 1 || dti === 2) ? dti : 0;
+          if (S.dexTab === 2) S.achNew = false;      // 업적물을 봤으면 탭 배지를 내린다
           save(); buildPanel(); Sfx.ui();
+          updateTop();
         } else if (act === 'relicdraw') {
           doRelicDraw(parseInt(t.getAttribute('data-n'), 10) || 1, t.getAttribute('data-cur') === 'soul');
         } else if (act === 'autorelic') {
@@ -8238,6 +8673,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     buildPanel();
     applyPanelCollapsed();
     updateUI();
+    achCheck(true);          // 돌아온 세이브의 업적·칭호 미리 맞춰 두기
 
     if (S.kills >= CFG.killsPerStage) gateT = 2.0;
     if (offlineSec >= 90) offerOffline(offlineSec, true);
@@ -8292,6 +8728,14 @@ function drawWeaponSword(g, id, L, hw, t) {
     relicDraw: relicDraw, doRelicDraw: doRelicDraw, bossShardDrop: bossShardDrop, bossKindFor: bossKindFor,
     autoRelicTick: autoRelicTick, setAutoRelic: setAutoRelic, allRelicsMax: allRelicsMax,
     buildDexPanel: buildDexPanel, updateDexPanel: updateDexPanel,
+    /* 업적 · 칭호 */
+    ACHS: ACHS, achBonus: achBonus, achCheck: achCheck, achCount: achCount, achDone: achDone, achProg: achProg,
+    achFxTxt: achFxTxt, achBonusHTML: achBonusHTML, achCardHTML: achCardHTML, buildAchPanel: buildAchPanel,
+    achTitleChipsHTML: achTitleChipsHTML, syncDexBadge: syncDexBadge,
+    titleName: titleName, titleBadgeTxt: titleBadgeTxt, setTitle: setTitle, syncTitleBadge: syncTitleBadge,
+    monKillTotal: monKillTotal, bossKillTotal: bossKillTotal, ownWeaponCount: ownWeaponCount, ownRelicCount: ownRelicCount,
+    /* 동료 일괄 레벨업 */
+    COMP_LV_CAP: COMP_LV_CAP, compCostAt: compCostAt, compBulkPlan: compBulkPlan, compBulkBuy: compBulkBuy,
     get art2() {
       return { bossKeys: BOSS_KEYS, bossReady: BOSS_READY, bossTotal: BOSS_TOTAL,
         bossLoaded: BOSS_KEYS.map(function (k) { return !!(IMG[k] && IMG[k].width); }) };
@@ -8385,6 +8829,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     /* 테스트용: 전투 타이머를 초기화해 배속별 진행을 같은 조건에서 비교할 수 있게 */
     resetTimers: function () {
       heroT = 0; compAcc = 0; tapCd = 0; gateT = 0; spawnT = 0; monAtkT = 0; heroDownT = 0; relicAutoT = 0;
+      achT = 0;
       fx.atkAnim = null; fx.pend = []; fx.slash = []; fx.after = []; fx.meteor = [];
     },
     setKills: function (n) { S.kills = n; },
