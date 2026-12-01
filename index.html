@@ -327,21 +327,9 @@
   }
   #app.panelCollapsed #stageView{min-height:0;}
 
-  /* 장비 탭 — 등급 머리 */
+  /* 장비 탭 — 40종 무기 4열 그리드 (등급 머리·접기 없음) */
   .wLegend{font-size:10px; color:var(--dim); margin:1px 4px 8px; letter-spacing:-.1px;}
   .wLegend b{color:var(--gold); font-weight:900;}
-  .wGroup{
-    display:flex; align-items:center; gap:7px; margin:7px 3px 7px; padding:6px 10px;
-    border-radius:11px; font-size:11px; font-weight:900; letter-spacing:-.2px;
-    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015));
-    border:1px solid rgba(255,255,255,.08);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
-  }
-  .wGroup.folded{opacity:.8;}
-  .wGroup:active{background:rgba(255,255,255,.11);}
-  .wgDot{width:7px; height:7px; flex:0 0 auto; border-radius:50%; box-shadow:0 0 8px currentColor;}
-  .wGroup .wgCnt{margin-left:auto; font-size:9.5px; color:#8b82a8; font-variant-numeric:tabular-nums;}
-  .wGroup .wgArrow{font-size:10px; color:#b7a5ec; width:10px; text-align:center;}
 
   /* ================= 공용 카드 ================= */
   .card{
@@ -364,7 +352,7 @@
 
   /* ================= 강화 ================= */
   .upStat{color:var(--cyan); font-weight:900; font-variant-numeric:tabular-nums;}
-  /* 능력치 미니 칩 바 (DPS · 공격력 · 방어력 · 치명 · 치피 · 공속 · 골드 · 반격 · 보스) */
+  /* 능력치 미니 칩 바 (DPS · 공격력 · 방어력 · 체력 · 치명 · 치피 · 골드 · 반격) */
   .card.statBar{
     display:flex; flex-wrap:wrap; align-items:center; gap:2px;
     padding:5px 7px; margin-bottom:7px;
@@ -609,6 +597,20 @@
     text-shadow:0 0 24px rgba(169,123,255,.75), 0 0 60px rgba(120,70,255,.4);
   }
   #soulBox .sub{font-size:10.5px; color:var(--dim); margin-top:4px;}
+  /* 보유 영혼석으로 지금 적용 중인 총 보너스 (공격력 · 골드 · 방어력) */
+  #soulBox .soulBonus{
+    display:inline-block; margin-top:9px; padding:5px 12px 6px; border-radius:999px;
+    background:linear-gradient(180deg, rgba(255,212,121,.16), rgba(255,212,121,.05));
+    box-shadow:inset 0 0 0 1px rgba(255,212,121,.36), 0 0 16px rgba(255,190,90,.16);
+    line-height:1.35;
+  }
+  #soulBox .soulBonus .sbK{
+    display:block; font-size:8.5px; font-weight:800; letter-spacing:.2px; color:#c9a86a;
+  }
+  #soulBox .soulBonus b{
+    display:block; font-size:11.5px; font-weight:900; letter-spacing:-.3px; color:#ffe6a8;
+    font-variant-numeric:tabular-nums; text-shadow:0 0 12px rgba(255,200,110,.35);
+  }
   .soulOrbit{position:relative;}
   .soulOrbit::before{
     content:""; position:absolute; left:50%; top:4%; width:150px; height:150px; margin-left:-75px;
@@ -701,12 +703,16 @@
   .wBtns{display:flex; gap:6px; margin-top:8px; align-items:stretch;}
   .wBtns .miniBtn{flex:0 0 74px; padding:0 6px; display:flex; align-items:center; justify-content:center;}
 
-  /* ---- 장비 타일: 4열 초슬림 그리드 — 한 등급 4개가 딱 한 줄 ---- */
+  /* ---- 장비 타일: 4열 초슬림 그리드 — 40종이 끊김 없이 이어진다 ---- */
   .wGrid{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:0 0 5px;}
-  .wGrid.off{display:none;}
   #panel .card.wTile{
     margin-bottom:0; padding:5px 3px 4px; border-radius:10px;
     display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0;
+  }
+  /* 타일 맨 위 등급 색 띠 (높이 없이 겹쳐 그림) */
+  .wTile .wBar{
+    position:absolute; left:9%; right:9%; top:0; height:2px; border-radius:0 0 2px 2px;
+    opacity:.7; pointer-events:none;
   }
   .wTile .wIco{width:26px; height:26px; border-radius:8px;}
   .wTile .wIco svg{width:19px; height:19px; filter:drop-shadow(0 0 4px currentColor);}
@@ -3236,7 +3242,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     defReduceK: 1,            // 받는 피해 = 공격 × 100/(100 + 방어력×k)
     heroMaxHitFrac: 0.35,     // 한 방에 최대 체력의 35%까지만 (연속 3방은 버틴다)
     killHeal: 0.12, bossKillHeal: 1, regenSec: 0.02,
-    spdCost: 180, spdCostMul: 1.30, spdStart: 1.0, spdStep: 0.04,
+    spdStart: 1.0,             // 기본 공격 속도(초당 공격 횟수) — 공속 강화는 제거됨(배속 버튼으로 대체)
     goldCost: 240, goldCostMul: 1.30, goldStep: 0.08,
     soulAtk: 0.06, soulGold: 0.04,
     hpBase: 20, hpMul: 1.23,
@@ -3258,9 +3264,6 @@ function drawWeaponSword(g, id, L, hw, t) {
     { key: 'hp', name: '최대 체력', icon: '❤️', desc: '최대 체력 +20 (지금 체력도 함께 회복)',
       cost: function (l) { return Math.floor(CFG.hpCost * Math.pow(CFG.hpCostMul, l)); }, cap: CFG.hpCap,
       val: function (l) { return fmt(CFG.heroHpBase + CFG.heroHpPerLv * l); } },
-    { key: 'spd', name: '공격 속도', icon: '⚡', desc: '초당 공격 횟수 +0.04',
-      cost: function (l) { return Math.floor(CFG.spdCost * Math.pow(CFG.spdCostMul, l)); }, cap: 100,
-      val: function (l) { return (CFG.spdStart + CFG.spdStep * l).toFixed(2) + '/초'; } },
     { key: 'gold', name: '골드 보너스', icon: '🪙', desc: '획득 골드 +8%',
       cost: function (l) { return Math.floor(CFG.goldCost * Math.pow(CFG.goldCostMul, l)); }, cap: 500,
       val: function (l) { return '+' + (CFG.goldStep * l * 100).toFixed(0) + '%'; } },
@@ -4329,7 +4332,8 @@ function drawWeaponSword(g, id, L, hw, t) {
     var aspdBon = 1 + rel.aspd + dxb.aspd + achb.aspd;
     var bossMul = 1 + rel.boss + dxb.boss + achb.boss;
     var atk = (CFG.heroBaseAtk * Math.pow(CFG.atkMul, u.atk) * (1 + CFG.soulAtk * S.souls) * wMul + wBase) * bMul * atkBon;
-    var aps = (CFG.spdStart + CFG.spdStep * u.spd) * bMul * aspdBon;
+    /* 공격 속도는 강화 항목에서 빠졌다 — 기본 공속 + 유물·도감·업적·스킬(광폭화) 보너스만 적용 */
+    var aps = CFG.spdStart * bMul * aspdBon;
     /* 치명타 3단계: 확률은 Lv×1%p (무기·유물·도감 보너스 포함), 피해는 단계별 배율 */
     var crit = clamp(CFG.critStep * (u.crit | 0) + (wdef.crit || 0) + rel.crit + dxb.crit + achb.crit, 0, 1);
     var scrit = clamp(CFG.critStep * (u.scrit | 0), 0, 1);
@@ -6601,7 +6605,6 @@ function drawWeaponSword(g, id, L, hw, t) {
         '<em class="sp">슈퍼</em><b id="statScrit">0%</b><em class="sp">퍼펙</em><b id="statPcrit">0%</b></span>' +
         '<span class="stChip"><i>💥</i><em>치피</em><b id="statCdm">x1.5</b>' +
         '<em class="sp">슈퍼</em><b id="statScdm">x2.5</b><em class="sp">퍼펙</em><b id="statPcdm">x4</b></span>' +
-        '<span class="stChip"><i>⏱️</i><em>공속</em><b id="statAps">1.00/초</b></span>' +
         '<span class="stChip gold"><i>🪙</i><em>골드</em><b id="statGold">x1.00</b></span>' +
         '<span class="stChip"><em>반격</em><b id="statThorn">+0</b><em class="sp">보스</em><b id="statBossSec">+0초</b></span>' +
         '</div>';
@@ -6631,7 +6634,7 @@ function drawWeaponSword(g, id, L, hw, t) {
           '<button class="buy' + (lk ? ' off' : '') + '" data-act="buy" data-key="' + u.key + '" data-n="max">MAX<i id="upC' + i + '_max">-</i></button>' +
           '</div></div>';
       }
-      h += '<div class="card"><div class="hint">💡 <b>공격력 · 방어력 · 체력</b>부터 올리고, 막히면 <b>치명타 · 공속</b>을 섞어 주세요. 방어력은 <b>몬스터 피해를 줄이고</b> 반격 피해로 돌아옵니다. 치명타 확률을 <b>Lv.100</b>까지 찍으면 슈퍼 치명타가, 슈퍼를 Lv.100 찍으면 퍼펙트 치명타가 열립니다.</div></div>';
+      h += '<div class="card"><div class="hint">💡 <b>공격력 · 방어력 · 체력</b>부터 올리고, 막히면 <b>치명타</b>를 섞어 주세요. 방어력은 <b>몬스터 피해를 줄이고</b> 반격 피해로 돌아옵니다. 치명타 확률을 <b>Lv.100</b>까지 찍으면 슈퍼 치명타가, 슈퍼를 Lv.100 찍으면 퍼펙트 치명타가 열립니다.</div></div>';
       p.innerHTML = h;
     } else if (currentTab === 'eq') {
       var eh = '<div class="card wHero">' +
@@ -6639,23 +6642,13 @@ function drawWeaponSword(g, id, L, hw, t) {
         '<div class="wHeroMid"><div class="lbl2">장착 무기</div>' +
         '<div class="wHeroName"><span id="wHeroName">낡은 나무검</span><span class="tier" id="wHeroTier">일반 1등급</span></div>' +
         '<div class="wHeroMeta" id="wHeroMeta">-</div></div></div>';
-      eh += '<div class="wLegend">무기 <b>' + WEAPONS.length + '종</b> · ' + TIERS.length + '등급 × 1~4등급 · 등급 머리를 누르면 접힙니다 (한눈에 보기)</div>';
-      for (var wt = 0; wt < TIERS.length; wt++) {
-        var ownN = 0, wi2;
-        for (wi2 = tierFirst(wt); wi2 < tierFirst(wt) + 4; wi2++) if (S.weap.own[wi2]) ownN++;
-        eh += '<div class="wGroup' + (S.eqFold[wt] ? ' folded' : '') + '" data-act="wfold" data-i="' + wt + '" id="wGroup' + wt + '">' +
-          '<span class="wgDot" style="background:' + TIERS[wt].color + '"></span>' +
-          '<span class="wgName" style="color:' + TIERS[wt].color + '">' + TIERS[wt].name + '</span>' +
-          '<span class="wgCnt" id="wgCnt' + wt + '">' + ownN + '/4</span>' +
-          '<span class="wgArrow" id="wgArrow' + wt + '">' + (S.eqFold[wt] ? '▸' : '▾') + '</span></div>';
-        eh += '<div class="wGrid' + (S.eqFold[wt] ? ' off' : '') + '" id="wGrid' + wt + '">';
-        for (wi2 = tierFirst(wt); wi2 < tierFirst(wt) + 4; wi2++) eh += weaponCardHTML(wi2);
-        eh += '</div>';
-      }
+      eh += '<div class="wLegend">무기 <b>' + WEAPONS.length + '종</b> · ' + TIERS.length + '등급 × 1~4등급 · 한 줄에 4개씩, 위에서 아래로</div>';
+      eh += '<div class="wGrid" id="wGridAll">';
+      for (var wa = 0; wa < WEAPONS.length; wa++) eh += weaponCardHTML(wa);
+      eh += '</div>';
       eh += '<div class="card"><div class="hint">⚔️ 무기마다 <b>기본 공격력</b>이 붙어 있어요 — 등급이 높고 강화할수록 커집니다. 등급이 높으면 <b>공격력 배율</b>·<b>치명타 보너스</b>도 커지고, 영웅의 <b>검기 색</b>도 무기를 따라갑니다. 강화 버튼은 <b>꾹 누르면</b> 연속 강화!</div></div>';
       wHeroSig = '';
       p.innerHTML = eh;
-      syncEqFold();
     } else if (currentTab === 'quest') {
       var qh = '<div class="card qHero">' +
         '<div class="qHeroIcon">📜</div>' +
@@ -6722,6 +6715,8 @@ function drawWeaponSword(g, id, L, hw, t) {
         '<div class="card soulOrbit" id="soulBox">' +
         '<div class="big" id="reSouls">💀 0</div>' +
         '<div class="sub">영혼석 · 보유 시 공격력 +6%, 방어력 +3%, 골드 +4% (개당)</div>' +
+        '<div class="soulBonus"><span class="sbK">지금 영혼석 총 보너스</span>' +
+        '<b id="reBonus">공격력 +0% · 골드 +0% · 방어력 +0%</b></div>' +
         '</div>' +
         '<div class="card">' +
         '<div class="hint">환생하면 <b>골드 · 업그레이드 · 동료 · 스테이지</b>가 초기화되고, <b>영혼석</b>을 받아 영구히 강해집니다.</div>' +
@@ -6760,38 +6755,10 @@ function drawWeaponSword(g, id, L, hw, t) {
       ? ('<button class="wAct buy" data-act="wlv" data-i="' + k + '" id="wLv' + k + '">강화</button>')
       : ('<button class="wAct buy" data-act="wbuy" data-i="' + k + '" id="wBuy' + k + '">해금<i>' + fmt(w.cost) + '</i></button>');
     return '<div class="card wcard wTile' + (own ? '' : ' locked') + (eq ? ' equipped' : '') + '" data-act="weq" data-i="' + k + '" data-g="' + w.tier + '" id="wCard' + k + '" title="' + w.name + ' · ' + ti.name + ' ' + w.grade + '등급 · ' + (w.note || '') + '">' +
+      '<span class="wBar" style="background:' + ti.color + '"></span>' +
       '<div class="wIco" id="wIco' + k + '">' + weaponIcon(k) + '</div>' +
       '<div class="wTag"><span class="tGrade" style="color:' + ti.color + '" id="wGrade' + k + '">' + w.grade + '급</span><span class="tLv" id="wLvTxt' + k + '">' + (own ? ('Lv.' + lv) : '') + '</span></div>' +
       act + '</div>';
-  }
-
-  /* 등급 머리 접기 · 펼치기 */
-  function eqGroupOwned(g) {
-    var n = 0;
-    for (var i = tierFirst(g); i < tierFirst(g) + 4; i++) if (S.weap.own[i]) n++;
-    return n;
-  }
-  function syncEqFold() {
-    for (var g = 0; g < TIERS.length; g++) {
-      var open = !S.eqFold[g];
-      var cards = document.querySelectorAll ? document.querySelectorAll('.wcard[data-g="' + g + '"]') : [];
-      for (var i = 0; i < cards.length; i++) {
-        if (cards[i].style) cards[i].style.display = open ? '' : 'none';
-      }
-      var grid = $('wGrid' + g);
-      if (grid && grid.classList) { if (open) grid.classList.remove('off'); else grid.classList.add('off'); }
-      setText('wgArrow' + g, open ? '▾' : '▸');
-      setText('wgCnt' + g, eqGroupOwned(g) + '/4');
-      var hd = $('wGroup' + g);
-      if (hd && hd.classList) { if (open) hd.classList.remove('folded'); else hd.classList.add('folded'); }
-    }
-  }
-  function toggleEqGroup(g) {
-    g = g | 0;
-    if (g < 0 || g >= TIERS.length) return;
-    S.eqFold[g] = !S.eqFold[g];
-    syncEqFold();
-    save();
   }
 
   var wHeroSig = '';
@@ -6818,7 +6785,6 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (w.critDmg) hm += ' · 치명피해 +' + w.critDmg.toFixed(2);
     setHTML('wHeroMeta', hm);
     for (var k = 0; k < WEAPONS.length; k++) updateWeaponRow(k);
-    syncEqFold();
   }
 
   function updateWeaponRow(k) {
@@ -6910,7 +6876,6 @@ function drawWeaponSword(g, id, L, hw, t) {
     setText('statAtk', fmt(cs.atk));
     setText('statDef', fmt(cs.def));
     setText('statHp', fmtHp(cs.hp) + '/' + fmtHp(cs.maxHp));
-    setText('statAps', cs.aps.toFixed(2) + '/초');
     setText('statCrit', (cs.crit * 100).toFixed(0) + '%');
     setText('statScrit', (cs.scrit * 100).toFixed(0) + '%');
     setText('statPcrit', (cs.pcrit * 100).toFixed(0) + '%');
@@ -7389,9 +7354,22 @@ function drawWeaponSword(g, id, L, hw, t) {
     save();
   }
 
+  /* 영혼석 총 보너스 — 현재 S.souls 기준 공격력·골드·방어력 퍼센트 */
+  function soulPctTxt(rate) {
+    var v = rate * (S.souls | 0) * 100;
+    if (v >= 1000) return fmt(v);
+    var r = Math.round(v * 10) / 10;
+    return (r % 1 === 0) ? String(r | 0) : r.toFixed(1);
+  }
+  function soulBonusTxt() {
+    return '공격력 +' + soulPctTxt(CFG.soulAtk) + '% · 골드 +' + soulPctTxt(CFG.soulGold) +
+      '% · 방어력 +' + soulPctTxt(CFG.soulDef) + '%';
+  }
+
   function updateRebirth() {
     var gain = rebirthGain();
     setText('reSouls', '💀 ' + fmt(S.souls));
+    setText('reBonus', soulBonusTxt());
     setText('reBest', String(S.best));
     setText('reRun', String(S.runBest));
     setText('reCount', String(S.rebirths));
@@ -8245,7 +8223,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       '<li>몬스터 <b>10마리</b> 처치 → <b>보스</b> 도전 (기본 30초 + 방어력 보너스)</li>' +
       '<li>보스 격파 → 다음 스테이지, 실패 → 계속 파밍</li>' +
       '<li>보스에게 지면 <b>보스 자동</b>이 저절로 꺼집니다 (다시 누르면 재도전)</li>' +
-      '<li>골드로 <b>공격력·방어력·치명타·공속·골드</b> 강화</li>' +
+      '<li>골드로 <b>공격력·방어력·치명타·골드</b> 강화 (전투 배속은 1x·3x·5x 버튼)</li>' +
       '<li><b>방어력</b>은 보스전 <b>여유시간(최대 +15초)</b>과 <b>반격 피해</b>를 올려 줍니다</li>' +
       '<li>몬스터·보스 머리 위 <b>얇은 체력바</b>에 현재 HP가 표시됩니다</li>' +
       '<li><b>장비</b>에서 무기 40종 해금·장착·강화 (일반~혼돈 10등급)</li>' +
@@ -8671,8 +8649,6 @@ function drawWeaponSword(g, id, L, hw, t) {
           setTitle(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'wbuy') {
           weaponBuy(parseInt(t.getAttribute('data-i'), 10));
-        } else if (act === 'wfold') {
-          toggleEqGroup(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'wlv') {
           weaponUpgrade(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'sklv') {
@@ -9024,7 +9000,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     get monster() { return mon; }, get boss() { return boss; },
     get skillState() { return sk; },
     tapAt: tapAt, defaultState: defaultState,
-    ui: { update: updateUI, build: buildPanel, tab: switchTab, toast: toast, foldEq: toggleEqGroup, syncEqFold: syncEqFold },
+    ui: { update: updateUI, build: buildPanel, tab: switchTab, toast: toast },
     /* 하단 패널 접기/펼치기 */
     panel: {
       collapse: setPanelCollapsed,
