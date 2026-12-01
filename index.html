@@ -1044,10 +1044,21 @@
      ========================================================= */
   var $ = function (id) { return document.getElementById(id); };
   var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
-  var UNITS = [[1e20, '해'], [1e16, '경'], [1e12, '조'], [1e8, '억'], [1e4, '만']];
-
-  /* 짧은 숫자 — 9999까지는 그대로, 그 위로는 최대 네댓 글자로 끊는다.
-     1.2만 / 12.3만 / 123만 / 1.2억 / 12.3조 / 1.2경  (소수는 한 자리까지, 0.0 은 버림) */
+  /* 짧은 숫자 — 1,000배마다 알파벳 단위로 바뀐다.
+     0~999는 그대로, 그 위로는 K / M / B / T / AA / AB ... (최대 다섯댓 글자)
+     1.2K / 12.3M / 123B / 1.2T / 999AA  (100 이상은 정수, 그 미만은 소수 한 자리) */
+  var UNITS_BASIC = ['', 'K', 'M', 'B', 'T'];
+  /* 다섯 번째 단위부터는 두 글자: AA AB ... AZ BA ... (엑셀 열 이름과 같은 규칙) */
+  function unitName(t) {
+    if (t < UNITS_BASIC.length) return UNITS_BASIC[t];
+    var x = t + 22, s = '';            /* t=5 → 27 → 'AA' */
+    while (x > 0) {
+      var r = (x - 1) % 26;
+      s = String.fromCharCode(65 + r) + s;
+      x = (x - 1 - r) / 26;
+    }
+    return s;
+  }
   function fmtMant(x) {
     if (x >= 100) return String(Math.round(x));
     var s = (Math.round(x * 10) / 10).toFixed(1);
@@ -1057,18 +1068,15 @@
     n = Math.floor(Number(n));
     if (!isFinite(n)) return '∞';
     if (n <= 0) return '0';
-    if (n < 10000) return String(n);
-    var i = 0;
-    while (i < UNITS.length - 1 && n < UNITS[i][0]) i++;
-    var s = fmtMant(n / UNITS[i][0]);
-    /* 반올림이 10000을 넘으면 위 단위로 올려 항상 짧게 유지 (9999.9만 → 1억) */
-    while (Number(s) >= 10000 && i > 0) {
-      i--;
-      s = fmtMant(n / UNITS[i][0]);
-    }
-    return s + UNITS[i][1];
+    if (n < 1000) return String(n);
+    var t = 0, base = 1;
+    while (t < 101 && n >= base * 1000) { base *= 1000; t++; }
+    var s = fmtMant(n / base);
+    /* 반올림이 1,000을 넘으면 위 단위로 올려 항상 짧게 유지 (999.9K → 1M) */
+    while (Number(s) >= 1000 && t < 101) { t++; base *= 1000; s = fmtMant(n / base); }
+    return s + unitName(t);
   }
-  /* 몸통 위 미니 체력바용 짧은 숫자 (120 / 1.2만) */
+  /* 몸통 위 미니 체력바용 짧은 숫자 (120 / 1.2K) */
   function fmtHp(n) {
     return fmt(Math.max(0, Math.floor(Number(n) || 0)));
   }
