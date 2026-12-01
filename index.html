@@ -2755,15 +2755,18 @@ function swMythicFlames(g, id, L, gh, t, k) {
   swAuraRibbon(g, L, gh, t, 2.1, gh * 0.42, core, k * 0.75);
   swAuraRibbon(g, L, gh, t, 4.2, gh * 0.62, hue, k);
 
-  /* 칼날을 감싸는 불빛 덩어리 */
-  var hh2 = gh * (0.85 + 0.45 * k);
-  var lg0 = g.createLinearGradient(0, 0, L, 0);
-  lg0.addColorStop(0, 'rgba(' + hue + ',0)');
-  lg0.addColorStop(0.30, 'rgba(' + hue + ',' + (0.16 * k).toFixed(3) + ')');
-  lg0.addColorStop(0.62, 'rgba(' + hue + ',' + (0.22 * k).toFixed(3) + ')');
-  lg0.addColorStop(1, 'rgba(' + hue + ',0)');
-  g.fillStyle = lg0;
-  g.fillRect(-L * 0.02, -hh2 * 0.5, L * 1.04, hh2);
+  /* 칼날을 감싸는 불빛 덩어리 — 직사각형 경계가 보이지 않게 타원 그라디언트로 */
+  var hh2 = L * (0.60 + 0.25 * k);
+  g.save();
+  g.translate(L * 0.5, 0);
+  g.scale(1, hh2 / (L * 0.62));
+  var rg0 = g.createRadialGradient(0, 0, 0, 0, 0, L * 0.62);
+  rg0.addColorStop(0, 'rgba(' + hue + ',' + (0.26 * k).toFixed(3) + ')');
+  rg0.addColorStop(0.45, 'rgba(' + hue + ',' + (0.16 * k).toFixed(3) + ')');
+  rg0.addColorStop(1, 'rgba(' + hue + ',0)');
+  g.fillStyle = rg0;
+  g.beginPath(); g.arc(0, 0, L * 0.62, 0, 6.283); g.fill();
+  g.restore();
 
   /* 칼날을 따라 흐르는 빛 */
   var lg2 = g.createLinearGradient(0, 0, L, 0);
