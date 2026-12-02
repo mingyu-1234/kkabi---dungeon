@@ -825,6 +825,32 @@ img{display:block;-webkit-user-drag:none}
 .stageBossTag{display:none;margin-left:calc(var(--u)*4px);font-size:calc(var(--u)*7.5px);font-weight:900;letter-spacing:.12em;
   color:#ffd0b8;background:linear-gradient(180deg,#ff5a3a,#a10d0d);border-radius:99px;padding:calc(var(--u)*1px) calc(var(--u)*5px);vertical-align:middle}
 #stageBox.boss .stageBossTag{display:inline-block}
+
+/* ================= 등급 합성 (같은 등급 10장 → 윗등급 1장) ================= */
+.fuseList{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:calc(var(--u)*6px);margin:calc(var(--u)*6px) 0;text-align:left;padding-right:calc(var(--u)*2px)}
+.fuseRow{display:flex;align-items:center;gap:calc(var(--u)*9px);padding:calc(var(--u)*7px) calc(var(--u)*10px);border-radius:calc(var(--u)*10px);
+  background:linear-gradient(90deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(150,195,255,.14)}
+.fuseTierBox{display:flex;align-items:center;gap:calc(var(--u)*3px);flex:0 0 auto}
+.fuseChip{width:calc(var(--u)*30px);text-align:center;border-radius:99px;padding:calc(var(--u)*2px) 0;
+  font-size:calc(var(--u)*7.5px);font-weight:800;color:#fff;border:1px solid rgba(255,255,255,.2)}
+.fuseChip.common{background:rgba(200,210,225,.18);border-color:rgba(210,220,235,.4)}
+.fuseChip.rare{background:rgba(60,140,255,.25);border-color:rgba(90,170,255,.55)}
+.fuseChip.epic{background:rgba(160,90,255,.28);border-color:rgba(180,120,255,.6)}
+.fuseChip.legend{background:rgba(255,180,60,.25);border-color:rgba(255,200,90,.6)}
+.fuseChip.myth{background:rgba(255,70,50,.28);border-color:rgba(255,110,80,.65)}
+.fuseArrow{color:#8ea3c0;font-size:calc(var(--u)*10px);font-weight:900;line-height:1}
+.fuseMid{flex:1;min-width:0}
+.fuseBar{position:relative;height:calc(var(--u)*13px);border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid rgba(150,195,255,.16)}
+.fuseBar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2b6fd6,#6fc0ff);transition:width .25s}
+.fuseTop{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--u)*6px);margin-bottom:calc(var(--u)*2px)}
+.fuseTop b{font-size:calc(var(--u)*8.4px);font-weight:800;color:#eaf4ff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fuseBar.full i{background:linear-gradient(90deg,#b98bff,#ffd479)}
+.fuseMat{font-size:calc(var(--u)*7.6px);color:#93a9c9;margin-top:calc(var(--u)*3px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fuseBtns{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*2px)}
+.fuseBtn{height:calc(var(--u)*26px);padding:0 calc(var(--u)*9px);border-radius:calc(var(--u)*8px);font-size:calc(var(--u)*8.4px);font-weight:800;white-space:nowrap;
+  background:linear-gradient(180deg,#ffe9b0,#ffc25a 45%,#d98a1a);color:#2b1500;border:1px solid rgba(255,230,176,.85)}
+.fuseOut{font-size:calc(var(--u)*6.8px);color:#8ea3c0;white-space:nowrap}
+.srSub{font-size:calc(var(--u)*10px);font-weight:700;letter-spacing:.06em;color:#b9cdea;margin-top:calc(var(--u)*-2px)}
 </style>
 </head>
 <body>
@@ -847,7 +873,8 @@ img{display:block;-webkit-user-drag:none}
     <div id="navBtns">
       <button class="navBtn" data-col="summon"><span class="ni">🎴</span>소환</button>
       <button class="navBtn" data-col="deck"><span class="ni">🃏</span>덱</button>
-      <button class="navBtn" data-col="forge"><span class="ni">⚗️</span>합성</button>
+      <button class="navBtn" data-col="evolve"><span class="ni">⭐</span>진화</button>
+      <button class="navBtn" data-col="fuse"><span class="ni">⚗️</span>합성</button>
     </div>
     <div id="toggles">
       <button id="btnAuto" class="toggle on"><i></i>AUTO</button>
@@ -942,6 +969,7 @@ img{display:block;-webkit-user-drag:none}
           <button id="btnStage" class="lobbyBtn"><span class="lbIc">🗺️</span>스테이지</button>
           <button id="btnSummon" class="lobbyBtn"><span class="lbIc">🎴</span>소환</button>
           <button id="btnDeck" class="lobbyBtn"><span class="lbIc">🃏</span>덱 카드집</button>
+          <button id="btnEvolve" class="lobbyBtn small"><span class="lbIc">⭐</span>진화</button>
           <button id="btnForge" class="lobbyBtn small"><span class="lbIc">⚗️</span>합성</button>
         </div>
         <div class="lobbyMeta">최고 기록 <b id="lobbyBest">STAGE 1-1</b> · 보유 카드 <b id="titleCards">3</b> / <b id="titleCardsTotal">75</b></div>
@@ -1018,7 +1046,8 @@ img{display:block;-webkit-user-drag:none}
       <div class="colTabs">
         <button class="colTab on" data-col="summon">카드 소환</button>
         <button class="colTab" data-col="deck">덱 카드집</button>
-        <button class="colTab" data-col="forge">합성·진화</button>
+        <button class="colTab" data-col="evolve">진화</button>
+        <button class="colTab" data-col="fuse">등급 합성</button>
       </div>
       <div id="colBody"></div>
       <div class="pNote" id="colNote"></div>
@@ -1026,7 +1055,8 @@ img{display:block;-webkit-user-drag:none}
   </div>
 
   <div id="sumReveal" class="hidden">
-    <div class="srTitle">소환 결과</div>
+    <div class="srTitle" id="srTitle">소환 결과</div>
+    <div class="srSub" id="srSub"></div>
     <div class="srGrid" id="srGrid"></div>
     <button class="pb" id="srClose" style="width:calc(var(--u)*240px);flex:0 0 auto">확인</button>
   </div>
@@ -1963,8 +1993,12 @@ const powerMul = (def, star) => 1 + 0.30 * Math.max(0, star - def.baseStar);
 const heroName = (d, star) => d.name;
 const starTier = star => star <= 2 ? '일반' : star === 3 ? '희귀' : star === 4 ? '영웅' : star === 5 ? '전설' : '신화';
 const tierOf = star => star <= 2 ? 'common' : star === 3 ? 'rare' : star === 4 ? 'epic' : star === 5 ? 'legend' : 'myth';
-const EVOLVE_NEED = [6, 10, 16, 24, 36];      // shards for star 1→2 ... 5→6
+/* 조각 = 카드 1장(중복 1장). 진화는 그 카드의 조각으로만, 등급 합성은 같은 등급 조각 총합으로 */
+const DUP_SHARDS = 1;                           // 중복 카드 1장 → 조각 1장
+const EVOLVE_NEED = [2, 3, 5, 8, 12];           // 조각(장) for star 1→2 ... 5→6
 const EVOLVE_COST = [400, 900, 2000, 4200, 9000];
+const FUSE_NEED = 10;                           // 같은 등급 조각 10장 → 윗등급 카드 1장
+const FUSE_COST = { common: 600, rare: 1500, epic: 3000, legend: 6000 };
 const MAX_LVL = 50;
 function nextStarInfo(star) {
   if (star >= 6) return null;
@@ -2099,9 +2133,11 @@ function loadSave() {
       t.lvl = clamp(src.lvl | 0 || 1, 1, MAX_LVL);
       t.star = clamp(src.star | 0 || HERO_BY_ID[id].baseStar, HERO_BY_ID[id].baseStar, 6);
       t.shards = Math.max(0, src.shards | 0);
+      if ((d.v | 0) < 5) t.shards = Math.round(t.shards / 10);   // v4 이하: 중복 1장=10조각 → 1장
     });
     const deck = (d.deck || []).filter(id => S.roster[id] && S.roster[id].owned);
     S.deck = deck.length === 3 ? deck : START_DECK.slice();
+    if (raw && (d.v | 0) < 5) saveGame();   // 조각 단위 개편 전 세이브 → 새 단위로 즉시 저장
   } catch (e) {
     S.roster = defaultRoster(); S.deck = START_DECK.slice(); S.gold = 1200; S.gems = 40;
     S.best = 1; S.cleared = 0; S.sel = 1;
@@ -2111,7 +2147,7 @@ function loadSave() {
 function saveGame() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      v: 4, best: S.best, cleared: S.cleared, sel: S.sel,
+      v: 5, best: S.best, cleared: S.cleared, sel: S.sel,
       gold: Math.floor(S.gold), gems: Math.floor(S.gems), muted: S.muted,
       roster: S.roster, deck: S.deck
     }));
@@ -3000,7 +3036,7 @@ function applyCardGain(hero, opts = {}) {
     r.star = Math.max(r.star, hero.baseStar);
     type = 'new';
   } else {
-    shards = 8 + hero.baseStar * 2;
+    shards = DUP_SHARDS;
     r.shards += shards;
   }
   S.owned = HEROES.filter(h => S.roster[h.id].owned).length;
@@ -3037,8 +3073,8 @@ function openClearModal(reward) {
     $('#clearCardDesc').textContent = `${TIERS[reward.hero.tier].ko} 등급 카드 획득! 덱에 편성할 수 있습니다.`;
     $('#clearCardPill').textContent = 'NEW';
   } else {
-    $('#clearCardDesc').textContent = `조각 +${reward.shards} 획득 · 보유 ${rr.shards}개. 합성에서 진화하세요.`;
-    $('#clearCardPill').textContent = `조각 +${reward.shards}`;
+    $('#clearCardDesc').textContent = `조각 +${reward.shards}장 획득 · 보유 ${rr.shards}장. 진화 탭에서 ★을 올리세요.`;
+    $('#clearCardPill').textContent = `조각 +${reward.shards}장`;
   }
   $('#clearCardPill').className = 'pill tierPill ' + reward.hero.tier;
   showModal('#modalClear');
@@ -3182,7 +3218,7 @@ function renderCollection(tab) {
   const note = $('#colNote');
   if (tab === 'summon') {
     $('#colTitle').textContent = '카드 소환';
-    note.textContent = '골드로 소환합니다. 중복 카드는 조각으로 변환되어 합성·진화에 쓰입니다.';
+    note.textContent = '골드로 소환합니다. 중복 카드는 조각 1장이 되어 진화·등급 합성에 쓰입니다.';
     body.innerHTML = `
       <div class="sumInfo">보유 골드 <b class="cGold">${fmt(S.gold)}</b> · 보유 카드 <b>${S.owned}/${HEROES.length}</b></div>
       <div class="rateWrap">${rateRows()}</div>
@@ -3216,12 +3252,19 @@ function renderCollection(tab) {
         <div class="albumSec"><span class="agTitle lock">미보유 카드 <b id="lockCount">0</b></span><div class="albumGrid" id="albumLock"></div></div>
       </div>`;
     renderDeckEditor();
-  } else {
-    $('#colTitle').textContent = '합성 · 진화';
-    note.textContent = '같은 카드 조각을 모아 ★을 올리면 프레임과 등급이 진화합니다 (일반→희귀→영웅→전설→신화).';
-    body.innerHTML = `<div class="sumInfo">보유 골드 <b class="cGold">${fmt(S.gold)}</b> · 조각은 소환 중복과 스테이지 보상으로 획득</div>
+  } else if (tab === 'evolve') {
+    $('#colTitle').textContent = '카드 진화';
+    note.textContent = '중복 카드 1장 = 조각 1장. 그 카드의 조각을 모아 ★을 올립니다 (★1→2 2장 · 2→3 3장 · 3→4 5장 · 4→5 8장 · 5→6 12장).';
+    const ready = ownedHeroes().filter(h => { const r = S.roster[h.id]; return r.star < 6 && r.shards >= evoNeedOf(r.star); }).length;
+    body.innerHTML = `<div class="sumInfo">보유 골드 <b class="cGold">${fmt(S.gold)}</b> · 진화 가능 <b>${ready}</b>장 · 조각은 소환 중복과 스테이지 보상으로 획득</div>
       <div class="albumScroll"><div class="forgeList" id="forgeList"></div></div>`;
     renderForge();
+  } else {
+    $('#colTitle').textContent = '등급 합성';
+    note.textContent = `같은 등급 조각 ${FUSE_NEED}장 → 윗등급 무작위 1장 (일반→희귀→영웅→전설→신화). 재료는 ★6 조각 → 진화 여분 → 적게 모인 카드 순으로 쓰고, 진화 준비분은 남깁니다.`;
+    body.innerHTML = `<div class="sumInfo">보유 골드 <b class="cGold">${fmt(S.gold)}</b> · 재료는 같은 등급 카드들의 조각 총합</div>
+      <div class="albumScroll"><div class="fuseList" id="fuseList"></div></div>`;
+    renderFuse();
   }
 }
 
@@ -3255,7 +3298,7 @@ function doSummon(n) {
     if (res.type === 'new') {
       const t = document.createElement('div'); t.className = 'tagNew'; t.textContent = 'NEW'; el.appendChild(t);
     } else {
-      const t = document.createElement('div'); t.className = 'tagAw'; t.textContent = '+조각 ' + res.shards; el.appendChild(t);
+      const t = document.createElement('div'); t.className = 'tagAw'; t.textContent = '+조각 ' + res.shards + '장'; el.appendChild(t);
     }
     const tierTag = document.createElement('div');
     tierTag.className = 'tagTier ' + res.hero.tier;
@@ -3264,6 +3307,8 @@ function doSummon(n) {
     grid.appendChild(el);
   });
   const sr = $('#sumReveal');
+  $('#srTitle').textContent = '소환 결과';
+  $('#srSub').textContent = '';
   sr.classList.remove('hidden'); void sr.offsetWidth; sr.classList.add('show');
   $('#sum1').disabled = S.gold < SUMMON_COST[1];
   $('#sum10').disabled = S.gold < SUMMON_COST[10];
@@ -3444,7 +3489,7 @@ function renderForge() {
     row.innerHTML = `<img src="${ASSETS[h.port]}" alt="">
       <div class="fInfo"><b>${h.name} <span class="fTier ${tierOf(r.star)}">${starTier(r.star)}</span></b>
       <span>${'★'.repeat(r.star)} · Lv.${r.lvl} · ${h.role}</span>
-      <span class="fShards">${nx ? `조각 ${r.shards}/${nx.need}` : '최대 등급'}</span></div>
+      <span class="fShards">${nx ? `조각 ${r.shards}/${nx.need}장` : `최대 등급 · 조각 ${r.shards}장`}</span></div>
       <div class="fStats">ATK ${fmt(atk)}<br>HP ${fmt(hp)}</div>
       <div class="fBtns">
         <button class="forgeBtn lvlBtn">강화 🪙${fmt(cost)}</button>
@@ -3482,6 +3527,102 @@ function renderForge() {
     list.appendChild(row);
   });
 }
+
+/* ---------------- tier fusion (10장 → 윗등급 1장) ---------------- */
+const nextTierOf = tier => TIER_ORDER[TIER_ORDER.indexOf(tier) + 1];
+const evoNeedOf = star => { const n = nextStarInfo(star); return n ? n.need : 999; };
+const tierShards = tier => HEROES.reduce((a, h) => a + ((h.tier === tier && S.roster[h.id].owned) ? S.roster[h.id].shards : 0), 0);
+
+/* 소모 순서: 최대 등급(6★) 조각 → 진화 필요량을 넘긴 여분 → 적게 모인 카드 순 (진화 준비분은 최대한 보존) */
+function fuseMaterials(tier, need) {
+  const pool = HEROES.filter(h => h.tier === tier && S.roster[h.id].owned && S.roster[h.id].shards > 0)
+    .map(h => ({ id: h.id, name: h.name, star: S.roster[h.id].star, have: S.roster[h.id].shards }));
+  const rest = {};
+  pool.forEach(it => { rest[it.id] = it.have; });
+  let left = need; const mats = [];
+  const takeFrom = (it, cap) => {
+    if (left <= 0) return;
+    const t = Math.min(rest[it.id], cap, left);
+    if (t <= 0) return;
+    rest[it.id] -= t; left -= t;
+    const m = mats.find(x => x.id === it.id);
+    if (m) m.take += t; else mats.push({ id: it.id, name: it.name, take: t });
+  };
+  pool.filter(it => it.star >= 6).sort((a, b) => b.have - a.have).forEach(it => takeFrom(it, Infinity));
+  pool.filter(it => it.star < 6)
+    .sort((a, b) => (rest[b.id] - evoNeedOf(b.star)) - (rest[a.id] - evoNeedOf(a.star)))
+    .forEach(it => takeFrom(it, rest[it.id] - evoNeedOf(it.star)));
+  pool.filter(it => it.star < 6).sort((a, b) => rest[a.id] - rest[b.id]).forEach(it => takeFrom(it, Infinity));
+  return mats;
+}
+
+function renderFuse() {
+  const list = $('#fuseList');
+  if (!list) return;
+  list.innerHTML = '';
+  TIER_ORDER.slice(0, 4).forEach(tier => {
+    const nx = nextTierOf(tier);
+    const total = tierShards(tier);
+    const cost = FUSE_COST[tier];
+    const pct = clamp(total / FUSE_NEED * 100, 0, 100);
+    const mats = fuseMaterials(tier, Math.min(total, FUSE_NEED));
+    const matTxt = mats.length
+      ? mats.slice(0, 3).map(m => `${m.name} +${m.take}`).join(' · ') + (mats.length > 3 ? ` 외 ${mats.length - 3}종` : '')
+      : '같은 등급 중복 카드를 모아 주세요';
+    const row = document.createElement('div');
+    row.className = 'fuseRow ' + tier;
+    row.innerHTML = `<div class="fuseTierBox"><span class="fuseChip ${tier}">${TIERS[tier].ko}</span><span class="fuseArrow">›</span><span class="fuseChip ${nx}">${TIERS[nx].ko}</span></div>
+      <div class="fuseMid">
+        <div class="fuseTop"><b>${total}장 보유 · ${FUSE_NEED}장 필요</b></div>
+        <div class="fuseBar${total >= FUSE_NEED ? ' full' : ''}"><i style="width:${pct}%"></i></div>
+        <div class="fuseMat">재료: ${matTxt}</div>
+      </div>
+      <div class="fuseBtns"><button class="forgeBtn fuseBtn" ${total >= FUSE_NEED && S.gold >= cost ? '' : 'disabled'}>합성 🪙${comma(cost)}</button>
+      <span class="fuseOut">${TIERS[nx].ko} 카드 1장</span></div>`;
+    row.querySelector('.fuseBtn').onclick = () => doFusion(tier);
+    list.appendChild(row);
+  });
+}
+
+function doFusion(tier) {
+  const nx = nextTierOf(tier);
+  if (!nx) { toast('신화는 최고 등급입니다'); return; }
+  const total = tierShards(tier);
+  const cost = FUSE_COST[tier];
+  if (total < FUSE_NEED) { toast(`같은 등급 조각이 ${FUSE_NEED}장 필요합니다 (현재 ${total}장)`); return; }
+  if (S.gold < cost) { toast('골드가 부족합니다'); return; }
+  const mats = fuseMaterials(tier, FUSE_NEED);
+  S.gold -= cost;
+  mats.forEach(m => { S.roster[m.id].shards = Math.max(0, S.roster[m.id].shards - m.take); });
+  const res = applyCardGain(pick(cardsOfTier(nx)));
+  saveGame(); SFX.summon();
+  $('#goldTxt').textContent = fmt(S.gold);
+  $('#gemTxt').textContent = fmt(S.gems);
+  $('#lbGold').textContent = fmt(S.gold);
+  renderCollection('fuse');
+  showFuseReveal(res, tier, nx);
+}
+
+function showFuseReveal(res, tier, nx) {
+  const grid = $('#srGrid');
+  grid.innerHTML = '';
+  const rr = S.roster[res.hero.id];
+  const el = miniCard(res.hero, { lvl: rr.lvl, star: rr.star, scale: 0.78 });
+  const t = document.createElement('div');
+  if (res.type === 'new') { t.className = 'tagNew'; t.textContent = 'NEW'; }
+  else { t.className = 'tagAw'; t.textContent = '조각 +' + res.shards + '장'; }
+  el.appendChild(t);
+  const tierTag = document.createElement('div');
+  tierTag.className = 'tagTier ' + res.hero.tier;
+  tierTag.textContent = TIERS[res.hero.tier].ko;
+  el.appendChild(tierTag);
+  grid.appendChild(el);
+  $('#srTitle').textContent = `${TIERS[nx].ko} 합성 결과`;
+  $('#srSub').textContent = `${TIERS[tier].ko} 조각 ${FUSE_NEED}장 → ${TIERS[nx].ko} 카드 1장`;
+  const sr = $('#sumReveal');
+  sr.classList.remove('hidden'); void sr.offsetWidth; sr.classList.add('show');
+}
+
 /* ---------------- input ---------------- */
 function initInput() {
   $$('.skbtn').forEach((b, i) => {
@@ -3515,7 +3656,8 @@ function initInput() {
   $('#btnStage').addEventListener('click', openStageSelect);
   $('#btnSummon').addEventListener('click', () => { SFX.on(); openCollection('summon'); });
   $('#btnDeck').addEventListener('click', () => { SFX.on(); openCollection('deck'); });
-  $('#btnForge').addEventListener('click', () => { SFX.on(); openCollection('forge'); });
+  $('#btnEvolve').addEventListener('click', () => { SFX.on(); openCollection('evolve'); });
+  $('#btnForge').addEventListener('click', () => { SFX.on(); openCollection('fuse'); });
   $('#stageClose').addEventListener('click', () => hideModals());
   $('#stagePick').addEventListener('click', () => {
     if (tempStage > S.best) return;
@@ -3732,6 +3874,10 @@ window.MG = {
     S.owned = HEROES.filter(x => S.roster[x.id].owned).length; saveGame(); refreshLobby(); return r;
   },
   cards: HEROES.map(h => ({ id: h.id, tier: h.tier, atk: h.atk, hp: h.hp, star: h.baseStar })),
+  shard(id, n) { const r = S.roster[id]; if (!r) return null; r.owned = true; r.shards = Math.max(0, n | 0); S.owned = HEROES.filter(h => S.roster[h.id].owned).length; saveGame(); return r.shards; },
+  tierShards,
+  fuse(tier) { openCollection('fuse'); doFusion(tier); },
+  evolve(id) { const h = HERO_BY_ID[id]; const r = S.roster[id]; if (!h || !r) return null; return { star: r.star, shards: r.shards, need: evoNeedOf(r.star), cost: (nextStarInfo(r.star) || {}).cost }; },
   layout,
   openCollection,
   closeModals() { hideModals(); },
