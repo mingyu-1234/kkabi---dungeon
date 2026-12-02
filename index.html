@@ -7903,8 +7903,34 @@ function drawWeaponSword(g, id, L, hw, t) {
     ctx.restore();
   }
 
+  /* 바닥 그림자 — 매 프레임 그라데이션을 만들지 않고 한 번 구운 스프라이트를 늘려 찍는다 */
+  var SHADOW_SPR = null;
+  function shadowSprite() {
+    if (SHADOW_SPR !== null) return SHADOW_SPR;
+    try {
+      var S = 64;
+      var cv2 = document.createElement('canvas');
+      cv2.width = S; cv2.height = S;
+      var g2 = cv2.getContext && cv2.getContext('2d');
+      if (!g2 || !g2.createRadialGradient) { SHADOW_SPR = undefined; return undefined; }
+      var gr = g2.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+      gr.addColorStop(0, 'rgba(0,0,0,.5)');
+      gr.addColorStop(0.55, 'rgba(0,0,0,.26)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g2.fillStyle = gr;
+      g2.fillRect(0, 0, S, S);
+      SHADOW_SPR = cv2;
+    } catch (e) { SHADOW_SPR = undefined; }
+    return SHADOW_SPR;
+  }
   function drawShadow(x, y, rx) {
+    var sp = shadowSprite();
     ctx.save();
+    if (sp) {
+      try { ctx.drawImage(sp, x - rx, y - rx * 0.3, rx * 2, rx * 0.6); } catch (e) { }
+      ctx.restore();
+      return;
+    }
     var g = ctx.createRadialGradient(x, y, 0, x, y, rx);
     g.addColorStop(0, 'rgba(0,0,0,.5)');
     g.addColorStop(0.55, 'rgba(0,0,0,.26)');
