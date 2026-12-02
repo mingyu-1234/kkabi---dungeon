@@ -418,10 +418,10 @@ img{display:block;-webkit-user-drag:none}
 .miniInner{position:absolute;left:0;top:0;width:calc(var(--u)*146px);height:calc(var(--u)*204px);transform-origin:0 0}
 .miniInner .slot{position:absolute;inset:0!important;width:100%!important;height:100%!important;transform:none!important;filter:none!important;pointer-events:none}
 .miniInner .readyTag,.miniInner .tagHint,.miniInner .atb,.miniInner .crack{display:none}
-.titleCard{margin:0 calc(var(--u)*-3px);pointer-events:none}
+.titleCard{margin:0 calc(var(--u)*6px);pointer-events:none}
 .titleCard.off{filter:grayscale(.9) brightness(.5)}
-.lockTag{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-8deg);z-index:12;
-  font-size:calc(var(--u)*9px);font-weight:900;letter-spacing:.12em;color:#d9e6ff;background:rgba(5,9,18,.82);
+.lockTag{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-6deg);z-index:12;
+  font-size:calc(var(--u)*7px);font-weight:900;letter-spacing:.12em;color:#d9e6ff;background:rgba(5,9,18,.82);
   border:1px solid rgba(160,200,255,.4);padding:calc(var(--u)*2px) calc(var(--u)*7px);border-radius:99px}
 .colTabs{display:flex;gap:calc(var(--u)*5px);justify-content:center;margin:calc(var(--u)*8px) 0}
 .colTab{height:calc(var(--u)*26px);padding:0 calc(var(--u)*12px);border-radius:99px;font-size:calc(var(--u)*9.5px);font-weight:800;
@@ -2300,13 +2300,13 @@ function buildTitleFan() {
   ids.forEach((id, i) => {
     const h = HERO_BY_ID[id];
     const isLocked = !S.roster[id].owned;
-    const el = miniCard(h, { lvl: S.roster[id].lvl, star: S.roster[id].star, scale: 0.88 });
+    const el = miniCard(h, { lvl: S.roster[id].lvl, star: S.roster[id].star, scale: 0.82 });
     el.classList.add('titleCard');
     if (isLocked) el.classList.add('off');
     const mid = (ids.length - 1) / 2;
     const ang = (i - mid) * 8.5;
     const y = Math.abs(i - mid) * 12;
-    el.style.transform = `rotate(${ang}deg) translateY(calc(var(--u)*${y}px)) scale(${i === mid ? 1.08 : 0.95})`;
+    el.style.transform = `rotate(${ang}deg) translateY(calc(var(--u)*${y}px)) scale(${i === mid ? 1.08 : 0.96})`;
     el.style.zIndex = 10 - Math.abs(i - mid);
     fan.appendChild(el);
     if (isLocked) {
