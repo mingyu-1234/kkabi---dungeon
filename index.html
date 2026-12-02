@@ -6878,6 +6878,7 @@ function drawWeaponSword(g, id, L, hw, t) {
   var fx = {
     dmg: [], part: [], slash: [], ripple: [], ring: [], after: [],
     meteor: [], boom: [], dust: [], pend: [], shot: [], foot: [],
+    /* 화면 흔들림(shake) 제거 — 공격·타격·스킬 때 화면이 떨리지 않도록 항상 0으로 고정 */
     shake: 0, heroHit: 0, kill: 0, flash: 0, heroDash: 0, heroHurt: 0,
     bossFlash: 0, bossIntro: 0,        // 보스전 전환 — 붉은 섬광 + 'BOSS APPEAR' 배너
     atkAnim: null, heroPose: { rot: 0, sx: 1, sy: 1, dx: 0, dy: 0, key: 'hero', swAng: 0, swDx: 0, swDy: 0 }
@@ -6927,7 +6928,6 @@ function drawWeaponSword(g, id, L, hw, t) {
     fx.bossFlash = 1;
     fx.bossIntro = 1.9;
     fx.flash = Math.max(fx.flash, 0.55);
-    fx.shake = Math.max(fx.shake, 7);
     fx.dmg.length = 0;             // 필드에서 날아오던 피해 숫자는 쓸어 준다
     fx.meteor.length = 0;
     var el = $('bossIntro'), nm = $('bossIntroName');
@@ -6980,7 +6980,6 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (isBoss) {
       boss = m;
       Sfx.boss();
-      fx.shake = 5;
       showBossIntro(m.name);         // 화면 전환 — 필드 몹은 사라지고 보스만 남는다
       toast('👑 ' + m.name + ' 등장!');
       var L = layout();
@@ -7160,7 +7159,6 @@ function drawWeaponSword(g, id, L, hw, t) {
     emitBurst(px + rand(-10, 10), py + rand(-10, 10),
       o.tier === 'perfect' ? '#e6ccff' : (o.tier === 'super' ? '#ffb877' : (o.crit ? '#ffe3a1' : (o.touch ? '#9fe6ff' : '#cfe2ff'))),
       o.big ? 18 : (o.tier === 'perfect' ? 24 : (o.crit ? 10 : 5)), { speed: o.big ? 1.4 : 0.75 });
-    if (o.crit) { fx.shake = Math.min(9, fx.shake + (o.tier === 'perfect' ? 4.2 : (o.tier === 'super' ? 3.2 : 2.4))); }
     if (m.hp <= 0) killMonster(m);
   }
 
@@ -7215,7 +7213,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       if (S.quest.prog[Q_STAGE] < S.stage) S.quest.prog[Q_STAGE] = S.stage;
       boss = null; mon = null; mobs = []; gateT = 0; spawnT = 0.9;
       S.heroHp = st.maxHp;                 // 보스 격파 = 풀 회복
-      fx.kill = 1; fx.flash = 1; fx.shake = 8;
+      fx.kill = 1; fx.flash = 1;
       pushBoom(cx, cy, 1.8, '#ffb066');
       emitBurst(cx, cy, '#ffcf8a', 48, { speed: 1.8, size: 1.3 });
       pushRing(cx, GG.y - 8, 10, W * 0.75, 'rgba(255,190,110,.95)', 0.8, 4);
@@ -7300,7 +7298,6 @@ function drawWeaponSword(g, id, L, hw, t) {
         mon: tgt,
         t: 0, dur: 0.42, dmg: dmg, done: false
       });
-      fx.shake = 4;
       Sfx.meteor();
       toast('☄️ 메테오! ×' + Math.round(skPower(2)) + '배 피해');
     }
@@ -7337,7 +7334,6 @@ function drawWeaponSword(g, id, L, hw, t) {
     fx.ring.push({ x: px, y: py, r0: 4, r1: 46, color: 'rgba(255,225,150,.9)', t: 0, dur: 0.4, w: 2.2 });
     emitBurst(px, py, tier === 'perfect' ? '#e6ccff' : (tier === 'super' ? '#ffb877' : (crit ? '#ffe0a0' : '#bfeaff')),
       tier === 'perfect' ? 22 : (crit ? 12 : 6), { speed: 1.1 });
-    fx.shake = Math.min(6, fx.shake + (crit ? 3 : 1.2));
     if (crit) Sfx.crit(); else Sfx.tap();
     startAtkAnim(tier || 'touch', px, py);
     fx.heroHit = 1;
@@ -7646,7 +7642,6 @@ function drawWeaponSword(g, id, L, hw, t) {
       mt.t += dt;
       if (mt.t >= mt.dur && !mt.done) {
         mt.done = true;
-        fx.shake = Math.max(fx.shake, 9);
         fx.flash = 0.75;
         pushBoom(mt.tx, mt.ty, 2.1, '#ff9a3d');
         pushRing(mt.tx, mt.ty, 8, W * 0.62, 'rgba(255,170,70,.95)', 0.7, 4);
@@ -7841,7 +7836,6 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (heavy) {
       var hc = HUES[hue] || HUES.ice;
       pushRing(px, py, 6, R * 0.92, hc.ring, 0.40, 2.2);
-      fx.shake = Math.min(10, fx.shake + 2.2);
     }
   }
 
@@ -7863,7 +7857,6 @@ function drawWeaponSword(g, id, L, hw, t) {
     S.heroHp = Math.max(0, (S.heroHp == null ? st.maxHp : S.heroHp) - dmg);
     m.lunge = 1;
     fx.heroHurt = 1;
-    fx.shake = Math.min(9, fx.shake + (m.isBoss ? 3.2 : 1.4));
     var L = layout();
     addDmg(dmg, { color: '#ff7b7b', hurt: true },
       L.heroX + rand(-6, 6), L.gy - L.heroH * 0.70);
@@ -7882,7 +7875,6 @@ function drawWeaponSword(g, id, L, hw, t) {
     heroDownT = 1.2;
     monAtkT = 0;
     heroT = 0;
-    fx.shake = Math.max(fx.shake, 6);
     fx.heroHurt = 1;
     if (wasBoss) {
       mon = null; boss = null; mobs = [];
@@ -8066,7 +8058,6 @@ function drawWeaponSword(g, id, L, hw, t) {
       e.t += dt;
       if (e.t >= e.delay) { swingFX(e.kind, e.tx, e.ty); fx.pend.splice(n, 1); }
     }
-    if (fx.shake > 0) fx.shake = Math.max(0, fx.shake - dt * 26);
     if (fx.flash > 0) fx.flash = Math.max(0, fx.flash - dt * 2.4);
     if (fx.bossFlash > 0) fx.bossFlash = Math.max(0, fx.bossFlash - dt * 1.5);
     if (fx.bossIntro > 0) fx.bossIntro = Math.max(0, fx.bossIntro - dt);
@@ -9434,9 +9425,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     drawBG();
     drawAmbient();
 
-    ctx.save();
-    if (fx.shake > 0.2) ctx.translate(rand(-fx.shake, fx.shake) * 0.6, rand(-fx.shake, fx.shake) * 0.4);
-
+    ctx.save();          // 월드 레이어 — 화면 흔들림(shake) 없이 항상 고정
     drawCompanionCircle();
     drawMobsBack();       // 영웅보다 뒤(위)에 선 몬스터부터
     drawCompanions();
