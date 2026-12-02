@@ -7490,7 +7490,11 @@ function drawWeaponSword(g, id, L, hw, t) {
         }
       } else if (aliveN < FIELD_MAX && !(S.kills >= CFG.killsPerStage && S.autoBoss)) {
         fieldT -= dt;
-        if (fieldT <= 0) { fieldT = 0.7; refillField(); }
+        if (fieldT <= 0) {
+          /* 15마리 필드가 비어 보이지 않게 — 많이 비었을 때는 빨리 채운다 */
+          fieldT = aliveN < FIELD_MAX * 0.6 ? 0.18 : 0.6;
+          refillField();
+        }
       }
     }
 
