@@ -3789,29 +3789,33 @@ function drawWeaponSword(g, id, L, hw, t) {
 
   /* 스킬 6종 — 레벨(Lv.1~)이 오를수록 효과가 강해지고,
      Lv.5마다 버프 스킬은 지속 +0.5초, 피해 스킬은 쿨 보너스가 붙는다.
-     type: 'buff' = 공격력·골드 버프, 'damage' = 공격력 × 배수 광역 피해 */
+     type: 'buff' = 공격력·골드 버프, 'damage' = 공격력 × 배수 광역 피해
+     base = Lv.1 배율 · growth = 레벨당 곱 성장 (선형이 아니라 복리로 커진다)
+       · 피해 스킬 1.075 → Lv.10 ≈ 1.9배 · Lv.30 ≈ 6.5배 · Lv.60 ≈ 65배 · Lv.100 ≈ 1,300배
+       · 광폭화 1.03 → Lv.20 ≈ 3.9배 · Lv.60 ≈ 10배 · Lv.100 ≈ 42배
+     피해 스킬에는 일반 공격과 똑같이 치명타 3단계(치명·슈퍼·퍼펙트)가 터진다 */
   var SK_LV_CAP = 100;     // 스킬 최대 레벨 (Lv.100 까지 성장)
   var SK_LV_MILE = 5;      // 이 레벨마다 성장 보너스
 
   var SKILLS = [
     { key: 'berserk', name: '광폭화', icon: '💢', type: 'buff', cd: 60, dur: 10, cdMin: 20,
-      base: 2, step: 0.12, durBonus: 0.5, durMax: 30, upCost: 3000, upMul: 1.40,
+      base: 2.5, growth: 1.03, durBonus: 0.5, durMax: 30, upCost: 3000, upMul: 1.40,
       unit: '배', color: '#ff6b6b' },
     { key: 'gold', name: '골드 러시', icon: '💰', type: 'buff', cd: 90, dur: 15, cdMin: 30,
-      base: 3, step: 0.20, durBonus: 0.5, durMax: 40, upCost: 6000, upMul: 1.40,
+      base: 3, growth: 1.02, durBonus: 0.5, durMax: 40, upCost: 6000, upMul: 1.40,
       unit: '배', color: '#ffd479' },
     { key: 'meteor', name: '메테오', icon: '☄️', type: 'damage', cd: 45, dur: 0, cdMin: 15,
-      base: 60, step: 8, cdBonus: 2, durBonus: 0, upCost: 1500, upMul: 1.40,
+      base: 130, growth: 1.075, cdBonus: 2, durBonus: 0, upCost: 1500, upMul: 1.40,
       unit: '배', color: '#a97bff' },
     /* ── 광역 스킬 3종 — 20마리 필드를 시원하게 쓸어먹는다 ── */
     { key: 'thunder', name: '천둥 뇌전', icon: '⚡', type: 'damage', cd: 42, dur: 0, cdMin: 14,
-      base: 30, step: 4, cdBonus: 1.5, durBonus: 0, upCost: 1800, upMul: 1.40,
+      base: 55, growth: 1.075, cdBonus: 1.5, durBonus: 0, upCost: 1800, upMul: 1.40,
       unit: '배', color: '#8fd8ff' },
     { key: 'frost', name: '서리 파동', icon: '❄️', type: 'damage', cd: 55, dur: 0, cdMin: 18,
-      base: 55, step: 6.5, cdBonus: 2, durBonus: 0, upCost: 2400, upMul: 1.40,
+      base: 100, growth: 1.075, cdBonus: 2, durBonus: 0, upCost: 2400, upMul: 1.40,
       unit: '배', color: '#7fe9e0' },
     { key: 'whirl', name: '검기 회오리', icon: '🌀', type: 'damage', cd: 60, dur: 0, cdMin: 20,
-      base: 25, step: 3.2, cdBonus: 2, durBonus: 0, upCost: 3000, upMul: 1.40,
+      base: 45, growth: 1.075, cdBonus: 2, durBonus: 0, upCost: 3000, upMul: 1.40,
       unit: '배', color: '#ffa8e6' }
   ];
 
@@ -3841,7 +3845,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     var d = SKILLS[i];
     if (!d) return 1;
     lv = clamp(Math.floor(lv || 1), 1, SK_LV_CAP);
-    return d.base + d.step * (lv - 1);
+    return d.base * Math.pow(d.growth || 1, lv - 1);
   }
   function skPower(i) { return skPowerAt(i, skLvOf(i)); }
   /* 쿨타임: 5레벨마다 보너스만큼 줄지만, 무기처럼 0초가 되지 않도록 하한(cdMin)을 둔다
@@ -3873,19 +3877,32 @@ function drawWeaponSword(g, id, L, hw, t) {
     var n = 1 + SK_LV_MILE * (skMile(lv) + 1);
     return n > SK_LV_CAP ? SK_LV_CAP : n;
   }
-  function skMulTxt(v) { return '×' + (v < 10 ? v.toFixed(2) : v.toFixed(1)); }
+  function skMulTxt(v) {
+    if (v >= 100) return '×' + fmt(Math.round(v));
+    return '×' + (v < 10 ? v.toFixed(2) : v.toFixed(1));
+  }
+  function skNumTxt(v) {   // 1,190배처럼 읽기 쉽게 (K·M으로 줄이면 레벨업 폭이 안 보인다)
+    var n = Math.round(Number(v) || 0);
+    var s = String(n), out = '';
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 === 0) out += ',';
+      out += s.charAt(i);
+    }
+    return out;
+  }
+  function skPowTxt(v) { return skNumTxt(v) + '배'; }
   function skEffTxt(i, lv) {   // 카드에 보이는 효과 문구
     var d = SKILLS[i];
     if (!d) return '';
     var p = skPowerAt(i, lv);
-    if (d.type === 'damage') return '공격력 ' + Math.round(p) + '배';
+    if (d.type === 'damage') return '공격력 ' + skPowTxt(p) + ' 광역 피해';
     if (d.key === 'berserk') return '공격력·공속 ' + skMulTxt(p);
     return '골드 ' + skMulTxt(p);
   }
   function skValTxt(i, lv) {   // 숫자만 (지금 → 다음 비교용)
     var d = SKILLS[i];
     var p = skPowerAt(i, lv);
-    return (d && d.type === 'damage') ? (Math.round(p) + '배') : skMulTxt(p);
+    return (d && d.type === 'damage') ? skPowTxt(p) : skMulTxt(p);
   }
   function skDescTxt(i, lv) {  // 효과 + 지속 + 쿨 한 줄
     var d = SKILLS[i];
@@ -3893,7 +3910,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     var cd = skCdAt(i, lv), dur = skDurAt(i, lv);
     var s = skEffTxt(i, lv);
     if (dur > 0) return s + ' · ' + dur.toFixed(1) + '초 지속 · 쿨 ' + cd + '초';
-    if (d.type === 'damage') return s + ' 광역 피해 · 쿨 ' + cd + '초';
+    if (d.type === 'damage') return s + ' · 치명타 적용 · 쿨 ' + cd + '초';
     return s + ' 즉시 피해 · 쿨 ' + cd + '초';
   }
   function skBonusTxt(i) {
@@ -7417,18 +7434,19 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (def.key === 'berserk') { toast('💢 광폭화! 공격력 ' + skMulTxt(skPower(i))); Sfx.level(); }
     else if (def.key === 'gold') { toast('💰 골드 러시! 골드 ' + skMulTxt(skPower(i))); Sfx.coin(); }
     else if (def.key === 'meteor') {
-      castMeteor(i); Sfx.meteor();
-      toast('☄️ 메테오! ×' + Math.round(skPower(i)) + '배 · 필드 한가운데로 낙하');
+      var hm = castMeteor(i); Sfx.meteor();
+      toast('☄️ 메테오! ×' + skPowTxt(skPower(i)) + skCritTxt(hm.tier) + ' · 필드 한가운데로 낙하');
     } else if (def.key === 'thunder') {
-      castThunder(i); Sfx.thunder();
-      toast('⚡ 천둥 뇌전! ×' + Math.round(skPower(i)) + '배 번개 폭풍');
+      var ht = castThunder(i); Sfx.thunder();
+      toast('⚡ 천둥 뇌전! ×' + skPowTxt(skPower(i)) + skCritTxt(ht.tier) + ' 번개 폭풍');
     } else if (def.key === 'frost') {
-      castFrost(i); Sfx.frost();
-      toast('❄️ 서리 파동! ×' + Math.round(skPower(i)) + '배 빙결');
+      var hf = castFrost(i); Sfx.frost();
+      toast('❄️ 서리 파동! ×' + skPowTxt(skPower(i)) + skCritTxt(hf.tier) + ' 빙결');
     } else if (def.key === 'whirl') {
-      castWhirl(i); Sfx.whirl();
-      toast('🌀 검기 회오리! ×' + Math.round(skPower(i)) + '배');
+      var hw = castWhirl(i); Sfx.whirl();
+      toast('🌀 검기 회오리! ×' + skPowTxt(skPower(i)) + skCritTxt(hw.tier));
     }
+    if (def.type === 'damage') Sfx.crit();
     renderSkills();
     renderDock();
   }
@@ -7442,23 +7460,43 @@ function drawWeaponSword(g, id, L, hw, t) {
      · 서리 파동: 영웅 발밑에서 서리 고리가 넓게 퍼지며 닿은 몬스터를 얼리고 둔화
      · 검기 회오리: 영웅을 감싸고 도는 칼날 폭풍이 넓게 퍼지며 연속 타격
      ========================================================= */
-  function skDmg(i) { return stats().atk * skPower(i); }
+  /* ── 스킬 피해와 치명타 ──
+     스킬도 일반 공격과 똑같이 치명타 3단계(치명·슈퍼·퍼펙트)를 굴린다.
+     시전 한 번에 한 번만 굴려 그 스킬의 모든 대상·모든 틱에 같은 등급을 적용해서,
+     치명타 확률/피해를 올릴수록 스킬 한 방도 그대로 폭발한다. */
+  function rollSkillHit() {
+    var st = stats();
+    var tier = rollHit(st);
+    return { tier: tier, crit: !!tier, mul: hitMul(st, tier) };
+  }
+  function skDmg(i, hit) {
+    var h = hit || rollSkillHit();
+    return stats().atk * skPower(i) * h.mul;
+  }
+  function skCritTxt(tier) {
+    if (!tier) return '';
+    return tier === 'perfect' ? ' 💫퍼펙트 치명타!' : (tier === 'super' ? ' 🔥슈퍼 치명타!' : ' 💥치명타!');
+  }
 
   function castMeteor(i) {
+    var hit = rollSkillHit();
     var f = fieldBox();
     var tx = (f.x0 + f.x1) * 0.5;
     var ty = f.y0 + f.h * 0.55;
     fx.meteor.push({
       x0: tx + (Math.random() < 0.5 ? -1 : 1) * rand(W * 0.16, W * 0.26), y0: -6,
-      tx: tx, ty: ty, t: 0, dur: 1.35, dmg: skDmg(i), done: false,
+      tx: tx, ty: ty, t: 0, dur: 1.35, dmg: skDmg(i, hit), done: false,
+      crit: hit.crit, tier: hit.tier,
       tick: 0, rot: rand(0, 6.28), seed: rand(0, 100)
     });
     /* 떨어진다는 예고 — 지면에 불타는 조준 원 */
     pushRing(tx, ty, W * 0.03, W * 0.20, 'rgba(255,150,70,.65)', 1.2, 2.2);
+    return hit;
   }
 
   function castThunder(i) {
-    var dmg = skDmg(i);
+    var hit = rollSkillHit();
+    var dmg = skDmg(i, hit);
     var alive = liveMobs();
     var f = fieldBox();
     var pts = [];
@@ -7467,7 +7505,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     for (var s = pool.length - 1; s > 0; s--) {
       var j = (Math.random() * (s + 1)) | 0, tmp = pool[s]; pool[s] = pool[j]; pool[j] = tmp;
     }
-    var n = Math.min(7, Math.max(4, pool.length));
+    var n = Math.min(10, Math.max(6, pool.length));
     for (var k = 0; k < n; k++) {
       var m = pool[k % Math.max(1, pool.length)];
       var px, py;
@@ -7476,26 +7514,34 @@ function drawWeaponSword(g, id, L, hw, t) {
       pts.push({ x: px, y: py });
       fx.bolt.push({
         x: px, y: py, t: -k * 0.085 - rand(0, 0.04), dur: 0.30,
-        dmg: dmg, seed: rand(0, 1000), hit: false, from: k > 0 ? pts[k - 1] : null
+        dmg: dmg, crit: hit.crit, tier: hit.tier,
+        seed: rand(0, 1000), hit: false, from: k > 0 ? pts[k - 1] : null
       });
     }
+    return hit;
   }
 
   function castFrost(i) {
+    var hit = rollSkillHit();
     var h = heroPos();
     fx.frost.push({
       x: h.x, y: h.y, r: 0, rMax: Math.max(W, H) * 0.92,
-      t: 0, dur: 0.95, dmg: skDmg(i), hit: {}, seed: rand(0, 100)
+      t: 0, dur: 0.95, dmg: skDmg(i, hit), crit: hit.crit, tier: hit.tier,
+      hit: {}, seed: rand(0, 100)
     });
     emitBurst(h.x, h.y - 10, '#bff4ff', 14, { speed: 0.8, size: 0.9 });
+    return hit;
   }
 
   function castWhirl(i) {
+    var hit = rollSkillHit();
     var h = heroPos();
     fx.whirl.push({
-      x: h.x, y: h.y, t: 0, dur: 1.15, dmg: skDmg(i), tick: 0,
+      x: h.x, y: h.y, t: 0, dur: 1.15, dmg: skDmg(i, hit), tick: 0,
+      crit: hit.crit, tier: hit.tier,
       rot: rand(0, 6.28), rMax: Math.min(W * 0.40, H * 1.05)
     });
+    return hit;
   }
 
   /* 탭한 곳 근처의 몬스터 — 없으면 영웅에게 가장 가까운 몬스터 */
@@ -7976,7 +8022,7 @@ function drawWeaponSword(g, id, L, hw, t) {
             t: -rand(0, 0.22), dur: rand(0.45, 0.9), s: rand(0.6, 1.35)
           });
         }
-        areaDamage(mt.tx, mt.ty, R, mt.dmg, { crit: true, big: true });
+        areaDamage(mt.tx, mt.ty, R, mt.dmg, { crit: mt.crit, tier: mt.tier, big: true });
         Sfx.crit();
         fx.meteor.splice(mi, 1);
       }
@@ -7987,7 +8033,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       bo.t += dt;
       if (!bo.hit && bo.t >= 0) {
         bo.hit = true;
-        areaDamage(bo.x, bo.y, W * 0.16, bo.dmg, { aoe: true });
+        areaDamage(bo.x, bo.y, W * 0.16, bo.dmg, { aoe: true, crit: bo.crit, tier: bo.tier });
         emitBurst(bo.x, bo.y - 4, '#d9f2ff', 12, { speed: 1.15, size: 0.9 });
         emitBurst(bo.x, bo.y - 4, '#ffffff', 6, { speed: 0.7 });
         pushRing(bo.x, bo.y, 4, W * 0.10, 'rgba(150,220,255,.85)', 0.32, 2.2);
@@ -8012,7 +8058,7 @@ function drawWeaponSword(g, id, L, hw, t) {
         if (fm2.dead) continue;
         fm2.slowT = 2.6;
         var fg2 = mobGeom(fm2);
-        dealDamage(fr.dmg, { aoe: true }, fm2);
+        dealDamage(fr.dmg, { aoe: true, crit: fr.crit, tier: fr.tier }, fm2);
         emitBurst(fg2.x, fg2.y - fg2.h * 0.4, '#cdf6ff', 6, { speed: 0.6, size: 0.8 });
       }
       if (fr.t >= fr.dur) fx.frost.splice(fi, 1);
@@ -8029,7 +8075,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       if (wh.tick <= 0) {
         wh.tick = 0.24;
         var wrr = wh.rMax * (0.42 + 0.58 * wp2);
-        areaDamage(wh.x, wh.y - 6, wrr, wh.dmg * 0.30, { aoe: true });
+        areaDamage(wh.x, wh.y - 6, wrr, wh.dmg * 0.30, { aoe: true, crit: wh.crit, tier: wh.tier });
         for (var wsp = 0; wsp < 6; wsp++) {
           var wsa = wh.rot + wsp * 1.047;
           emitBurst(wh.x + Math.cos(wsa) * wrr * 0.8, wh.y - 18 + Math.sin(wsa) * wrr * 0.28,
@@ -10462,7 +10508,8 @@ function drawWeaponSword(g, id, L, hw, t) {
           '<button class="skBuy" data-act="sklv" data-i="' + k + '" id="skBuy' + k + '">Lv.2<i>-</i></button>' +
           '</div></div>';
       }
-      skh += '<div class="card"><div class="hint">✨ <b>강화</b>는 골드로 스킬 레벨을 올립니다. <b>꾹 누르면</b> 연속 강화! 환생하면 스킬 레벨도 Lv.1로 돌아갑니다.</div>' +
+      skh += '<div class="card"><div class="hint">✨ <b>강화</b>는 골드로 스킬 레벨을 올립니다. <b>꾹 누르면</b> 연속 강화! 레벨이 오를수록 배율이 <b>곱으로</b> 커집니다. 환생하면 스킬 레벨도 Lv.1로 돌아갑니다.</div>' +
+        '<div class="hint" style="margin-top:6px">⚔️ 피해 스킬에는 <b>치명타(치명·슈퍼·퍼펙트)</b>가 함께 터집니다 — 치명타 스탯이 높을수록 스킬 한 방도 통째로 폭발합니다.</div>' +
         '<div class="hint" style="margin-top:6px">🔁 <b>자동</b>을 켜면 쿨타임마다 알아서 씁니다. 방치해도 OK, 손으로 쓰면 더 강하게 느껴집니다.</div></div>';
       p.innerHTML = skh;
     } else if (currentTab === 'dex') {
@@ -12925,6 +12972,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     buyUp: buyUp, buyComp: buyComp, doRebirth: doRebirth, useSkill: useSkill,
     SK_LV_CAP: SK_LV_CAP, SK_LV_MILE: SK_LV_MILE,
     skLvOf: skLvOf, skPower: skPower, skPowerAt: skPowerAt, skCost: skCost, skCostAt: skCostAt,
+    skDmg: skDmg, rollSkillHit: rollSkillHit,
     skCdOf: skCdOf, skCdAt: skCdAt, skDurOf: skDurOf, skDurAt: skDurAt, skMile: skMile,
     skEffTxt: skEffTxt, skDescTxt: skDescTxt, skLevelUp: skLevelUp, defaultSkLv: defaultSkLv,
     startBoss: startBoss, spawnMonster: spawnMonster, save: save, load: load,
@@ -13160,6 +13208,12 @@ function drawWeaponSword(g, id, L, hw, t) {
       fx.bolt = []; fx.frost = []; fx.whirl = []; fx.pillar = [];
     },
     setKills: function (n) { S.kills = n; },
+    /* 테스트용: 필드·보스 전투 상태를 깨끗하게 비운다 (보스 남은 상태가 다음 측정을 오염시키지 않게) */
+    resetCombat: function () {
+      boss = null; mon = null; mobs = []; gateT = 0; spawnT = 0; monAtkT = 0; heroDownT = 0;
+      fx.meteor = []; fx.bolt = []; fx.frost = []; fx.whirl = []; fx.pillar = [];
+      return true;
+    },
     toggleAutoBoss: function () { S.autoBoss = !S.autoBoss; save(); updateTop(); updateBossUI(); },
     failNow: function () { if (boss) { boss.time = 0; } },
     speedMul: speedMul, cycleSpeed: cycleSpeed, syncSpeed: syncSpeed, SPEED_STEPS: SPEED_STEPS,
