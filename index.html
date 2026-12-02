@@ -6129,6 +6129,10 @@ function drawWeaponSword(g, id, L, hw, t) {
   var FIELD_MAX = 20;                // 필드에 동시에 서는 몬스터 수 (20마리)
   var FIELD_MIN = 12;                // 이보다 줄면 빈 자리에 새 몬스터가 들어온다
   var FIELD_ATK_MUL = 0.14;          // 필드 몬스터 한 마리의 공격은 약하게 (15마리가 동시에 덮친다)
+  /* 영웅 이동 — 필드를 가로질러 뛰어다닐 만큼 시원하게 (기존 화면폭 0.62배/초의 약 1.8배) */
+  var HERO_SPD = 1.10;               // 화면 폭 대비 초당 이동량
+  var HERO_U_MIN = 0.05, HERO_U_MAX = 0.95;   // 필드 왼끝~오른끝까지 사냥한다
+  var HERO_V_MIN = 0.05, HERO_V_MAX = 0.97;   // 위·아래도 자유롭게
   var heroU = 0.20, heroV = 0.50;    // 영웅의 필드 위치
   var heroFace = 1;                  // +1 오른쪽, -1 왼쪽
   var heroWalk = 0;                  // 걷기 위상 (걸음 흔들림)
@@ -6204,9 +6208,24 @@ function drawWeaponSword(g, id, L, hw, t) {
   /* 영웅 타겟(mon)을 다시 고른다 — 필드의 주 타겟 */
   function syncMon() {
     if (mon && !mon.dead && mobs.indexOf(mon) >= 0) return mon;
-    mon = nearestMob();
+    mon = pickHuntTarget(heroPos());
     if (mon) monAtkT = mon.atkT;
     return mon;
+  }
+  /* 다음 사냥감 — 발밑에 방금 리젠된 몬스터만 잡고 서 있지 않도록,
+     한두 칸 떨어진(최소 거리 이상) 몬스터를 골라 필드 곳곳을 누빈다. */
+  function pickHuntTarget(p) {
+    var minD = Math.max(FIELD_GRID.cellW * 1.15, W * 0.20);
+    var best = null, bd = 1e18, fall = null, fd = 1e18;
+    for (var i = 0; i < mobs.length; i++) {
+      var m = mobs[i];
+      if (!m || m.dead) continue;
+      var dx = mobX(m) - p.x, dy = mobY(m) - p.y;
+      var d2 = dx * dx + dy * dy;
+      if (d2 < fd) { fd = d2; fall = m; }
+      if (d2 >= minD * minD && d2 < bd) { bd = d2; best = m; }
+    }
+    return best || fall;
   }
 
   /* =========================================================
@@ -6946,13 +6965,15 @@ function drawWeaponSword(g, id, L, hw, t) {
     }
   }
 
-  /* 자리가 겹치지 않도록 고르기 — 영웅과도 너무 가깝지 않게 */
-  function pickSpot(avoid) {
+  /* 자리가 겹치지 않도록 고르기 — 영웅과도 너무 가깝지 않게
+     farFromHero: 영웅 발밑 리젠 금지(필드 리젠) — 너무 가까운 자리밖에 없으면 -1 */
+  function pickSpot(avoid, farFromHero) {
     if (!FIELD_SPOTS.length) rebuildFieldGrid();
     var f = fieldBox();
     var hero = heroPos();
     var minGap = Math.min(f.w * 0.20, Math.max(26, FIELD_GRID.cellW * 0.70));   // 서로 이만큼은 떨어져 서게
-    var bestI = 0, bestScore = -1e9, fallI = 0, fallGap = -1;
+    var heroGap = farFromHero ? Math.max(FIELD_GRID.cellW * 1.3, Math.min(f.w, f.h) * 0.30) : 0;
+    var bestI = -1, bestScore = -1e9, fallI = 0, fallGap = -1;
     var used = {};
     for (var k = 0; k < mobs.length; k++) if (mobs[k] && mobs[k].spot >= 0) used[mobs[k].spot] = 1;
     for (var i = 0; i < FIELD_SPOTS.length; i++) {
@@ -6969,19 +6990,24 @@ function drawWeaponSword(g, id, L, hw, t) {
       }
       if (near > fallGap) { fallGap = near; fallI = i; }
       if (near < minGap) continue;         // 너무 가까운 자리는 건너뛴다
-      var score = Math.min(24, Math.sqrt((p.x - hero.x) * (p.x - hero.x) + (p.y - hero.y) * (p.y - hero.y)) * 0.06);
+      /* 영웅 발밑이 아니라 필드 반대편·먼 자리에 세운다 — 영웅이 계속 필드를 누빈다 */
+      var dh = Math.sqrt((p.x - hero.x) * (p.x - hero.x) + (p.y - hero.y) * (p.y - hero.y));
+      if (dh < heroGap) continue;
+      var score = Math.min(dh, heroGap > 0 ? heroGap * 1.6 : f.w) * 0.25 + Math.min(near, f.w * 0.35) * 0.75;
       if (avoid) {
         var dx = p.x - mobX(avoid), dy = p.y - mobY(avoid);
         score += Math.min(1e6, Math.sqrt(dx * dx + dy * dy)) * 0.02;
       }
       if (score > bestScore) { bestScore = score; bestI = i; }
     }
-    return bestScore > -1e8 ? bestI : fallI;
+    if (bestScore > -1e8) return bestI;
+    return farFromHero ? -1 : fallI;
   }
 
   /* 필드에 몬스터 한 마리 추가 — 빈 자리에 자연스럽게 나타난다 */
-  function addFieldMob(avoid) {
-    var si = pickSpot(avoid);
+  function addFieldMob(avoid, farFromHero) {
+    var si = pickSpot(avoid, farFromHero);
+    if (si < 0) return null;                 // 영웅 발밑밖에 빈 자리가 없다 → 다음에
     var s = FIELD_SPOTS[si];
     var kind = ((S.stage - 1) + (S.kills | 0) + mobs.length) % MON_KINDS.length;
     var hp = monHpOf(S.stage);
@@ -7015,7 +7041,8 @@ function drawWeaponSword(g, id, L, hw, t) {
     var alive = liveMobs().length;
     if (alive >= FIELD_MAX) return;
     if (S.kills >= CFG.killsPerStage && S.autoBoss && gateT <= 0) return;   // 보스전이 실제로 시작된 뒤엔 채우지 않는다
-    addFieldMob(null);
+    /* 영웅 발밑 말고 필드 반대편에 리젠 — 단, 필드가 너무 비면 가까운 자리라도 채운다 */
+    if (!addFieldMob(null, true) && alive < Math.round(FIELD_MAX * 0.75)) addFieldMob(null, false);
   }
 
   function startBoss() {
@@ -7175,7 +7202,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (heroDownT <= 0) S.heroHp = Math.min(st.maxHp, (S.heroHp || 0) + st.maxHp * CFG.killHeal);
     /* 빈 자리는 잠깐 뒤 새 몬스터가 들어온다 */
     spawnT = 0.38;
-    fieldT = 0.30;
+    fieldT = Math.min(fieldT, 0.10);
   }
 
   function failBoss() {
@@ -7325,10 +7352,10 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (achT <= 0) { achT = 0.5; achCheck(); }
   }
 
-  /* 영웅 — 가장 가까운 몬스터를 향해 걸어가 사거리 안에서 벤다 */
+  /* 영웅 — 사냥감을 향해 걸어가 사거리 안에서 벤다 */
   function updateHeroField(dt, st) {
     var p = heroPos();
-    var tgt = nearestMob(p.x, p.y);
+    var tgt = (mon && !mon.dead) ? mon : pickHuntTarget(p);
     heroMoving = 0;
     if (!tgt) { heroT = Math.min(heroT, 0.2); return; }
     var g = mobGeom(tgt);
@@ -7340,12 +7367,12 @@ function drawWeaponSword(g, id, L, hw, t) {
     /* 사거리 경계에 딱 붙어 서면 판정이 흔들리므로, 조금 더 안쪽까지 파고든다 */
     var stopAt = reach * 0.82;
     if (dist > stopAt) {
-      var sp = W * 0.62;                       // 걷는 속도 (게임 시간 기준)
+      var sp = W * HERO_SPD;                   // 걷는 속도 (게임 시간 기준)
       var step = Math.min(dist - stopAt, sp * dt);
       if (step > 0.01) {
         var ux = dx / dist, uy = dy / dist;
-        heroU = clamp(heroU + ux * step / f.w, 0.20, 0.78);
-        heroV = clamp(heroV + uy * step / f.h, 0.06, 0.98);
+        heroU = clamp(heroU + ux * step / f.w, HERO_U_MIN, HERO_U_MAX);
+        heroV = clamp(heroV + uy * step / f.h, HERO_V_MIN, HERO_V_MAX);
         heroWalk += step * 0.055;
         heroMoving = step;
       }
@@ -7394,24 +7421,13 @@ function drawWeaponSword(g, id, L, hw, t) {
     }
   }
 
-  /* 몬스터 — 저마다 다가와 사거리 안에서 영웅을 때린다 */
+  /* 몬스터 — 자기 구역(홈)을 크게 벗어나지 않고 배회하다가,
+     영웅이 교전 사거리 근처까지 들어오면 그때 맞서 싸운다.
+     (멀리서 영웅에게 몰려와 한자리 사냥이 되던 문제를 없앤다) */
   function updateMobsField(dt, st) {
-    var L = layout();
     var p = heroPos();
     var f = fieldBox();
-    /* 가까운 몹 몇 마리만 영웅을 에워싸고, 나머지는 필드에 흩어져 기다린다
-       — 15마리가 한 점에 몰려 겹쳐 보이지 않게 */
-    var order = [], i0;
-    for (i0 = 0; i0 < mobs.length; i0++) {
-      var mm0 = mobs[i0];
-      if (!mm0 || mm0.dead) continue;
-      var qx = mobX(mm0) - p.x, qy = mobY(mm0) - p.y;
-      mm0._d = qx * qx + qy * qy;
-      order.push(mm0);
-    }
-    order.sort(function (a, b) { return a._d - b._d; });
-    var CHASE_N = 6;
-    for (i0 = 0; i0 < order.length; i0++) order[i0]._chase = (i0 < CHASE_N);
+    var cellW = FIELD_GRID.cellW || 90;
     for (var i = 0; i < mobs.length; i++) {
       var m = mobs[i];
       if (!m || m.dead) continue;
@@ -7423,26 +7439,33 @@ function drawWeaponSword(g, id, L, hw, t) {
 
       var mx = mobX(m), my = mobY(m);
       var reach = mobReach(m);
-      /* 자기 자리(홈) 방향에서 영웅을 둘러싸는 자리로 다가간다 —
-         여러 마리가 한 점에 겹쳐 서지 않고 필드를 에워싼다. */
       var home = fieldXY(m.homeU, m.homeV);
-      var chase = m.isBoss || m._chase;
-      var slotX, slotY;
+      var homeD = Math.sqrt((home.x - p.x) * (home.x - p.x) + (home.y - p.y) * (home.y - p.y));
+      /* 영웅이 이 몬스터의 구역 가까이 왔을 때만 교전 — 보스는 항상 영웅을 쫓는다 */
+      var notice = Math.max(reach * 1.6, cellW * 1.05);
+      var chase = m.isBoss || homeD <= notice;
+      var slotX, slotY, spd;
       if (chase) {
+        /* 홈 방향에서 영웅을 둘러싸는 자리로 다가가 사거리 안에서 맞선다 */
         var ang = Math.atan2(home.y - p.y, home.x - p.x) + (m.angOff - 0.5) * 0.85;
         slotX = p.x + Math.cos(ang) * reach * 0.92;
         slotY = p.y + Math.sin(ang) * reach * 0.56;
+        spd = m.isBoss ? 12 : m.spd;
       } else {
-        slotX = home.x; slotY = home.y;          // 제자리에서 기다린다
+        /* 홈 주변을 천천히 살짝 배회 — 필드에 흩어져 있는 모습을 유지한다 */
+        var orb = m.wob * 0.45 + m.angOff * 6.283;
+        var ampX = cellW * (0.13 + 0.05 * ((m.kind | 0) % 3));
+        var ampY = cellW * 0.09;
+        slotX = home.x + Math.cos(orb) * ampX;
+        slotY = home.y + Math.sin(orb * 0.83 + 1.7) * ampY;
+        spd = m.spd * 0.30;
       }
       var dx = slotX - mx, dy = slotY - my;
       var d = Math.sqrt(dx * dx + dy * dy);
-      if (d > 2.5) {
-        var far = Math.sqrt((home.x - p.x) * (home.x - p.x) + (home.y - p.y) * (home.y - p.y));
-        var spd = m.isBoss ? 12 : m.spd * (chase ? 1 : (far > reach * 1.7 ? 0.38 : 0.7));
+      if (d > 1.2) {
         var k = Math.min(d, spd * dt);
-        m.u = clamp(m.u + dx / d * k / f.w, 0.06, 0.94);
-        m.v = clamp(m.v + dy / d * k / f.h, 0.04, 0.98);
+        m.u = clamp(m.u + dx / d * k / f.w, 0.03, 0.97);
+        m.v = clamp(m.v + dy / d * k / f.h, 0.03, 0.98);
         mx = mobX(m); my = mobY(m);
       }
       var hd = Math.sqrt((p.x - mx) * (p.x - mx) + (p.y - my) * (p.y - my));
@@ -7496,8 +7519,8 @@ function drawWeaponSword(g, id, L, hw, t) {
         /* 보스 도전 게이트가 도는 동안에도 계속 채운다 — 보스가 나설 때 한꺼번에 사라지게 */
         fieldT -= dt;
         if (fieldT <= 0) {
-          /* 15마리 필드가 비어 보이지 않게 — 많이 비었을 때는 빨리 채운다 */
-          fieldT = aliveN < FIELD_MAX * 0.6 ? 0.18 : 0.6;
+          /* 20마리 필드가 비어 보이지 않게 — 많이 비었을 때는 빨리 채운다 */
+          fieldT = aliveN < FIELD_MAX * 0.45 ? 0.08 : (aliveN < FIELD_MAX * 0.75 ? 0.22 : 0.5);
           refillField();
         }
       }
@@ -7526,8 +7549,9 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (!down) S.heroHp = clamp(S.heroHp, 0, st.maxHp);
 
     if (st.compDps > 0) {
+      compFollow(dt);
       updateCompanions(dt, L);
-    } else { compAcc = 0; }
+    } else { compAcc = 0; compPos = []; }
 
     updateFx(dt);
     updateCompanionOrbs(dt);
@@ -8841,7 +8865,10 @@ function drawWeaponSword(g, id, L, hw, t) {
   }
 
   /* 동료가 실제로 서는 자리 — 주인공이 실제로 그려지는 키(poseRect)를 기준으로
-     35~45% 크기로 영웅 뒤·위·옆에 흩어 놓는다. 화면 밖으로는 나가지 않는다. */
+     35~45% 크기로 영웅 뒤·위·옆에 흩어 놓는다. 화면 밖으로는 나가지 않는다.
+     빠르게 뛰는 영웅을 순간이동처럼 따라붙지 않도록 살짝 늦게 따라온다. */
+  var compPos = [];
+
   function compSlots() {
     var L = layout();
     var heff = poseRect('hero').h;
@@ -8851,15 +8878,30 @@ function drawWeaponSword(g, id, L, hw, t) {
       var im = IMG[COMP_KEYS[i]];
       var sz = heff * d.size;
       var w = im && im.height ? sz * (im.width / im.height) : sz * 0.85;
-      var x = L.heroX + d.dx * heff * (heroFace < 0 ? -1 : 1);
-      var y = L.gy + d.dy * heff;
+      var tx = L.heroX + d.dx * heff * (heroFace < 0 ? -1 : 1);
+      var ty = L.gy + d.dy * heff;
+      var c = compPos[i];
+      var x = (c && (S.comps[i] | 0) > 0) ? c.x : tx;
+      var y = (c && (S.comps[i] | 0) > 0) ? c.y : ty;
       var half = w * 0.5;
-      if (x - half < 2) x = 2 + half;
-      if (x + half > W - 2) x = W - 2 - half;
-      if (y - sz < 2) y = 2 + sz;
-      out.push({ i: i, x: x, y: y, h: sz, w: w, air: d.air, im: im });
+      x = clamp(x, 2 + half, W - 2 - half);
+      y = clamp(y, 2 + sz, H - 2);
+      out.push({ i: i, x: x, y: y, tx: tx, ty: ty, h: sz, w: w, air: d.air, im: im });
     }
     return out;
+  }
+
+  /* 영웅을 0.09초쯤 늦게 따라오는 동료 위치 갱신 (프레임마다 한 번) */
+  function compFollow(dt) {
+    var t = compSlots();
+    var k = 1 - Math.exp(-Math.max(0, dt) / 0.09);
+    for (var i = 0; i < t.length; i++) {
+      if ((S.comps[i] | 0) <= 0) { compPos[i] = null; continue; }
+      var c = compPos[i];
+      if (!c) { compPos[i] = { x: t[i].x, y: t[i].y }; continue; }
+      c.x += (t[i].tx - c.x) * k;
+      c.y += (t[i].ty - c.y) * k;
+    }
   }
 
   function drawCompanionCircle() {
@@ -12018,7 +12060,8 @@ function drawWeaponSword(g, id, L, hw, t) {
       return {
         box: f, hero: { x: heroPos().x, y: heroPos().y, u: heroU, v: heroV, face: heroFace },
         max: FIELD_MAX, min: FIELD_MIN, grid: FIELD_GRID, spots: FIELD_SPOTS,
-        atkMul: FIELD_ATK_MUL
+        atkMul: FIELD_ATK_MUL,
+        heroSpd: HERO_SPD, heroBaseSpd: 0.62, bounds: { u0: HERO_U_MIN, u1: HERO_U_MAX, v0: HERO_V_MIN, v1: HERO_V_MAX }
       };
     },
     /* 테스트용 — 다음 프레임에 필드 무리를 바로 부른다 */
@@ -12027,8 +12070,9 @@ function drawWeaponSword(g, id, L, hw, t) {
     get mobList() { return mobs; },
     /* 검수용 — 영웅을 필드의 특정 자리로 옮긴다 (0~1) */
     placeHero: function (u, v) {
-      heroU = clamp(Number(u), 0.20, 0.78);
-      heroV = clamp(Number(v), 0.06, 0.98);
+      heroU = clamp(Number(u), HERO_U_MIN, HERO_U_MAX);
+      heroV = clamp(Number(v), HERO_V_MIN, HERO_V_MAX);
+      compPos = [];
       return heroPos();
     },
     offerOffline: offerOffline, compLevelCost: compLevelCost, upCost: upCost,
