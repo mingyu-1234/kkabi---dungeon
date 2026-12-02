@@ -15,7 +15,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 img{display:block;-webkit-user-drag:none}
 .hidden{display:none!important}
 
-#app{position:fixed;inset:0;overflow:hidden;background:#04060c;touch-action:none}
+#app{position:fixed;inset:0;overflow:hidden;overflow:clip;background:#04060c;touch-action:none}
 #app.rot{width:100vh;width:100dvh;height:100vw;height:100dvw;inset:auto;top:0;left:0;
   transform-origin:top left;transform:translateX(100vw) rotate(90deg)}
 #bg{position:absolute;inset:-3%;background-size:cover;background-position:50% 45%;
@@ -315,50 +315,144 @@ img{display:block;-webkit-user-drag:none}
 .loadTxt{font-size:calc(var(--u)*9px);letter-spacing:.24em;color:#8fa6c8}
 
 #scrTitle{background:#05070e}
-#titleBg{position:absolute;inset:-4%;background-size:cover;background-position:50% 40%;filter:blur(2px) brightness(.42) saturate(1.05);animation:ken 26s ease-in-out infinite alternate}
+#titleBg{position:absolute;inset:-4%;background-size:cover;background-position:50% 40%;filter:blur(2.4px) brightness(.46) saturate(1.05);animation:ken 26s ease-in-out infinite alternate}
+#titleBg.chaos{filter:blur(2.6px) brightness(.44) saturate(1.5) hue-rotate(112deg)}
 @keyframes ken{from{transform:scale(1.02) translateY(0)}to{transform:scale(1.09) translateY(-1%)}}
 #scrTitle::after{content:"";position:absolute;inset:0;background:
-  radial-gradient(ellipse at 50% 42%,rgba(255,180,80,.08),transparent 55%),
-  linear-gradient(180deg,rgba(4,6,12,.5) 0%,rgba(4,6,12,.15) 30%,rgba(4,6,12,.72) 72%,#05070e 100%)}
-.titleInner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-  padding:calc(var(--u)*14px) calc(var(--u)*16px) calc(var(--u)*12px);z-index:2}
-.logoWrap{text-align:center;animation:fadeDown .8s ease both}
-@keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}}
-.logoK{font-size:calc(var(--u)*9.5px);letter-spacing:.42em;color:#9fd8ff;text-shadow:0 0 12px rgba(80,200,255,.6);margin-bottom:calc(var(--u)*2px)}
-.logo{font-size:calc(var(--u)*52px);line-height:.92;font-weight:900;letter-spacing:.04em;font-style:italic;
-  background:linear-gradient(180deg,#fffdf5 0%,#ffe6a0 34%,#ffb43d 58%,#b9640a 88%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 calc(var(--u)*4px) 0 #3a1a00) drop-shadow(0 0 calc(var(--u)*24px) rgba(255,150,40,.5))}
-.logo span{display:inline-block;margin-left:calc(var(--u)*10px);color:transparent;
-  background:linear-gradient(180deg,#eafdff,#93dcff 40%,#3f8fe0 82%);-webkit-background-clip:text;background-clip:text;
-  filter:drop-shadow(0 0 calc(var(--u)*20px) rgba(80,190,255,.55)) drop-shadow(0 calc(var(--u)*4px) 0 #06182c)}
-.logoSub{margin-top:calc(var(--u)*4px);font-size:calc(var(--u)*10.5px);font-weight:700;letter-spacing:.3em;color:#dbe9ff;opacity:.92}
-.logoSub b{color:#ffd479}
+  radial-gradient(ellipse at 50% 46%,rgba(255,180,80,.10),transparent 55%),
+  linear-gradient(180deg,rgba(4,6,12,.66) 0%,rgba(4,6,12,.16) 32%,rgba(4,6,12,.72) 76%,#05070e 100%)}
+.lobbyInner{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;
+  padding:calc(var(--u)*11px) calc(var(--u)*20px) calc(var(--u)*9px)}
+.lobbyTop{display:flex;align-items:center;gap:calc(var(--u)*14px);height:calc(var(--u)*34px)}
+.lbBrand{font-size:calc(var(--u)*16px);font-weight:900;font-style:italic;letter-spacing:.03em;white-space:nowrap;
+  background:linear-gradient(180deg,#fffdf5,#ffe6a0 38%,#ffb43d 76%,#c2700f);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 calc(var(--u)*2px) 0 #3a1a00)}
+.lbBrand span{margin-left:calc(var(--u)*5px);background:linear-gradient(180deg,#eafdff,#93dcff 42%,#3f8fe0 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lbStageChip{display:flex;align-items:center;gap:calc(var(--u)*7px);height:calc(var(--u)*30px);padding:0 calc(var(--u)*12px);border-radius:99px;
+  background:rgba(8,14,26,.66);border:1px solid rgba(150,195,255,.26);box-shadow:inset 0 0 calc(var(--u)*14px) rgba(0,0,0,.55);
+  transition:border-color .2s,background .2s}
+.lbStageChip:hover{border-color:rgba(255,215,140,.55);background:rgba(16,24,40,.82)}
+.lbStageChip .lbTag{font-size:calc(var(--u)*8px);font-weight:800;letter-spacing:.26em;color:#8fb4dd}
+.lbStageChip b{font-size:calc(var(--u)*15px);font-weight:900;color:#ffe0a0;font-variant-numeric:tabular-nums}
+.lbStageChip .lbStageName{font-size:calc(var(--u)*9.5px);color:#bcd2ea;letter-spacing:.02em}
+.lbStageChip .lbChev{font-size:calc(var(--u)*14px);color:#7f9dc0;margin-left:calc(var(--u)*1px)}
+.lobbyCur{margin-left:auto;display:flex;align-items:center;gap:calc(var(--u)*6px)}
+.lobbyCur .coin{background:rgba(8,14,26,.6);border:1px solid rgba(150,195,255,.18)}
+.lobbyCur .coin b{font-size:calc(var(--u)*11.5px)}
 
-#titleFan{position:relative;width:100%;height:40%;display:flex;align-items:flex-end;justify-content:center;perspective:900px}
-#titleFan .slot{position:relative;width:calc(var(--u)*128px);height:calc(var(--u)*180px);margin:0 calc(var(--u)*-10px);
-  transform-origin:50% 100%;pointer-events:none}
-#titleFan .slot:nth-child(1){transform:rotate(-13deg) translateY(calc(var(--u)*18px)) scale(.94)}
-#titleFan .slot:nth-child(2){transform:rotate(-6deg) translateY(calc(var(--u)*6px)) scale(.98)}
-#titleFan .slot:nth-child(3){transform:rotate(0) translateY(calc(var(--u)*-6px)) scale(1.06);z-index:5}
-#titleFan .slot:nth-child(4){transform:rotate(6deg) translateY(calc(var(--u)*6px)) scale(.98)}
-#titleFan .slot:nth-child(5){transform:rotate(13deg) translateY(calc(var(--u)*18px)) scale(.94)}
-#titleFan .slot.mid{transform:none}
+.lobbyCenter{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*8px);min-height:0;position:relative}
+.lobbyCenter::before{content:"";position:absolute;left:50%;top:54%;width:calc(var(--u)*600px);height:calc(var(--u)*260px);transform:translate(-50%,-50%);
+  background:radial-gradient(ellipse at 50% 55%,rgba(255,190,90,.16),rgba(120,170,255,.07) 42%,transparent 68%);filter:blur(calc(var(--u)*14px));pointer-events:none}
+.ldLabel{display:flex;align-items:center;gap:calc(var(--u)*7px);font-size:calc(var(--u)*9px);letter-spacing:.34em;color:#a9c2de;position:relative}
+.ldLabel i{width:calc(var(--u)*18px);height:1px;background:linear-gradient(90deg,transparent,rgba(255,215,140,.85))}
+.ldLabel b{color:#ffd479;font-size:calc(var(--u)*10px);letter-spacing:.1em}
+.lobbyDeck{display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--u)*16px);position:relative;padding:calc(var(--u)*10px) 0 0}
+.lobbyCard{position:relative;animation:lobbyRise .6s cubic-bezier(.2,1.25,.4,1) both;transition:transform .25s}
+.lobbyCard:nth-child(2){transform:translateY(calc(var(--u)*-9px)) scale(1.03)}
+.lobbyCard:hover{filter:brightness(1.08)}
+.lobbyCard .deckIdx{position:absolute;left:50%;top:calc(var(--u)*-8px);transform:translateX(-50%);z-index:13;
+  font-size:calc(var(--u)*6.5px);font-weight:900;letter-spacing:.12em;color:#5a3a05;background:linear-gradient(180deg,#fff3c0,#ffc247);
+  padding:calc(var(--u)*2px) calc(var(--u)*7px);border-radius:99px;box-shadow:0 0 calc(var(--u)*8px) rgba(255,200,80,.55)}
+.lobbyCard .deckIdx.lead{background:linear-gradient(180deg,#fffdf0,#ffd479);box-shadow:0 0 calc(var(--u)*12px) rgba(255,210,90,.85)}
+@keyframes lobbyRise{from{opacity:0;transform:translateY(calc(var(--u)*20px)) scale(.95)}}
+.ldHint{display:flex;align-items:center;gap:calc(var(--u)*8px);font-size:calc(var(--u)*8.5px);color:#7f95b4;letter-spacing:.04em;position:relative}
+.ldHint i{width:calc(var(--u)*16px);height:1px;background:linear-gradient(90deg,transparent,rgba(255,215,140,.85))}
+.ldHint b{color:#ffd479;font-weight:800;letter-spacing:.1em}
 
-.titleCta{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*6px);position:relative;z-index:2}
-#btnStart{position:relative;overflow:hidden;min-width:calc(var(--u)*262px);height:calc(var(--u)*52px);border-radius:calc(var(--u)*15px);
-  font-size:calc(var(--u)*19px);font-weight:900;letter-spacing:.06em;color:#3a1c00;
-  background:linear-gradient(180deg,#fff6d8,#ffd479 40%,#f0a52a 78%,#c2700f);
+.lobbyBottom{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*5px)}
+.lobbyMenu{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*8px)}
+.lobbyBtn{position:relative;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5px);overflow:hidden;
+  height:calc(var(--u)*42px);padding:0 calc(var(--u)*16px);border-radius:calc(var(--u)*12px);
+  font-size:calc(var(--u)*12px);font-weight:800;letter-spacing:.03em;color:#e6f0ff;
+  background:linear-gradient(180deg,rgba(46,62,92,.95),rgba(18,26,44,.98));
+  border:1px solid rgba(150,195,255,.28);box-shadow:0 calc(var(--u)*3px) 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.lobbyBtn:active{transform:translateY(calc(var(--u)*2px))}
+.lobbyBtn .lbIc{font-size:calc(var(--u)*13px);line-height:1}
+.lobbyBtn.main{min-width:calc(var(--u)*172px);height:calc(var(--u)*48px);font-size:calc(var(--u)*16px);font-weight:900;
+  color:#3a1c00;background:linear-gradient(180deg,#fff6d8,#ffd479 40%,#f0a52a 78%,#c2700f);
   border:calc(var(--u)*1.5px) solid rgba(255,246,210,.9);
-  box-shadow:0 calc(var(--u)*5px) 0 #7a3d00,0 calc(var(--u)*9px) calc(var(--u)*24px) rgba(255,160,40,.35),inset 0 calc(var(--u)*-4px) calc(var(--u)*10px) rgba(140,60,0,.45);
-  transition:transform .08s}
-#btnStart:active{transform:translateY(calc(var(--u)*3px));box-shadow:0 calc(var(--u)*2px) 0 #7a3d00,0 calc(var(--u)*6px) calc(var(--u)*16px) rgba(255,160,40,.3)}
-#btnStart::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:32%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);
-  transform:skewX(-18deg);animation:shine 3.2s ease-in-out infinite}
+  box-shadow:0 calc(var(--u)*4px) 0 #7a3d00,0 calc(var(--u)*8px) calc(var(--u)*22px) rgba(255,160,40,.32),inset 0 calc(var(--u)*-3px) calc(var(--u)*8px) rgba(140,60,0,.4)}
+.lobbyBtn.main::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-18deg);animation:shine 3.4s ease-in-out infinite}
 @keyframes shine{0%,55%{left:-45%}80%,100%{left:115%}}
-.titleMeta{font-size:calc(var(--u)*9.5px);letter-spacing:.1em;color:#9fb3d2}
-.titleMeta b{color:#ffe0a0}
-.titleHint{font-size:calc(var(--u)*9px);color:#8296b6;letter-spacing:.02em}
-.titleHint b{color:#bfe8ff}
+.lobbyBtn.small{padding:0 calc(var(--u)*12px);font-size:calc(var(--u)*10.5px);opacity:.92}
+.lobbyMeta{font-size:calc(var(--u)*8.5px);letter-spacing:.08em;color:#8ba1c0}
+.lobbyMeta b{color:#ffe0a0}
+
+/* ============ stage select ============ */
+.stagePanel{width:min(96%,calc(var(--u)*700px))}
+.stageTabs{display:flex;gap:calc(var(--u)*6px);margin:calc(var(--u)*8px) 0 calc(var(--u)*6px)}
+.stageTab{flex:1;padding:calc(var(--u)*5px) calc(var(--u)*4px);border-radius:calc(var(--u)*9px);border:1px solid rgba(150,195,255,.16);
+  background:rgba(255,255,255,.04);display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.stageTab b{font-size:calc(var(--u)*10px);color:#dfe9f8}
+.stageTab span{font-size:calc(var(--u)*7.5px);color:#8ea3c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.stageTab.on{background:linear-gradient(180deg,#ffe9b0,#ffc25a);border-color:#ffe6b0}
+.stageTab.on b{color:#241200}
+.stageTab.on span{color:#6a4a12}
+.stageTab.locked{opacity:.38}
+.stageGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*6px);margin:calc(var(--u)*4px) 0}
+.stageCell{position:relative;height:calc(var(--u)*54px);border-radius:calc(var(--u)*10px);border:1px solid rgba(150,195,255,.18);
+  background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2px)}
+.stageCell b{font-size:calc(var(--u)*13px);font-weight:900;color:#e6f0ff;font-variant-numeric:tabular-nums}
+.stageCell span{font-size:calc(var(--u)*7px);letter-spacing:.04em;color:#8ea3c0}
+.stageCell span i{font-style:normal;color:#ff9a4a;margin-left:calc(var(--u)*3px);font-size:calc(var(--u)*6.5px);font-weight:800}
+.stageCell.cleared{background:rgba(70,120,90,.18);border-color:rgba(120,230,160,.3)}
+.stageCell.cleared span{color:#8fffb0}
+.stageCell.boss{border-color:rgba(255,120,90,.38)}
+.stageCell.boss b{color:#ffb09a}
+.stageCell.sel{outline:calc(var(--u)*2px) solid #ffd479;outline-offset:calc(var(--u)*2px);background:rgba(255,200,90,.14)}
+.stageCell.sel b{color:#ffe0a0}
+.stageCell.sel span{color:#ffd9a0}
+.stageCell.locked b{color:#c6d0dc}
+.stageCell.locked{opacity:.38}
+.stageSelInfo{margin:calc(var(--u)*7px) 0 calc(var(--u)*2px);font-size:calc(var(--u)*9.5px);color:#b8cde6}
+.stageSelInfo b{color:#ffe0a0;font-size:calc(var(--u)*11px)}
+
+/* ============ deck album ============ */
+#modalCol .panel{width:min(96%,calc(var(--u)*700px))}
+.deckBar{display:flex;align-items:center;gap:calc(var(--u)*12px);margin:calc(var(--u)*4px) 0 calc(var(--u)*2px);
+  padding:calc(var(--u)*5px) calc(var(--u)*10px);border-radius:calc(var(--u)*12px);
+  background:rgba(255,255,255,.045);border:1px solid rgba(150,195,255,.14)}
+.deckSlotWrap{display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*2px)}
+.deckSlotLbl{font-size:calc(var(--u)*7.5px);letter-spacing:.2em;color:#9db4d2}
+.deckSlotLbl b{color:#ffd479;letter-spacing:0;margin-left:calc(var(--u)*3px)}
+.deckSlotRow{display:flex;gap:calc(var(--u)*6px);align-items:center;height:calc(var(--u)*68px)}
+.slotCard{position:relative;width:calc(var(--u)*47px);height:calc(var(--u)*66px)}
+.slotCard .slot{position:absolute;inset:0;width:100%;height:100%;transform:none!important;filter:none!important}
+.slotCard .card .bar{display:none}
+.slotNo{position:absolute;right:calc(var(--u)*-3px);top:calc(var(--u)*-3px);z-index:12;width:calc(var(--u)*14px);height:calc(var(--u)*14px);border-radius:50%;background:rgba(8,14,26,.92);border:1px solid rgba(255,215,140,.55);color:#ffe0a0;display:grid;place-items:center;font-size:calc(var(--u)*7.5px);font-weight:900}
+.emptySlotMini{width:calc(var(--u)*47px);height:calc(var(--u)*66px);border-radius:calc(var(--u)*8px);border:1px dashed rgba(150,195,255,.3);
+  display:grid;place-items:center;font-size:calc(var(--u)*14px);color:rgba(150,195,255,.35);background:rgba(255,255,255,.02)}
+.deckBarSide{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:calc(var(--u)*5px)}
+.deckApplyBtn{width:calc(var(--u)*112px);flex:0 0 auto}
+.albumScroll{max-height:calc(var(--u)*226px);overflow-y:auto;padding-right:calc(var(--u)*3px);overscroll-behavior:contain}
+.albumSec{margin:calc(var(--u)*2px) 0 0}
+.agTitle{display:flex;align-items:center;gap:calc(var(--u)*6px);font-size:calc(var(--u)*8.5px);font-weight:800;letter-spacing:.2em;color:#9db4d2;margin-bottom:calc(var(--u)*1px)}
+.agTitle b{color:#ffe0a0;letter-spacing:0;margin-left:calc(var(--u)*-3px)}
+.agTitle.own::before{content:"";width:calc(var(--u)*8px);height:calc(var(--u)*8px);border-radius:2px;background:linear-gradient(180deg,#fff6d8,#ffc247)}
+.agTitle.lock::before{content:"";width:calc(var(--u)*8px);height:calc(var(--u)*8px);border-radius:2px;background:#5a6472}
+.albumEmpty{width:100%;height:calc(var(--u)*90px);display:grid;place-items:center;font-size:calc(var(--u)*9px);color:#6f86a5;letter-spacing:.08em;border:1px dashed rgba(150,195,255,.14);border-radius:calc(var(--u)*10px)}
+.albumGrid{display:flex;flex-wrap:wrap;gap:calc(var(--u)*8px);justify-content:flex-start;min-height:calc(var(--u)*90px)}
+.albumCard{position:relative;width:calc(var(--u)*64px);height:calc(var(--u)*90px);transition:transform .18s}
+.albumCard .slot{position:absolute;inset:0;width:100%;height:100%;transform:none!important;filter:none!important}
+.albumCard .card .bar{display:none}
+.albumCard.own{cursor:pointer}
+.albumCard.own:hover{transform:translateY(calc(var(--u)*-4px))}
+.albumCard.unowned .card{filter:grayscale(1) brightness(.64) contrast(.85);box-shadow:none!important;animation:none!important}
+.albumCard.unowned::after{content:"";position:absolute;inset:0;border-radius:calc(var(--u)*9px);background:rgba(78,84,96,.22);pointer-events:none}
+.lockBadge{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-6deg);z-index:12;
+  font-size:calc(var(--u)*6.5px);font-weight:900;letter-spacing:.1em;color:#e6edf7;background:rgba(10,14,20,.88);
+  border:1px solid rgba(190,205,225,.45);padding:calc(var(--u)*2px) calc(var(--u)*5px);border-radius:99px;white-space:nowrap}
+.albumCard.sel{outline:calc(var(--u)*2px) solid #ffd479;outline-offset:calc(var(--u)*2px);border-radius:calc(var(--u)*9px);box-shadow:0 0 calc(var(--u)*16px) rgba(255,200,90,.45)}
+.albumCard .checkMark{position:absolute;right:calc(var(--u)*-5px);top:calc(var(--u)*-5px);z-index:13;width:calc(var(--u)*16px);height:calc(var(--u)*16px);
+  border-radius:50%;background:linear-gradient(180deg,#fff3c0,#ffc247);color:#2b1500;display:grid;place-items:center;font-size:calc(var(--u)*9px);font-weight:900}
+#colNote:empty{display:none}
+
+/* region 5 chaos look */
+#bg.chaos{filter:blur(calc(var(--u)*1.4px)) brightness(.5) saturate(1.55) hue-rotate(114deg)}
+.card.chaos .artImg{filter:brightness(1.04) saturate(1.6) hue-rotate(112deg) drop-shadow(0 calc(var(--u)*4px) calc(var(--u)*6px) rgba(0,0,0,.7))}
+.card.chaos .art{background:radial-gradient(ellipse at 50% 78%,rgba(255,60,20,.5) 0%,rgba(90,10,4,.5) 45%,#0a0202 80%)}
+.wavePip.hide{display:none}
 
 /* ============ modals ============ */
 .modal{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
@@ -724,20 +818,57 @@ img{display:block;-webkit-user-drag:none}
     <div class="loadTxt" id="loadTxt">카드 소환 중…</div>
   </div>
 
-  <!-- ================= TITLE ================= -->
-  <div id="scrTitle" class="screen hidden">
+  <!-- ================= LOBBY ================= -->
+  <div id="scrTitle" class="screen hidden lobbyScr">
     <div id="titleBg"></div>
-    <div class="titleInner">
-      <div class="logoWrap">
-        <div class="logoK">3인 파티 · 실시간 태그</div>
-        <h1 class="logo">TAG<span>LEGENDS</span></h1>
-        <div class="logoSub">몬스터 태그 아레나 <b>카드 배틀 RPG</b></div>
+    <div class="lobbyInner">
+      <div class="lobbyTop">
+        <div class="lbBrand">TAG<span>LEGENDS</span></div>
+        <button class="lbStageChip" id="lobbyStageChip">
+          <span class="lbTag">STAGE</span>
+          <b id="bestStageTxt">1-1</b>
+          <span class="lbStageName" id="lobbyStageName">고대 석조 던전</span>
+          <span class="lbChev">›</span>
+        </button>
+        <div class="lobbyCur">
+          <div class="coin"><span class="cico gold"></span><b id="lbGold">0</b></div>
+          <div class="coin"><span class="cico gem"></span><b id="lbGem">0</b></div>
+          <button id="lbSound" class="iconBtn">🔊</button>
+          <button id="lbFull" class="iconBtn">⛶</button>
+        </div>
       </div>
-      <div id="titleFan"></div>
-      <div class="titleCta">
-        <button id="btnStart">▶ 모험 시작</button>
-        <div class="titleMeta">최고 기록 <b id="bestStageTxt">STAGE 1</b> · 보유 골드 <b id="titleGold">0</b> · <b id="titleCards">3</b>장의 카드</div>
-        <div class="titleHint">1성 일반 카드로 시작 · 합성으로 <b>신화</b>까지 진화 · READY 카드를 탭해 <b>공격</b></div>
+
+      <div class="lobbyCenter">
+        <div id="lobbyDeck" class="lobbyDeck"></div>
+        <div class="ldHint"><i></i><b>내 덱 3</b><span>카드를 누르면 덱 카드집이 열립니다</span></div>
+      </div>
+
+      <div class="lobbyBottom">
+        <div class="lobbyMenu">
+          <button id="btnStart" class="lobbyBtn main"><span class="lbIc">▶</span>모험 시작</button>
+          <button id="btnStage" class="lobbyBtn"><span class="lbIc">🗺️</span>스테이지</button>
+          <button id="btnSummon" class="lobbyBtn"><span class="lbIc">🎴</span>소환</button>
+          <button id="btnDeck" class="lobbyBtn"><span class="lbIc">🃏</span>덱 카드집</button>
+          <button id="btnForge" class="lobbyBtn small"><span class="lbIc">⚗️</span>합성</button>
+        </div>
+        <div class="lobbyMeta">최고 기록 <b id="lobbyBest">STAGE 1-1</b> · 보유 카드 <b id="titleCards">3</b>장</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= STAGE SELECT ================= -->
+  <div id="modalStage" class="modal hidden">
+    <div class="panel stagePanel">
+      <div class="pHead">
+        <div class="pTitle" style="font-size:calc(var(--u)*22px)">스테이지</div>
+        <button class="pClose" id="stageClose">✕</button>
+      </div>
+      <div class="stageTabs" id="stageTabs"></div>
+      <div class="stageGrid" id="stageGrid"></div>
+      <div class="stageSelInfo" id="stageSelInfo">1-1 · 고대 석조 던전</div>
+      <div class="pBtns">
+        <button class="pb ghost" id="stagePick">이 스테이지 선택</button>
+        <button class="pb" id="stageGo">바로 출격</button>
       </div>
     </div>
   </div>
@@ -760,6 +891,7 @@ img{display:block;-webkit-user-drag:none}
       <div class="rwRows" id="clearRewards"></div>
       <div class="pBtns">
         <button class="pb ghost" id="btnRetryClear">다시 도전</button>
+        <button class="pb ghost" id="btnLobby">로비</button>
         <button class="pb" id="btnNextStage">다음 스테이지 →</button>
       </div>
       <div class="pNote">영웅 카드의 레벨과 각성은 그대로 이어집니다</div>
@@ -777,7 +909,7 @@ img{display:block;-webkit-user-drag:none}
       </div>
       <div class="pBtns">
         <button class="pb" id="btnRetryFail">다시 도전</button>
-        <button class="pb ghost" id="btnTitle">타이틀로</button>
+        <button class="pb ghost" id="btnTitle">로비로</button>
       </div>
     </div>
   </div>
@@ -791,7 +923,7 @@ img{display:block;-webkit-user-drag:none}
       </div>
       <div class="colTabs">
         <button class="colTab on" data-col="summon">카드 소환</button>
-        <button class="colTab" data-col="deck">덱·도감</button>
+        <button class="colTab" data-col="deck">덱 카드집</button>
         <button class="colTab" data-col="forge">합성·진화</button>
       </div>
       <div id="colBody"></div>
@@ -871,15 +1003,23 @@ function iconSVG(name, cls) {
   return `<svg class="ico ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.fire}</svg>`;
 }
 
-/* ---------------- stages ---------------- */
-const STAGES = [
-  { name: '고대 던전', bg: 'bg1', mobs: ['mon1', 'mon2', 'mon3', 'mon7'], boss: 'lich', bossName: '고대 리치 군주', tint: '#6fa8ff' },
-  { name: '용암 화산', bg: 'bg2', mobs: ['mon4', 'mon3', 'mon7', 'mon1'], boss: 'dragon', bossName: '마그마 드래곤', tint: '#ff7a3c' },
-  { name: '서리 성채', bg: 'bg3', mobs: ['mon5', 'mon6', 'mon2'], boss: 'frost', bossName: '얼음 거신', tint: '#7fd8ff' },
-  { name: '심연 성소', bg: 'bg4', mobs: ['mon2', 'mon5', 'mon6', 'mon4'], boss: 'abyss', bossName: '심연의 마왕', tint: '#b98bff' }
+/* ---------------- stages: 5 regions x 10 sub-stages ---------------- */
+const REGIONS = [
+  { no: 1, name: '고대 석조 던전', bg: 'bg1', mobs: ['mon1', 'mon2', 'mon3', 'mon7'], boss: 'lich', bossName: '고대 리치 군주', tint: '#6fa8ff' },
+  { no: 2, name: '붉은 용암 협곡', bg: 'bg2', mobs: ['mon4', 'mon3', 'mon7', 'mon1'], boss: 'dragon', bossName: '마그마 드래곤', tint: '#ff7a3c' },
+  { no: 3, name: '얼어붙은 설산', bg: 'bg3', mobs: ['mon5', 'mon6', 'mon2'], boss: 'frost', bossName: '얼음 거신', tint: '#7fd8ff' },
+  { no: 4, name: '심연의 성채', bg: 'bg4', mobs: ['mon2', 'mon5', 'mon6', 'mon4'], boss: 'abyss', bossName: '심연의 마왕', tint: '#b98bff' },
+  { no: 5, name: '혼돈의 왕좌', bg: 'bg4', mobs: ['mon2', 'mon5', 'mon6', 'mon7', 'mon4'], boss: 'chaos', bossName: '혼돈의 군주 아젤', tint: '#ff4a2a', fx: 'chaos' }
 ];
-const stageDef = n => STAGES[(Math.max(1, n) - 1) % STAGES.length];
-const stageCycle = n => Math.floor((Math.max(1, n) - 1) / STAGES.length);
+const STAGES_PER_REGION = 10;
+const MAX_STAGE = REGIONS.length * STAGES_PER_REGION;
+const stageRegion = n => REGIONS[Math.floor((clamp(n, 1, MAX_STAGE) - 1) / STAGES_PER_REGION)];
+const stageNo = n => ((clamp(n, 1, MAX_STAGE) - 1) % STAGES_PER_REGION) + 1;
+const stageLabel = n => stageRegion(n).no + '-' + stageNo(n);
+const isBossStage = n => stageNo(n) === STAGES_PER_REGION;
+const maxWave = n => isBossStage(n) ? 2 : 3;
+const stageDef = n => stageRegion(n);
+const regionStart = r => (r - 1) * STAGES_PER_REGION + 1;
 
 const MOBS = {
   mon1: { name: '고블린 약탈자', hp: 690, atk: 44, atb: 3.5, rarity: 2, el: '#a7d36a' },
@@ -894,7 +1034,8 @@ const BOSSES = {
   lich: { name: '고대 리치 군주', hp: 8600, atk: 96, atb: 4.1, el: '#6affc4' },
   dragon: { name: '마그마 드래곤', hp: 9800, atk: 108, atb: 4.0, el: '#ff7a3c' },
   frost: { name: '얼음 거신', hp: 10800, atk: 116, atb: 4.3, el: '#7fd8ff' },
-  abyss: { name: '심연의 마왕', hp: 11800, atk: 124, atb: 4.0, el: '#b98bff' }
+  abyss: { name: '심연의 마왕', hp: 11800, atk: 124, atb: 4.0, el: '#b98bff' },
+  chaos: { name: '혼돈의 군주 아젤', hp: 13600, atk: 138, atb: 3.9, el: '#ff4a2a', art: 'boss_abyss', chaos: true }
 };
 
 /* ---------------- hero cards ---------------- */
@@ -1041,7 +1182,7 @@ const SFX = {
 const IMG = {};
 const S = {
   mode: 'load', t: 0, uiT: 0,
-  stage: 1, wave: 1, wavePhase: 'idle', waveT: 0, pending: 0,
+  stage: 1, sel: 1, cleared: 0, wave: 1, wavePhase: 'idle', waveT: 0, pending: 0,
   heroes: [], active: 0, tagCd: 0, target: 0,
   enemies: [], fx: [], timers: [], cutin: 0, acting: 0,
   gold: 0, gems: 0, stageGold: 0, stageGems: 0, kills: 0, maxCombo: 0, combo: 0, comboT: 0,
@@ -1061,7 +1202,9 @@ function defaultRoster() {
 function loadSave() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
-    S.best = Math.max(1, d.best | 0 || 1);
+    S.best = clamp(d.best | 0 || 1, 1, MAX_STAGE);
+    S.cleared = clamp(d.cleared != null ? d.cleared | 0 : S.best - 1, 0, MAX_STAGE);
+    S.sel = clamp(d.sel | 0 || S.best, 1, S.best);
     S.gold = Math.max(0, d.gold != null ? d.gold | 0 : 150);
     S.gems = Math.max(0, d.gems != null ? d.gems | 0 : 40);
     S.muted = !!d.muted;
@@ -1076,13 +1219,15 @@ function loadSave() {
       ? d.deck : ['slime', 'silphy', 'golem'];
   } catch (e) {
     S.roster = defaultRoster(); S.deck = ['slime', 'silphy', 'golem']; S.gold = 150; S.gems = 40;
+    S.best = 1; S.cleared = 0; S.sel = 1;
   }
   S.owned = HEROES.filter(h => S.roster[h.id].owned).length;
 }
 function saveGame() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      best: S.best, gold: Math.floor(S.gold), gems: Math.floor(S.gems), muted: S.muted,
+      v: 3, best: S.best, cleared: S.cleared, sel: S.sel,
+      gold: Math.floor(S.gold), gems: Math.floor(S.gems), muted: S.muted,
       roster: S.roster, deck: S.deck
     }));
   } catch (e) { }
@@ -1110,6 +1255,7 @@ function layout() {
   cv.style.width = W + 'px'; cv.style.height = H + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   FX.resize(W, H);
+  app.scrollLeft = 0; app.scrollTop = 0;
 }
 
 const centerOf = el => {
@@ -1144,7 +1290,7 @@ function buildParty() {
 function cardMarkup(h, type) {
   const d = h.def;
   if (type === 'enemy') {
-    return `<div class="card enemy ${h.isBoss ? 'boss' : ''}" style="--el:${h.el}">
+    return `<div class="card enemy ${h.isBoss ? 'boss' : ''} ${h.chaos ? 'chaos' : ''}" style="--el:${h.el}">
       <div class="cardIn">
         <div class="art" style="--el:${h.el}">
           <div class="artGlow"></div>
@@ -1247,24 +1393,28 @@ function updateHeroCard(h) {
 function enemyRuntime(def, isBoss, mul) {
   const hp = Math.round(def.hp * mul);
   return {
-    name: def.name, isBoss, img: isBoss ? 'boss_' + def.key : def.key,
+    name: def.name, isBoss, img: isBoss ? (def.art || 'boss_' + def.key) : def.key,
+    chaos: !!def.chaos,
     key: def.key, el: def.el, rarity: def.rarity || (isBoss ? 5 : 3),
-    hp, maxHp: hp, atk: def.atk * (1 + 0.18 * (S.stage - 1)) * (isBoss ? 1 : 1),
+    hp, maxHp: hp, atk: def.atk * (1 + 0.09 * (S.stage - 1)),
     atb: isBoss ? 0.35 : rnd(0.5, 0), readyT: 0, acting: false, dead: false,
     freeze: 0, stun: 0, hits: 0, slot: null, flash: 0
   };
 }
 
+function enemyMul() { return 1 + 0.075 * (S.stage - 1) + 0.06 * Math.floor((S.stage - 1) / STAGES_PER_REGION); }
+
 function spawnEnemiesForWave(w) {
   const sd = stageDef(S.stage);
-  const mul = (1 + 0.38 * (S.stage - 1)) * (w === 2 ? 1.3 : 1);
+  const last = maxWave(S.stage);
+  const mul = enemyMul() * (w === 2 ? 1.28 : w === 3 ? 1.15 : 1);
   const list = [];
-  if (w === 3) {
-    list.push(enemyRuntime(Object.assign({ key: sd.boss, name: sd.bossName }, BOSSES[sd.boss]), true, (1 + 0.42 * (S.stage - 1))));
-    const m1 = MOBS[pick(sd.mobs)];
-    const m2 = MOBS[pick(sd.mobs)];
-    list.push(enemyRuntime(Object.assign({ key: pick(sd.mobs) }, m1), false, mul * 0.75));
-    list.push(enemyRuntime(Object.assign({ key: pick(sd.mobs) }, m2), false, mul * 0.75));
+  if (w === last && isBossStage(S.stage)) {
+    list.push(enemyRuntime(Object.assign({ key: sd.boss, name: sd.bossName }, BOSSES[sd.boss]), true, (1 + 0.135 * (S.stage - 1))));
+    for (let i = 0; i < 2; i++) {
+      const key = pick(sd.mobs);
+      list.push(enemyRuntime(Object.assign({ key }, MOBS[key]), false, mul * 0.8));
+    }
   } else {
     for (let i = 0; i < 3; i++) {
       const key = pick(sd.mobs);
@@ -1308,7 +1458,9 @@ function setTarget(i, silent) {
 /* ---------------- stage / waves ---------------- */
 function startStage(n) {
   S.runId = (S.runId || 0) + 1;
-  S.stage = Math.max(1, n | 0);
+  S.stage = clamp(n | 0 || 1, 1, S.best);
+  S.sel = S.stage;
+  saveGame();
   S.mode = 'play'; S.paused = false;
   S.kills = 0; S.stageGold = 0; S.stageGems = 0; S.combo = 0; S.maxCombo = 0;
   S.runT = 0; S.tagCd = 0; S.cutin = 0; S.timers = []; S.enemies = [];
@@ -1318,17 +1470,29 @@ function startStage(n) {
   buildParty();
   $('#enemyHand').innerHTML = '';
   const sd = stageDef(S.stage);
-  $('#bg').style.backgroundImage = `url(${ASSETS[sd.bg]})`;
+  setRegionBg(sd);
   updateHUD(true);
-  showBanner('STAGE ' + S.stage, sd.name, false, 1.5);
+  UI.skills = $$('.skbtn');
+  showBanner('STAGE ' + stageLabel(S.stage), sd.name, isBossStage(S.stage), 1.6);
   startWave(1);
   SFX.on();
+}
+
+function setRegionBg(sd) {
+  const bg = $('#bg');
+  bg.style.backgroundImage = `url(${ASSETS[sd.bg]})`;
+  bg.classList.toggle('chaos', sd.fx === 'chaos');
+  app.dataset.region = sd.no;
 }
 
 function startWave(w) {
   S.wave = w; S.wavePhase = 'intro'; S.waveT = 0;
   S.pending = 0;
-  if (w === 3) { showBanner('WAVE 3', '! BOSS APPROACHING !', true, 1.5); SFX.boss(); }
+  const last = maxWave(S.stage);
+  if (w === last && isBossStage(S.stage)) {
+    showBanner('REGION BOSS', stageDef(S.stage).bossName, true, 1.8);
+    SFX.boss(); flashScreen(0.35, stageDef(S.stage).tint);
+  }
   else showBanner('WAVE ' + w, '몬스터 카드 등장', false, 1.0);
   after(0.55, () => {
     spawnEnemiesForWave(w);
@@ -1341,9 +1505,9 @@ function checkWave() {
   if (S.wavePhase !== 'fight') return;
   if (S.enemies.some(e => !e.dead)) return;
   S.wavePhase = 'gap';
-  S.stageGold += 30 * S.wave; S.gold += 30 * S.wave;
+  S.stageGold += 30 * S.wave + S.stage * 5; S.gold += 30 * S.wave + S.stage * 5;
   showBanner('WAVE CLEAR', '+ 골드', false, 1.0);
-  if (S.wave >= 3) { stageClear(); return; }
+  if (S.wave >= maxWave(S.stage)) { stageClear(); return; }
   after(1.15, () => { if (S.mode === 'play') startWave(S.wave + 1); });
 }
 
@@ -1816,15 +1980,17 @@ function autoSkillTickBoss() { }
 function stageClear() {
   if (S.mode !== 'play') return;
   S.mode = 'clear'; S.slowT = 1.0;
-  const bonus = 260 + S.stage * 110;
-  const gems = 8 + S.stage * 3;
+  const bonus = 260 + S.stage * 45;
+  const gems = 8 + S.stage * 2;
   S.gold += bonus; S.stageGold += bonus;
   S.gems += gems; S.stageGems += gems;
-  S.best = Math.max(S.best, S.stage + 1);
+  S.cleared = Math.max(S.cleared, S.stage);
+  S.best = Math.min(MAX_STAGE, Math.max(S.best, S.stage + 1));
+  S.sel = Math.min(S.best, S.stage + 1);
   const reward = grantCardReward();
   saveGame();
   SFX.clear();
-  showBanner('STAGE CLEAR!', 'STAGE ' + S.stage + ' 돌파', false, 3);
+  showBanner(isBossStage(S.stage) ? 'REGION CLEAR!' : 'STAGE CLEAR!', 'STAGE ' + stageLabel(S.stage) + ' 돌파', false, 3);
   flashScreen(0.7, '#ffd479');
   for (let i = 0; i < 46; i++) {
     after(i * 0.02, () => {
@@ -1856,7 +2022,8 @@ function weightedHero() {
 }
 
 function openClearModal(reward) {
-  $('#clearStageTxt').textContent = `STAGE ${S.stage} · ${stageDef(S.stage).name}`;
+  $('#modalClear .pTitle').textContent = isBossStage(S.stage) ? 'REGION CLEAR!' : 'STAGE CLEAR!';
+  $('#clearStageTxt').textContent = `STAGE ${stageLabel(S.stage)} · ${stageDef(S.stage).name}`;
   const t = Math.floor(S.runT);
   $('#clearStats').innerHTML = `
     <div class="pStat">격파 <b>${S.kills}</b></div>
@@ -1883,7 +2050,7 @@ function openClearModal(reward) {
 }
 
 function openFailModal() {
-  $('#failStageTxt').textContent = `STAGE ${S.stage} · ${stageDef(S.stage).name}`;
+  $('#failStageTxt').textContent = `STAGE ${stageLabel(S.stage)} · ${stageDef(S.stage).name}`;
   $('#failRewards').innerHTML = `
     <div class="rw"><span class="ric"><span class="cico gold"></span></span>획득 골드<b>+${fmt(S.stageGold)}</b></div>
     <div class="rw"><span class="ric">🎴</span>보유 카드<b>${HEROES.filter(h => S.roster[h.id].owned).length} / 6</b></div>`;
@@ -1930,10 +2097,12 @@ function showBanner(text, sub, danger, dur) {
 
 function updateHUD(force) {
   const sd = stageDef(S.stage);
-  $('#stageNum').textContent = S.stage;
+  $('#stageNum').textContent = stageLabel(S.stage);
   $('#stageName').textContent = sd.name;
+  const mw = maxWave(S.stage);
   $$('.wavePip').forEach(p => {
     const w = +p.dataset.w;
+    p.classList.toggle('hide', w > mw);
     p.classList.toggle('on', w === S.wave && S.mode === 'play');
     p.classList.toggle('done', w < S.wave || S.mode === 'clear');
   });
@@ -2010,11 +2179,23 @@ function renderCollection(tab) {
     $('#sum1').disabled = S.gems < 10;
     $('#sum10').disabled = S.gems < 90;
   } else if (tab === 'deck') {
-    $('#colTitle').textContent = '덱 · 도감';
-    note.textContent = '3장을 선택하세요. 적용하면 현재 스테이지가 다시 시작됩니다.';
-    body.innerHTML = `<div class="sumInfo">덱 슬롯 <b style="color:#ffd479">${S.deck.length}/3</b> · 도감 ${HEROES.filter(h => S.roster[h.id].owned).length}/6</div>
-      <div class="rosterGrid" id="rosterGrid"></div>
-      <div class="sumBtns"><button class="pb" id="deckApply">덱 적용</button></div>`;
+    $('#colTitle').textContent = '덱 카드집';
+    note.textContent = '카드를 눌러 3장을 고르세요 · 보유 카드는 등급 색, 미보유 카드는 회색으로 표시됩니다.';
+    const own = ownedHeroes(), lock = lockedHeroes();
+    const collected = HEROES.reduce((a, h) => a + (S.roster[h.id].owned ? S.roster[h.id].star : 0), 0);
+    body.innerHTML = `
+      <div class="deckBar">
+        <div class="deckSlotWrap"><div class="deckSlotLbl">내 덱 <b id="deckCount">${(tempDeck || S.deck).length}/3</b></div><div class="deckSlotRow" id="deckSlots"></div></div>
+        <div class="deckBarSide">
+          <div class="sumInfo">보유 <b>${own.length}</b>/6 · ★ 총합 <b>${collected}</b></div>
+          <button class="pb deckApplyBtn" id="deckApply">덱 적용</button>
+        </div>
+      </div>
+      <div class="albumScroll">
+        <div class="albumSec"><span class="agTitle own">보유 카드 <b>${own.length}</b></span><div class="albumGrid" id="albumOwn"></div></div>
+        <div class="albumSec"><span class="agTitle lock">미보유 카드 <b>${lock.length}</b></span><div class="albumGrid" id="albumLock"></div></div>
+      </div>`;
+    note.textContent = '';
     renderDeckEditor();
   } else {
     $('#colTitle').textContent = '합성 · 진화';
@@ -2084,39 +2265,91 @@ function renderCollectionInfo() {
 }
 
 let tempDeck = null;
+const ownedHeroes = () => HEROES.filter(h => S.roster[h.id].owned);
+const lockedHeroes = () => HEROES.filter(h => !S.roster[h.id].owned);
+const gradeOf = h => S.roster[h.id].owned ? S.roster[h.id].star : 1;
+const byGradeDesc = (a, b) => gradeOf(b) - gradeOf(a) || HEROES.indexOf(a) - HEROES.indexOf(b);
+
+function albumCard(h, opts = {}) {
+  const r = S.roster[h.id];
+  const owned = !!opts.owned;
+  const el = miniCard(h, { star: owned ? r.star : 1, lvl: owned ? r.lvl : 1, scale: opts.scale || 0.44 });
+  el.classList.add('albumCard');
+  if (owned) el.classList.add('own');
+  else {
+    el.classList.add('unowned');
+    const t = document.createElement('div'); t.className = 'lockBadge'; t.textContent = '미보유'; el.appendChild(t);
+  }
+  return el;
+}
+
 function renderDeckEditor() {
   if (!tempDeck) tempDeck = S.deck.slice();
-  const grid = $('#rosterGrid'); grid.innerHTML = '';
-  HEROES.forEach(h => {
-    const r = S.roster[h.id];
-    const el = miniCard(h, { lvl: r.lvl, star: r.star, scale: 0.55 });
-    el.classList.toggle('off', !r.owned);
-    const idx = tempDeck.indexOf(h.id);
-    if (idx >= 0) {
-      el.classList.add('sel');
-      const c = document.createElement('div'); c.className = 'checkMark'; c.textContent = idx + 1;
-      el.appendChild(c);
+  const slots = $('#deckSlots');
+  if (slots) {
+    slots.innerHTML = '';
+    for (let i = 0; i < 3; i++) {
+      const id = tempDeck[i];
+      if (id) {
+        const r = S.roster[id];
+        const el = miniCard(HERO_BY_ID[id], { star: r.star, lvl: r.lvl, scale: 0.32 });
+        el.classList.add('slotCard');
+        const b = document.createElement('div'); b.className = 'slotNo'; b.textContent = i + 1; el.appendChild(b);
+        slots.appendChild(el);
+      } else {
+        const d = document.createElement('div'); d.className = 'emptySlotMini'; d.textContent = '+';
+        slots.appendChild(d);
+      }
     }
-    el.onclick = () => {
-      if (!r.owned) { toast('아직 보유하지 않은 카드입니다'); return; }
+  }
+
+  const fill = (boxSel, list, owned) => {
+    const box = $(boxSel);
+    if (!box) return;
+    box.innerHTML = '';
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'albumEmpty';
+      empty.textContent = owned ? '아직 보유한 카드가 없습니다' : '모든 카드를 보유 중입니다';
+      box.appendChild(empty);
+      return;
+    }
+    list.forEach(h => {
+      const el = albumCard(h, { owned });
       const k = tempDeck.indexOf(h.id);
-      if (k >= 0) tempDeck.splice(k, 1);
-      else if (tempDeck.length >= 3) { toast('3장까지만 편성할 수 있습니다'); return; }
-      else tempDeck.push(h.id);
-      SFX.card();
-      renderDeckEditor();
-    };
-    grid.appendChild(el);
-  });
+      if (k >= 0) {
+        el.classList.add('sel');
+        const c = document.createElement('div'); c.className = 'checkMark'; c.textContent = k + 1; el.appendChild(c);
+      }
+      el.onclick = () => {
+        SFX.on();
+        if (!owned) { toast('아직 보유하지 않은 카드입니다'); return; }
+        const i = tempDeck.indexOf(h.id);
+        if (i >= 0) tempDeck.splice(i, 1);
+        else if (tempDeck.length >= 3) { toast('3장까지만 편성할 수 있습니다'); return; }
+        else tempDeck.push(h.id);
+        SFX.card();
+        renderDeckEditor();
+      };
+      box.appendChild(el);
+    });
+  };
+  fill('#albumOwn', ownedHeroes().slice().sort(byGradeDesc), true);
+  fill('#albumLock', lockedHeroes().slice().sort(byGradeDesc), false);
+  const dc = $('#deckCount');
+  if (dc) dc.textContent = tempDeck.length + '/3';
+
   const btn = $('#deckApply');
+  if (!btn) return;
   btn.disabled = tempDeck.length !== 3;
   btn.onclick = () => {
-    if (tempDeck.length !== 3) return;
+    if (tempDeck.length !== 3) { toast('카드 3장을 선택하세요'); return; }
+    const inBattle = S.mode === 'play';
     S.deck = tempDeck.slice(); tempDeck = null;
     saveGame();
     hideModals();
-    startStage(S.stage);
-    toast('덱이 적용되었습니다 — 스테이지 재시작');
+    if (inBattle) { startStage(S.stage); toast('덱 적용 — 스테이지 재시작'); }
+    else { refreshLobby(); toast('덱이 적용되었습니다'); SFX.card(); }
   };
 }
 
@@ -2222,39 +2455,43 @@ function initInput() {
     $('#btnAutoSkill').classList.toggle('on', S.autoSkill);
     toast(S.autoSkill ? '자동 스킬 ON' : '자동 스킬 OFF');
   });
-  $('#btnSound').addEventListener('click', () => {
-    S.muted = !S.muted; SFX.muted = S.muted;
-    $('#btnSound').textContent = S.muted ? '🔇' : '🔊';
-    $('#btnSound').classList.toggle('off', S.muted);
-    if (!S.muted) { SFX.on(); SFX.tone(660, 0.1, 'sine', 0.08); }
-    saveGame();
-  });
+  $('#btnSound').addEventListener('click', toggleSound);
+  $('#lbSound').addEventListener('click', toggleSound);
   $('#btnFull').addEventListener('click', toggleFullscreen);
+  $('#lbFull').addEventListener('click', toggleFullscreen);
 
   $$('.navBtn').forEach(b => b.addEventListener('click', () => { SFX.on(); openCollection(b.dataset.col); }));
   $$('.colTab').forEach(b => b.addEventListener('click', () => {
     $$('.colTab').forEach(x => x.classList.toggle('on', x === b));
     renderCollection(b.dataset.col);
   }));
-  $('#colClose').addEventListener('click', () => { tempDeck = null; hideModals(); });
+  $('#colClose').addEventListener('click', () => { tempDeck = null; hideModals(); refreshLobby(); });
   $('#srClose').addEventListener('click', () => { const sr = $('#sumReveal'); sr.classList.remove('show'); setTimeout(() => sr.classList.add('hidden'), 250); });
 
-  $('#btnStart').addEventListener('click', () => {
-    SFX.on();
-    $('#scrTitle').classList.add('hidden');
-    $('#hud').classList.remove('hidden');
-    layout();
-    startStage(S.best);
+  $('#btnStart').addEventListener('click', () => enterBattle(S.sel));
+  $('#lobbyStageChip').addEventListener('click', openStageSelect);
+  $('#btnStage').addEventListener('click', openStageSelect);
+  $('#btnSummon').addEventListener('click', () => { SFX.on(); openCollection('summon'); });
+  $('#btnDeck').addEventListener('click', () => { SFX.on(); openCollection('deck'); });
+  $('#btnForge').addEventListener('click', () => { SFX.on(); openCollection('forge'); });
+  $('#stageClose').addEventListener('click', () => hideModals());
+  $('#stagePick').addEventListener('click', () => {
+    if (tempStage > S.best) return;
+    S.sel = tempStage; saveGame(); hideModals(); refreshLobby();
+    toast('스테이지 ' + stageLabel(S.sel) + ' 선택');
   });
-  $('#btnNextStage').addEventListener('click', () => { hideModals(); startStage(S.stage + 1); });
+  $('#stageGo').addEventListener('click', () => {
+    if (tempStage > S.best) return;
+    S.sel = tempStage; saveGame(); enterBattle(tempStage);
+  });
+  $('#btnNextStage').addEventListener('click', () => {
+    if (S.stage >= MAX_STAGE) { goLobby(); return; }
+    hideModals(); startStage(S.stage + 1);
+  });
   $('#btnRetryClear').addEventListener('click', () => { hideModals(); startStage(S.stage); });
   $('#btnRetryFail').addEventListener('click', () => { hideModals(); startStage(S.stage); });
-  $('#btnTitle').addEventListener('click', () => {
-    hideModals(); S.mode = 'title';
-    $('#hud').classList.add('hidden');
-    $('#scrTitle').classList.remove('hidden');
-    refreshTitle();
-  });
+  $('#btnTitle').addEventListener('click', goLobby);
+  $('#btnLobby').addEventListener('click', goLobby);
 
   document.addEventListener('keydown', e => {
     if (S.mode !== 'play') return;
@@ -2284,44 +2521,138 @@ function toggleFullscreen() {
   }
 }
 
-function refreshTitle() {
-  $('#bestStageTxt').textContent = 'STAGE ' + S.best;
-  $('#titleGold').textContent = fmt(S.gold);
-  $('#titleCards').textContent = HEROES.filter(h => S.roster[h.id].owned).length;
+/* ---------------- lobby ---------------- */
+function refreshLobby() {
+  const sd = stageDef(S.sel);
+  $('#bestStageTxt').textContent = stageLabel(S.sel);
+  $('#lobbyStageName').textContent = sd.name;
+  $('#lbGold').textContent = fmt(S.gold);
+  $('#lbGem').textContent = fmt(S.gems);
+  $('#lobbyBest').textContent = 'STAGE ' + stageLabel(S.best);
+  $('#titleCards').textContent = ownedHeroes().length;
+  setRegionBg(sd);
+  $('#titleBg').style.backgroundImage = `url(${ASSETS[stageDef(S.best).bg]})`;
+  $('#titleBg').classList.toggle('chaos', stageDef(S.best).fx === 'chaos');
+  renderLobbyDeck();
+  syncSoundBtns();
+}
+const refreshTitle = refreshLobby;
+
+function renderLobbyDeck() {
+  const box = $('#lobbyDeck');
+  if (!box) return;
+  box.innerHTML = '';
+  S.deck.forEach((id, i) => {
+    const r = S.roster[id];
+    if (!r) return;
+    const el = miniCard(HERO_BY_ID[id], { star: r.star, lvl: r.lvl, scale: 0.94 });
+    el.classList.add('lobbyCard');
+    el.style.animationDelay = (i * 0.09) + 's';
+    const badge = document.createElement('div');
+    badge.className = 'deckIdx' + (i === 0 ? ' lead' : '');
+    badge.textContent = i === 0 ? 'LEAD' : (i + 1);
+    el.appendChild(badge);
+    el.onclick = () => { SFX.on(); openCollection('deck'); };
+    box.appendChild(el);
+  });
 }
 
-/* ---------------- title fan ---------------- */
-function buildTitleFan() {
-  const fan = $('#titleFan');
-  fan.innerHTML = '';
-  const deckIds = S.deck.slice(0, 3);
-  const locked = HEROES.filter(h => !S.roster[h.id].owned).map(h => h.id).slice(0, 2);
-  const ids = [locked[0], deckIds[0], deckIds[1], deckIds[2], locked[1]].filter(Boolean);
-  ids.forEach((id, i) => {
-    const h = HERO_BY_ID[id];
-    const isLocked = !S.roster[id].owned;
-    const el = miniCard(h, { lvl: S.roster[id].lvl, star: S.roster[id].star, scale: 0.82 });
-    el.classList.add('titleCard');
-    if (isLocked) el.classList.add('off');
-    const mid = (ids.length - 1) / 2;
-    const ang = (i - mid) * 8.5;
-    const y = Math.abs(i - mid) * 12;
-    el.style.transform = `rotate(${ang}deg) translateY(calc(var(--u)*${y}px)) scale(${i === mid ? 1.08 : 0.96})`;
-    el.style.zIndex = 10 - Math.abs(i - mid);
-    fan.appendChild(el);
-    if (isLocked) {
-      const t = document.createElement('div');
-      t.className = 'lockTag';
-      t.textContent = '미보유';
-      el.appendChild(t);
-    }
+function goLobby() {
+  hideModals();
+  S.mode = 'title'; S.paused = false;
+  $('#hud').classList.add('hidden');
+  $('#scrTitle').classList.remove('hidden');
+  refreshLobby();
+  saveGame();
+  SFX.card();
+}
+
+function enterBattle(n) {
+  SFX.on();
+  hideModals();
+  $('#scrTitle').classList.add('hidden');
+  $('#hud').classList.remove('hidden');
+  layout();
+  startStage(clamp(n | 0 || S.sel, 1, S.best));
+}
+
+/* ---------------- stage select ---------------- */
+let tempStage = null, stageRegionView = 1;
+function openStageSelect() {
+  SFX.on();
+  tempStage = S.sel || S.best;
+  stageRegionView = stageRegion(tempStage).no;
+  S.paused = true;
+  hideModals();
+  S.paused = true;
+  $('#modalStage').classList.remove('hidden');
+  renderStageSelect();
+}
+
+function renderStageSelect() {
+  const tabs = $('#stageTabs');
+  tabs.innerHTML = '';
+  REGIONS.forEach(r => {
+    const unlocked = S.best >= regionStart(r.no);
+    const b = document.createElement('button');
+    b.className = 'stageTab' + (stageRegionView === r.no ? ' on' : '') + (unlocked ? '' : ' locked');
+    b.innerHTML = `<b>${r.no}지역</b><span>${r.name}</span>`;
+    b.onclick = () => {
+      if (!unlocked) { toast('이전 지역의 보스를 잡으면 열립니다'); return; }
+      stageRegionView = r.no; renderStageSelect(); SFX.card();
+    };
+    tabs.appendChild(b);
   });
+
+  const grid = $('#stageGrid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= STAGES_PER_REGION; i++) {
+    const n = regionStart(stageRegionView) + i - 1;
+    const unlocked = n <= S.best;
+    const cleared = n <= S.cleared;
+    const b = document.createElement('button');
+    b.className = 'stageCell' + (n === tempStage ? ' sel' : '') + (cleared ? ' cleared' : '') +
+      (unlocked ? '' : ' locked') + (isBossStage(n) ? ' boss' : '');
+    b.innerHTML = `<b>${stageLabel(n)}</b><span>${cleared ? '✓ CLEAR' : unlocked ? '도전' : '잠김'}${isBossStage(n) ? '<i>BOSS</i>' : ''}</span>`;
+    b.onclick = () => {
+      if (!unlocked) { toast('아직 잠긴 스테이지입니다'); return; }
+      tempStage = n; renderStageSelect(); SFX.card();
+    };
+    grid.appendChild(b);
+  }
+
+  $('#stageSelInfo').innerHTML = `선택 <b>${stageLabel(tempStage)}</b> · ${stageDef(tempStage).name}`;
+  $('#stageGo').disabled = tempStage > S.best;
+  $('#stagePick').disabled = tempStage > S.best;
+}
+
+function syncSoundBtns() {
+  const label = S.muted ? '🔇' : '🔊';
+  ['#btnSound', '#lbSound'].forEach(sel => {
+    const b = $(sel);
+    if (b) { b.textContent = label; b.classList.toggle('off', S.muted); }
+  });
+}
+
+function toggleSound() {
+  S.muted = !S.muted; SFX.muted = S.muted;
+  if (!S.muted) { SFX.on(); SFX.tone(660, 0.1, 'sine', 0.08); }
+  syncSoundBtns();
+  saveGame();
 }
 
 /* ---------------- debug ---------------- */
 window.MG = {
   state: S,
-  start(n) { $('#scrTitle').classList.add('hidden'); $('#hud').classList.remove('hidden'); layout(); startStage(n || 1); },
+  start(n) { enterBattle(n || S.sel); },
+  lobby() { goLobby(); },
+  stageSelect() { openStageSelect(); },
+  setBest(n) {
+    S.best = clamp(n | 0, 1, MAX_STAGE);
+    S.cleared = Math.max(S.cleared, S.best - 1);
+    S.sel = S.best; saveGame(); refreshLobby();
+  },
+  label: stageLabel,
   tag(i) { return tagTo(i, true); },
   skill(i) { return castSkill(i); },
   attack(i) { const h = S.heroes[i != null ? i : S.active]; if (h) { h.atb = 1; heroAttack(h, i); } },
@@ -2723,15 +3054,10 @@ function frame(ts) {
 function boot() {
   loadSave();
   initInput();
-  buildTitleFan();
   layout();
-  refreshTitle();
-  const sd = stageDef(S.best);
-  $('#bg').style.backgroundImage = `url(${ASSETS[sd.bg]})`;
-  $('#titleBg').style.backgroundImage = `url(${ASSETS.bg1})`;
+  refreshLobby();
   SFX.muted = S.muted;
-  $('#btnSound').textContent = S.muted ? '🔇' : '🔊';
-  $('#btnSound').classList.toggle('off', S.muted);
+  syncSoundBtns();
   S.mode = 'title';
   $('#scrLoad').classList.add('hidden');
   $('#scrTitle').classList.remove('hidden');
