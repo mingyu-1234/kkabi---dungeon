@@ -4205,11 +4205,11 @@ function drawWeaponSword(g, id, L, hw, t) {
       s += '<circle cx="-.9" cy="-.9" r=".7" fill="' + D + '" fill-opacity=".5"/>';
       s += '<path d="M1.0 .6 2.1 1.9" stroke="' + D + '" stroke-width=".55" fill="none"/>';
     } else if (k === 'knot') {                  // 가죽 매듭
-      s += '<path d="M-2.5-2.6 2.3 1.5M2.5-2.6-2.3 1.5" stroke="' + col + '" stroke-width="1.3" stroke-linecap="round"/>';
-      s += '<circle cx="0" cy="-.6" r="1.3" fill="' + col + '"/>';
-      s += '<circle cx="0" cy="-.6" r="1.3" fill="none" stroke="' + D + '" stroke-width=".4" stroke-opacity=".6"/>';
-      s += '<circle cx="-.4" cy="-1.0" r=".42" fill="' + W + '" fill-opacity=".6"/>';
-      s += '<path d="M-.8 .4-1.9 3.2M.8 .4 1.9 3.2" stroke="' + col + '" stroke-width=".9" stroke-linecap="round"/>';
+      s += '<path d="M-3.2-1.6C-2.2-2.6-1.0-2.6-.2-1.6M3.2-1.6C2.2-2.6 1.0-2.6 .2-1.6" fill="none" stroke="' + col + '" stroke-width="1.2" stroke-linecap="round"/>';
+      s += '<path d="M-3.2-1.6-2.6 1.4M3.2-1.6 2.6 1.4" fill="none" stroke="' + col + '" stroke-width="1.2" stroke-linecap="round"/>';
+      s += '<ellipse cx="0" cy="0" rx="1.7" ry="1.9" fill="' + col + '"/>';
+      s += '<path d="M-1.2-.5C-.6-1.4 .6-1.4 1.2-.5M-1.2 .6C-.6 1.5 .6 1.5 1.2 .6" fill="none" stroke="' + D + '" stroke-width=".45" stroke-linecap="round"/>';
+      s += '<circle cx="0" cy="0" r=".45" fill="' + L + '"/>';
     } else if (k === 'rivetPlate') {            // 철판 + 리벳
       s += '<rect x="-3.2" y="-2.2" width="6.4" height="4.4" rx=".6" fill="' + col + '"/>';
       s += '<path d="M-3.2-1.1H3.2" stroke="' + D + '" stroke-width=".35" stroke-opacity=".45"/>';
@@ -4288,11 +4288,10 @@ function drawWeaponSword(g, id, L, hw, t) {
       s += '<circle r="1.3" fill="' + accShade(col, -.4) + '" fill-opacity=".55"/>';
       s += '<path d="M0-1.3V1.3M-1.1 0H1.1" stroke="' + W + '" stroke-width=".55" stroke-linecap="round" stroke-opacity=".95"/>';
     } else if (k === 'flameRune') {             // 화염 룬
-      d = 'M0-4.7C2.3-2.8 3.5-1.3 3.3 1.0 3.1 3.4 1.6 4.6 0 4.6-1.6 4.6-3.1 3.4-3.3 1.0-3.5-1.3-2.3-2.8 0-4.7Z';
+      d = 'M.3-4.8C1.6-3.6 3.2-2.2 3.3-.2 3.4 2.4 1.9 4.5 0 4.5-1.9 4.5-3.3 2.8-3.3 .4-3.3-1.6-2.2-3.0-.8-3.8-.9-2.8-.5-2.0 .4-1.2 1.2-2.0 1.5-3.0 .3-4.8Z';
       s += '<path d="' + d + '" fill="' + col + '"/>';
-      s += '<path d="M0-1.2C1.3-.2 1.9 .7 1.8 1.7 1.7 2.9 .9 3.5 0 3.5-.9 3.5-1.7 2.9-1.8 1.7-1.9 .7-1.3-.2 0-1.2Z" fill="' + accShade(col, -.5) + '" fill-opacity=".75"/>';
-      s += '<path d="M0-2.6V2.6M0-1.9 1.5-2.8M0-.4-1.5-1.3M0 1.0 1.5 1.9" stroke="' + accShade(col, -.75) + '" stroke-width=".7" stroke-linecap="round" fill="none"/>';
-      s += '<path d="M-1.4-4.0C-1.0-4.8-.4-5.2 .2-5.3" fill="none" stroke="' + L + '" stroke-opacity=".7" stroke-width=".5" stroke-linecap="round"/>';
+      s += '<path d="M0-1.1C1.1-.2 1.7 .6 1.6 1.6 1.5 2.7 .8 3.3 0 3.3-.8 3.3-1.5 2.7-1.6 1.6-1.7 .6-1.1-.2 0-1.1Z" fill="' + accShade(col, -.5) + '" fill-opacity=".8"/>';
+      s += '<path d="M0-2.3V2.5M0-1.7 1.5-2.6M0-.3-1.5-1.2M0 .9 1.5 1.8" stroke="' + accShade(col, -.8) + '" stroke-width=".7" stroke-linecap="round" fill="none"/>';
     } else if (k === 'vortex') {                // 소용돌이
       d = '';
       for (i = 0; i <= 54; i++) {
@@ -4488,11 +4487,11 @@ function drawWeaponSword(g, id, L, hw, t) {
       s += '<path d="M-1.6-3.0C-2.6-2.8-3.2-2.1-3.2-1.2" fill="none" stroke="' + W + '" stroke-opacity=".75" stroke-width=".55" stroke-linecap="round"/>';
       s += '<path d="M0 4.3C-1.5 3-4.2 1-4.2-1.3" fill="none" stroke="' + D + '" stroke-opacity=".4" stroke-width=".5"/>';
     } else if (k === 'flameHeart') {            // 불꽃 심장
-      s += '<path d="M-2.4-2.4C-3.3-4.4-2.2-5.2-1.2-4.2-.2-3.2 .2-2.4 .1-1.6" fill="' + accShade(col, .25) + '"/>';
-      s += '<path d="M2.4-2.4C3.3-4.4 2.2-5.2 1.2-4.2 .2-3.2-.2-2.4-.1-1.6" fill="' + accShade(col, .25) + '"/>';
+      s += '<path d="M-2.6-1.8C-3.6-4.0-2.6-5.0-1.4-4.0-.4-3.2-.1-2.4 0-1.6 0-2.4 .4-3.2 1.4-4.0 2.6-5.0 3.6-4.0 2.6-1.8Z" fill="' + accShade(col, .3) + '"/>';
       d = 'M0 4.1C-1.4 2.9-3.9 1.0-3.9-1.1-3.9-2.7-2.7-3.7-1.6-3.7-.7-3.7-.2-3.3 0-2.7 .2-3.3 .7-3.7 1.6-3.7 2.7-3.7 3.9-2.7 3.9-1.1 3.9 1 1.4 2.9 0 4.1Z';
       s += '<path d="' + d + '" fill="' + col + '"/>';
-      s += '<path d="M0 .8C-.7 .4-1.6-.2-1.6-1.0-1.6-1.7-1.1-2.1-.6-2.0-.2-1.9-.1-1.6 0-1.3 .1-1.6 .2-1.9 .6-2.0 1.1-2.1 1.6-1.7 1.6-1.0 1.6-.2 .7 .4 0 .8Z" fill="' + L + '" fill-opacity=".75"/>';
+      s += '<path d="M0 2.6C-.9 1.8-2.2 .6-2.2-.7-2.2-1.7-1.5-2.3-.8-2.2-.3-2.1-.1-1.7 0-1.3 .1-1.7 .3-2.1 .8-2.2 1.5-2.3 2.2-1.7 2.2-.7 2.2 .6 .9 1.8 0 2.6Z" fill="' + accShade(col, .45) + '" fill-opacity=".9"/>';
+      s += '<path d="M0 1.1C-.4 .7-.9 .1-.9-.4-.9-.8-.6-1.1-.3-1.0 0-.9 0-.7 0-.5 .1-.7 .2-.9 .4-1.0 .7-1.1 .9-.8 .9-.4 .9 .1 .4 .7 0 1.1Z" fill="' + W + '" fill-opacity=".8"/>';
     } else if (k === 'flameSeal') {             // 화염 봉인
       s += '<circle r="3.9" fill="none" stroke="' + col + '" stroke-width="1.2"/>';
       s += '<path d="M-3.9 0-1.8 .6M1.8 .6 3.9 0M0-3.9V-2.2M0 2.2V3.9" stroke="' + col + '" stroke-width=".9" stroke-linecap="round"/>';
@@ -4908,7 +4907,6 @@ function drawWeaponSword(g, id, L, hw, t) {
     } else if (c === 'fine') {
       s += line(.62);
       s += '<path d="M4.6 2.9C6.4 7.8 8.9 10.2 12 11.3M19.4 2.9C17.6 7.8 15.1 10.2 12 11.3" fill="none" stroke="' + L + '" stroke-width=".3" stroke-opacity=".55"/>';
-      s += '<circle cx="12" cy="1.5" r=".9" fill="none" stroke="' + col + '" stroke-width=".6"/>';
     } else if (c === 'gold') {
       s += line(1.0);
       s += '<path d="M4.6 3.5C6.4 8.3 8.9 10.7 12 11.8M19.4 3.5C17.6 8.3 15.1 10.7 12 11.8" fill="none" stroke="' + col + '" stroke-width=".5" stroke-opacity=".65"/>';
