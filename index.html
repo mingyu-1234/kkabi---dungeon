@@ -7026,7 +7026,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     }
   }
 
-  var FX_PART_MAX = 88, FX_DMG_MAX = 8, FX_RING_MAX = 16, FX_SHOT_MAX = 22;
+  var FX_PART_MAX = 88, FX_DMG_MAX = 8, FX_RING_MAX = 10, FX_SHOT_MAX = 22;
   function emitBurst(x, y, color, n, opt) {
     opt = opt || {};
     var sp = opt.speed || 1;
@@ -7376,7 +7376,8 @@ function drawWeaponSword(g, id, L, hw, t) {
     emitBurst(cx, cy, kind.c1, 26, { speed: 1.15 });
     emitBurst(cx, cy, '#ffffff', 8, { speed: 0.8, size: 0.8 });
     pushBoom(cx, cy, 0.62, kind.c1);
-    pushRing(cx, GG.y - 10, 6, W * 0.26, 'rgba(160,230,255,.6)', 0.5, 2.0);
+    /* 광역으로 20마리가 한꺼번에 죽을 때 고리가 겹겹이 쌓이지 않게 */
+    if (fx.ring.length < 8) pushRing(cx, GG.y - 10, 6, W * 0.26, 'rgba(160,230,255,.6)', 0.5, 2.0);
     Sfx.kill();
     /* 처치 회복 — 한 마리 잡을 때마다 최대 체력의 12%를 되돌린다 (쓰러진 동안은 제외) */
     if (heroDownT <= 0) S.heroHp = Math.min(st.maxHp, (S.heroHp || 0) + st.maxHp * CFG.killHeal);
