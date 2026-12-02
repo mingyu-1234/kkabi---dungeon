@@ -6016,6 +6016,73 @@ function drawWeaponSword(g, id, L, hw, t) {
   var sk = { cd: [0, 0, 0], act: [0, 0, 0] };
 
   /* =========================================================
+     3-b. 필드 — 2D 자유 이동 + 다수 몬스터 사냥
+     ---------------------------------------------------------
+     무대를 한 곳의 필드로 보고, 영웅과 몬스터가 그 안을 걸어 다닌다.
+     위치는 화면 픽셀이 아니라 필드 비율(u: 0~1 가로, v: 0~1 세로)로
+     저장해 화면 크기가 바뀌어도 같은 자리에 서게 한다.
+     ========================================================= */
+  var FIELD_MAX = 5;                 // 필드에 동시에 서는 몬스터 수 (4~5마리)
+  var FIELD_MIN = 3;                 // 이보다 줄면 빈 자리에 새 몬스터가 들어온다
+  var FIELD_ATK_MUL = 0.62;          // 필드 몬스터 한 마리의 공격은 조금 약하게 (여러 마리가 동시에 덮친다)
+  var heroU = 0.20, heroV = 0.50;    // 영웅의 필드 위치
+  var heroFace = 1;                  // +1 오른쪽, -1 왼쪽
+  var heroWalk = 0;                  // 걷기 위상 (걸음 흔들림)
+  var heroMoving = 0;                // 이번 프레임 이동량(0이면 서 있음)
+  var mobs = [];                     // 필드의 몬스터들
+  var mobSeq = 0;
+  var fieldT = 0;                    // 빈 자리 리젠 타이머
+
+  /* 몬스터가 설 수 있는 자리 후보 — 서로 겹치지 않게 골라 쓴다 */
+  var FIELD_SPOTS = [
+    { u: 0.20, v: 0.10 }, { u: 0.52, v: 0.06 }, { u: 0.84, v: 0.14 },
+    { u: 0.10, v: 0.46 }, { u: 0.50, v: 0.44 }, { u: 0.90, v: 0.50 },
+    { u: 0.26, v: 0.84 }, { u: 0.62, v: 0.88 }, { u: 0.88, v: 0.80 }
+  ];
+
+  function fieldBox() {
+    var x0 = W * 0.085, x1 = W * 0.935;
+    var y0 = H * 0.620, y1 = H * 0.855;
+    return { x0: x0, x1: x1, y0: y0, y1: y1, w: x1 - x0, h: y1 - y0 };
+  }
+  function fieldXY(u, v) {
+    var f = fieldBox();
+    return { x: f.x0 + clamp(u, 0, 1) * f.w, y: f.y0 + clamp(v, 0, 1) * f.h };
+  }
+  function heroPos() { return fieldXY(heroU, heroV); }
+  /* 앞쪽(v가 큰) 몬스터일수록 조금 크게 — 원근감 */
+  function mobScale(m) { return m && !m.isBoss ? 0.80 + 0.20 * clamp(m.v, 0, 1) : 1; }
+  function mobX(m) { return m ? fieldXY(m.u, m.v).x : W * 0.745; }
+  function mobY(m) { return m ? fieldXY(m.u, m.v).y : Math.round(H * 0.855); }
+
+  function liveMobs() {
+    var out = [];
+    for (var i = 0; i < mobs.length; i++) if (mobs[i] && !mobs[i].dead) out.push(mobs[i]);
+    return out;
+  }
+  /* 가장 가까운(필드 거리) 살아있는 몬스터 — 영웅의 타겟 */
+  function nearestMob(fromX, fromY) {
+    var p = heroPos();
+    var hx = fromX == null ? p.x : fromX, hy = fromY == null ? p.y : fromY;
+    var best = null, bd = 1e18;
+    for (var i = 0; i < mobs.length; i++) {
+      var m = mobs[i];
+      if (!m || m.dead) continue;
+      var dx = mobX(m) - hx, dy = mobY(m) - hy;
+      var d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = m; }
+    }
+    return best;
+  }
+  /* 영웅 타겟(mon)을 다시 고른다 — 필드의 주 타겟 */
+  function syncMon() {
+    if (mon && !mon.dead && mobs.indexOf(mon) >= 0) return mon;
+    mon = nearestMob();
+    if (mon) monAtkT = mon.atkT;
+    return mon;
+  }
+
+  /* =========================================================
      4. 계산
      ========================================================= */
   function monHpOf(stage) { return Math.floor(CFG.hpBase * Math.pow(CFG.hpMul, stage - 1)); }
@@ -6032,9 +6099,10 @@ function drawWeaponSword(g, id, L, hw, t) {
     return CFG.heroHpBase + CFG.heroHpPerLv * clamp(lv, 0, CFG.hpCap);
   }
   /* 한 대 맞을 때 실제로 들어오는 피해 — 방어력이 확실히 경감한다 */
-  function heroHitDamage() {
+  function heroHitDamage(isBoss) {
     var st = stats();
-    var atk = monAtkOf(S.stage) * (mon && mon.isBoss ? CFG.bossAtkMul : 1);
+    var bossNow = (isBoss == null) ? (mon && mon.isBoss) : !!isBoss;
+    var atk = monAtkOf(S.stage) * (bossNow ? CFG.bossAtkMul : 1);
     var red = 100 / (100 + Math.max(0, st.def) * CFG.defReduceK);
     var dmg = Math.max(1, Math.round(atk * red));
     var cap = Math.max(1, Math.round(st.maxHp * CFG.heroMaxHitFrac));
@@ -6656,9 +6724,11 @@ function drawWeaponSword(g, id, L, hw, t) {
     }
   }
 
+  var FX_PART_MAX = 88, FX_DMG_MAX = 18, FX_RING_MAX = 26, FX_SHOT_MAX = 22;
   function emitBurst(x, y, color, n, opt) {
     opt = opt || {};
     var sp = opt.speed || 1;
+    if (fx.part.length > FX_PART_MAX) n = Math.min(n, 4);
     for (var i = 0; i < n; i++) {
       var a = rand(0, 6.283), v = rand(30, 190) * sp;
       fx.part.push({
@@ -6668,42 +6738,134 @@ function drawWeaponSword(g, id, L, hw, t) {
         color: color, size: rand(1.4, 3.4) * (opt.size || 1), glow: opt.glow !== false
       });
     }
+    if (fx.part.length > FX_PART_MAX) fx.part.splice(0, fx.part.length - FX_PART_MAX);
   }
 
   function pushRing(x, y, r0, r1, color, dur, w) {
     fx.ring.push({ x: x, y: y, r0: r0, r1: r1, color: color, t: 0, dur: dur || 0.45, w: w || 2.4 });
+    if (fx.ring.length > FX_RING_MAX) fx.ring.splice(0, fx.ring.length - FX_RING_MAX);
   }
 
   /* =========================================================
-     8. 전투
+     8. 전투 — 필드 다수 몬스터
      ========================================================= */
+  function makeMob(o) {
+    var m = {
+      id: ++mobSeq,
+      isBoss: !!o.isBoss, bossKind: o.bossKind | 0,
+      hp: o.hp, maxHp: o.hp,
+      kind: o.kind | 0,
+      name: o.name,
+      u: o.u, v: o.v, homeU: (o.homeU == null ? o.u : o.homeU), homeV: (o.homeV == null ? o.v : o.homeV),
+      flash: 0, hit: 0, lunge: 0, wob: Math.random() * 6.28, appear: 0,
+      time: o.time || 0, dead: false,
+      spd: o.spd || (20 + ((o.kind | 0) % 4) * 3),
+      atkT: (o.isBoss ? CFG.bossAtkInterval : CFG.monAtkInterval) * (0.75 + ((o.kind | 0) % 3) * 0.12),
+      spot: o.spot == null ? -1 : o.spot,
+      angOff: ((o.spot == null ? mobSeq : o.spot) * 1.37) % 1
+    };
+    return m;
+  }
+
   function spawnMonster(forceBoss) {
     var isBoss = !!forceBoss;
     var bk = bossKindFor(S.stage);
     var hp = monHpOf(S.stage) * (isBoss ? bossHpMulFor(S.stage) * BOSS_KINDS[bk].hpMul : 1);
     /* 스테이지마다 시작 종류가 바뀌고, 같은 스테이지 안에서도 킬마다 다음 종으로 넘어간다 */
     var kind = ((S.stage - 1) + (S.kills | 0)) % MON_KINDS.length;
-    mon = {
-      isBoss: isBoss, bossKind: bk,
-      hp: hp, maxHp: hp,
-      kind: kind,
+    var m = makeMob({
+      isBoss: isBoss, bossKind: bk, hp: hp, kind: kind,
       name: isBoss ? BOSS_KINDS[bk].name : MON_KINDS[kind].name,
-      flash: 0, hit: 0, lunge: 0, wob: Math.random() * 6.28, appear: 0,
-      time: isBoss ? bossLimitSec() : 0, dead: false
-    };
+      u: isBoss ? 0.60 : 0.68, v: isBoss ? 0.80 : 0.50,
+      time: isBoss ? bossLimitSec() : 0
+    });
+    mobs = [m];
+    mon = m;
+    fieldT = 1e9;          // 한 마리만 세운 상태에서는 자동 리젠 없이 그 몬스터와 싸운다
     /* 첫 공격은 조금 늦게 — 등장하자마자 한 대 맞지 않도록 */
-    monAtkT = (isBoss ? CFG.bossAtkInterval : CFG.monAtkInterval) * 0.75;
+    monAtkT = m.atkT;
     if (isBoss) {
-      boss = mon;
+      boss = m;
       Sfx.boss();
       fx.shake = 5;
-      toast('👑 ' + mon.name + ' 등장!');
+      toast('👑 ' + m.name + ' 등장!');
       var L = layout();
-      pushRing(L.monX, L.gy - 6, 8, W * 0.4, 'rgba(255,90,110,.9)', 0.7, 3);
-      emitBurst(L.monX, L.gy - L.bossH * 0.4, '#ff7a5a', 24, { speed: 1.2 });
+      pushRing(L.monX, L.monY - 6, 8, W * 0.4, 'rgba(255,90,110,.9)', 0.7, 3);
+      emitBurst(L.monX, L.monY - L.bossH * 0.4, '#ff7a5a', 24, { speed: 1.2 });
     } else {
       boss = null;
     }
+  }
+
+  /* 자리가 겹치지 않도록 고르기 — 영웅과도 너무 가깝지 않게 */
+  function pickSpot(avoid) {
+    var f = fieldBox();
+    var hero = heroPos();
+    var minGap = f.w * 0.24;               // 서로 이만큼은 떨어져 서게
+    var bestI = 0, bestScore = -1e9, fallI = 0, fallGap = -1;
+    var used = {};
+    for (var k = 0; k < mobs.length; k++) if (mobs[k] && mobs[k].spot >= 0) used[mobs[k].spot] = 1;
+    for (var i = 0; i < FIELD_SPOTS.length; i++) {
+      if (used[i]) continue;
+      var s = FIELD_SPOTS[i];
+      var p = fieldXY(s.u, s.v);
+      var near = 1e9;
+      for (var j = 0; j < mobs.length; j++) {
+        var o = mobs[j];
+        if (!o || o.dead) continue;
+        var ox = p.x - mobX(o), oy = p.y - mobY(o);
+        var dd = Math.sqrt(ox * ox + oy * oy);
+        if (dd < near) near = dd;
+      }
+      if (near > fallGap) { fallGap = near; fallI = i; }
+      if (near < minGap) continue;         // 너무 가까운 자리는 건너뛴다
+      var score = Math.min(24, Math.sqrt((p.x - hero.x) * (p.x - hero.x) + (p.y - hero.y) * (p.y - hero.y)) * 0.06);
+      if (avoid) {
+        var dx = p.x - mobX(avoid), dy = p.y - mobY(avoid);
+        score += Math.min(1e6, Math.sqrt(dx * dx + dy * dy)) * 0.02;
+      }
+      if (score > bestScore) { bestScore = score; bestI = i; }
+    }
+    return bestScore > -1e8 ? bestI : fallI;
+  }
+
+  /* 필드에 몬스터 한 마리 추가 — 빈 자리에 자연스럽게 나타난다 */
+  function addFieldMob(avoid) {
+    var si = pickSpot(avoid);
+    var s = FIELD_SPOTS[si];
+    var kind = ((S.stage - 1) + (S.kills | 0) + mobs.length) % MON_KINDS.length;
+    var hp = monHpOf(S.stage);
+    var m = makeMob({
+      isBoss: false, kind: kind, hp: hp, name: MON_KINDS[kind].name,
+      u: s.u + (((mobSeq * 37) % 7) - 3) * 0.006, v: s.v + (((mobSeq * 53) % 7) - 3) * 0.006, spot: si
+    });
+    mobs.push(m);
+    /* 등장 연출 */
+    var p = fieldXY(m.u, m.v);
+    pushRing(p.x, p.y - 4, 4, 22, 'rgba(160,150,255,.8)', 0.4, 2);
+    emitBurst(p.x, p.y - 20, '#a99bff', 6, { speed: 0.5, size: 0.7 });
+    if (!mon || mon.dead) syncMon();
+    return m;
+  }
+
+  /* 한 스테이지의 사냥 무리 — 4~5마리가 필드에 흩어져 선다 */
+  function spawnWave() {
+    mobs = [];
+    mon = null;
+    var n = 4 + (Math.random() < 0.55 ? 1 : 0);
+    for (var i = 0; i < n; i++) addFieldMob(null);
+    /* 가장 가까운 몬스터를 첫 타겟으로 */
+    syncMon();
+    fieldT = 0.5;
+    heroT = Math.min(heroT, 0.2);
+  }
+
+  /* 처치 후 빈 자리 채우기 — 잠깐 뒤에 새 몬스터가 들어온다 */
+  function refillField() {
+    var alive = liveMobs().length;
+    if (alive >= FIELD_MAX) return;
+    if (S.kills >= CFG.killsPerStage && S.autoBoss) return;   // 보스 게이트 중에는 채우지 않는다
+    addFieldMob(null);
   }
 
   function startBoss() {
@@ -6723,7 +6885,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     o = o || {};
     var L = layout();
     var x = px != null ? px : L.monX;
-    var y = py != null ? py : L.gy - L.monH * 0.62;
+    var y = py != null ? py : L.monY - L.monH * 0.62;
     var tier = o.tier || (o.crit ? 'crit' : null);
     fx.dmg.push({
       x: x + rand(-8, 8), y: y - rand(0, 12),
@@ -6734,36 +6896,78 @@ function drawWeaponSword(g, id, L, hw, t) {
       color: o.color || (tier ? HIT_COLOR[tier] : '#ffffff'),
       size: o.big ? 23 : (tier === 'perfect' ? 23 : (o.crit ? 20 : 15))
     });
+    if (fx.dmg.length > FX_DMG_MAX) fx.dmg.splice(0, fx.dmg.length - FX_DMG_MAX);
   }
 
-  function dealDamage(amount, o) {
-    if (!mon || mon.dead) return;
-    o = o || {};
-    if (mon.isBoss) amount *= (stats().bossMul || 1);   // 유물·도감의 보스 피해 보너스
+  /* 몬스터 크기·자리 — 그리기와 연출이 같은 값을 쓰도록 한곳에 모은다 */
+  function mobGeom(m) {
     var L = layout();
-    var mh = mon.isBoss ? L.bossH : L.monH * (MON_KINDS[mon.kind].sc || 1);
-    var px = L.monX;
-    var py = L.gy - mh * 0.55;
-    mon.hp -= amount;
-    mon.flash = 0.11;
-    mon.hit = 1;
+    var kind = MON_KINDS[m.kind] || MON_KINDS[0];
+    var bk = m.isBoss ? (BOSS_KINDS[m.bossKind] || BOSS_KINDS[0]) : null;
+    var artKey = bk ? bk.art : kind.art;
+    var h = (m.isBoss ? L.bossH * (bk.sc || 1) : L.monH * (kind.sc || 1) * mobScale(m) * 0.74);
+    var im = IMG[artKey] || IMG.mon1;
+    var w = im && im.width ? h * (im.width / im.height) : h;
+    var maxW = W * (m.isBoss ? 0.66 : 0.34);
+    if (w > maxW) { h *= maxW / w; w = maxW; }
+    return {
+      L: L, kind: kind, bk: bk, artKey: artKey, im: im,
+      x: mobX(m), y: mobY(m), w: w, h: h
+    };
+  }
+  function mobReach(m) {
+    var g = mobGeom(m);
+    return clamp(g.w * 0.62 + g.L.heroH * 0.20, 34, 120) * (m.isBoss ? 1.25 : 1);
+  }
+  /* 영웅이 몬스터를 벨 수 있는 거리 — 몬스터 몸통 폭도 고려 (보스는 몸이 크다) */
+  function heroStrikeRange(g) {
+    return Math.max(clamp(layout().heroH * 0.34, 34, 78) + g.w * 0.16, g.w * 0.55 + 24);
+  }
+
+  function dealDamage(amount, o, target) {
+    var m = target || (o && o.mon) || mon;
+    if (!m || m.dead) return;
+    o = o || {};
+    if (m.isBoss) amount *= (stats().bossMul || 1);   // 유물·도감의 보스 피해 보너스
+    var g = mobGeom(m);
+    var px = g.x;
+    var py = g.y - g.h * 0.55;
+    m.hp -= amount;
+    m.flash = 0.11;
+    m.hit = 1;
     addDmg(amount, o, px, py);
     emitBurst(px + rand(-10, 10), py + rand(-10, 10),
       o.tier === 'perfect' ? '#e6ccff' : (o.tier === 'super' ? '#ffb877' : (o.crit ? '#ffe3a1' : (o.touch ? '#9fe6ff' : '#cfe2ff'))),
       o.big ? 18 : (o.tier === 'perfect' ? 24 : (o.crit ? 10 : 5)), { speed: o.big ? 1.4 : 0.75 });
     if (o.crit) { fx.shake = Math.min(9, fx.shake + (o.tier === 'perfect' ? 4.2 : (o.tier === 'super' ? 3.2 : 2.4))); }
-    if (mon.hp <= 0) killMonster();
+    if (m.hp <= 0) killMonster(m);
   }
 
-  function killMonster() {
-    if (!mon || mon.dead) return;
-    var dead = mon;
-    mon.dead = true;
+  /* 한 점 주변의 몬스터를 한꺼번에 벤다 — 광역 사냥 */
+  function areaDamage(x, y, radius, amount, o) {
+    var targets = [];
+    for (var i = 0; i < mobs.length; i++) {
+      var m = mobs[i];
+      if (!m || m.dead) continue;
+      var dx = mobX(m) - x, dy = (mobY(m) - 10) - y;
+      if (dx * dx + dy * dy <= radius * radius) targets.push(m);
+    }
+    for (var j = 0; j < targets.length; j++) if (!targets[j].dead) dealDamage(amount, o, targets[j]);
+    return targets.length;
+  }
+
+  function killMonster(target) {
+    var dead = target || mon;
+    if (!dead || dead.dead) return;
+    dead.dead = true;
     var st = stats();
-    var L = layout();
-    var mh = dead.isBoss ? L.bossH : L.monH * (MON_KINDS[dead.kind].sc || 1);
-    var cx = L.monX, cy = L.gy - mh * 0.48;
-    var kind = MON_KINDS[dead.kind];
+    var GG = mobGeom(dead);
+    var cx = GG.x, cy = GG.y - GG.h * 0.48;
+    var kind = MON_KINDS[dead.kind] || MON_KINDS[0];
+    /* 필드에서 빼기 */
+    var di = mobs.indexOf(dead);
+    if (di >= 0) mobs.splice(di, 1);
+    if (mon === dead || (mon && mon.dead)) mon = nearestMob();
 
     if (dead.isBoss) {
       var g = Math.floor(monGoldOf(S.stage) * CFG.bossGoldMul * st.goldMul);
@@ -6777,12 +6981,12 @@ function drawWeaponSword(g, id, L, hw, t) {
       S.runBest = Math.max(S.runBest, S.stage);
       questAdd('boss', 1);
       if (S.quest.prog[Q_STAGE] < S.stage) S.quest.prog[Q_STAGE] = S.stage;
-      boss = null; mon = null; gateT = 0; spawnT = 0.9;
+      boss = null; mon = null; mobs = []; gateT = 0; spawnT = 0.9;
       S.heroHp = st.maxHp;                 // 보스 격파 = 풀 회복
       fx.kill = 1; fx.flash = 1; fx.shake = 8;
       pushBoom(cx, cy, 1.8, '#ffb066');
       emitBurst(cx, cy, '#ffcf8a', 48, { speed: 1.8, size: 1.3 });
-      pushRing(cx, L.gy - 8, 10, W * 0.75, 'rgba(255,190,110,.95)', 0.8, 4);
+      pushRing(cx, GG.y - 8, 10, W * 0.75, 'rgba(255,190,110,.95)', 0.8, 4);
       Sfx.win();
       var newTheme = syncBgTheme();
       if (S.stage === CFG.rebStage) {
@@ -6815,18 +7019,20 @@ function drawWeaponSword(g, id, L, hw, t) {
     emitBurst(cx, cy, kind.c1, 26, { speed: 1.15 });
     emitBurst(cx, cy, '#ffffff', 8, { speed: 0.8, size: 0.8 });
     pushBoom(cx, cy, 0.75, kind.c1);
-    pushRing(cx, L.gy - 10, 6, W * 0.34, 'rgba(160,230,255,.85)', 0.5, 2.4);
+    pushRing(cx, GG.y - 10, 6, W * 0.34, 'rgba(160,230,255,.85)', 0.5, 2.4);
     Sfx.kill();
     /* 처치 회복 — 한 마리 잡을 때마다 최대 체력의 12%를 되돌린다 (쓰러진 동안은 제외) */
     if (heroDownT <= 0) S.heroHp = Math.min(st.maxHp, (S.heroHp || 0) + st.maxHp * CFG.killHeal);
-    mon = null;
+    /* 빈 자리는 잠깐 뒤 새 몬스터가 들어온다 */
     spawnT = 0.38;
+    fieldT = 0.30;
   }
 
   function failBoss() {
     var wasAuto = !!S.autoBoss;
     boss = null;
     mon = null;
+    mobs = [];
     S.kills = 0;
     gateT = 0;
     spawnT = 0.6;
@@ -6853,10 +7059,13 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (i === 2) {
       var st = stats();
       var dmg = st.atk * skPower(2);
-      var L = layout();
+      var tgt = nearestMob();
+      if (!tgt) { sk.cd[i] = 0; if (dur > 0) sk.act[i] = 0; return; }
+      var mg = mobGeom(tgt);
       fx.meteor.push({
         x0: W * 1.08, y0: H * 0.02,
-        tx: L.monX + rand(-10, 10), ty: L.gy - (mon && mon.isBoss ? L.bossH * 0.5 : L.monH * 0.45),
+        tx: mg.x + rand(-10, 10), ty: mg.y - mg.h * 0.45,
+        mon: tgt,
         t: 0, dur: 0.42, dmg: dmg, done: false
       });
       fx.shake = 4;
@@ -6864,6 +7073,21 @@ function drawWeaponSword(g, id, L, hw, t) {
       toast('☄️ 메테오! ×' + Math.round(skPower(2)) + '배 피해');
     }
     renderSkills();
+  }
+
+  /* 탭한 곳 근처의 몬스터 — 없으면 영웅에게 가장 가까운 몬스터 */
+  function tapTarget(px, py) {
+    var best = null, bd = 1e18;
+    for (var i = 0; i < mobs.length; i++) {
+      var m = mobs[i];
+      if (!m || m.dead) continue;
+      var g = mobGeom(m);
+      var dx = g.x - px, dy = (g.y - g.h * 0.45) - py;
+      var d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = m; }
+    }
+    if (best && bd <= (W * 0.46) * (W * 0.46)) return best;
+    return nearestMob();
   }
 
   function tapAt(px, py) {
@@ -6876,6 +7100,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     var tier = rollHit(st);
     var crit = !!tier;
     var dmg = st.atk * CFG.touchMul * hitMul(st, tier) + st.thorn;
+    var tgt = tapTarget(px, py);
     fx.ripple.push({ x: px, y: py, t: 0, dur: 0.45, max: 0.45 });
     fx.ring.push({ x: px, y: py, r0: 4, r1: 46, color: 'rgba(255,225,150,.9)', t: 0, dur: 0.4, w: 2.2 });
     emitBurst(px, py, tier === 'perfect' ? '#e6ccff' : (tier === 'super' ? '#ffb877' : (crit ? '#ffe0a0' : '#bfeaff')),
@@ -6885,9 +7110,9 @@ function drawWeaponSword(g, id, L, hw, t) {
     startAtkAnim(tier || 'touch', px, py);
     fx.heroHit = 1;
     fx.heroDash = Math.min(1, fx.heroDash + (crit ? 1 : 0.7));
-    if (!mon || mon.dead) return;
+    if (!tgt) return;
     if (crit) pushRing(px, py, 6, 60, tier === 'perfect' ? 'rgba(205,160,255,.95)' : 'rgba(255,200,110,.95)', 0.45, 3);
-    dealDamage(dmg, { touch: true, crit: crit, tier: tier, big: crit });
+    dealDamage(dmg, { touch: true, crit: crit, tier: tier, big: crit }, tgt);
   }
 
   function pushBoom(x, y, scale, color) {
@@ -6950,6 +7175,115 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (achT <= 0) { achT = 0.5; achCheck(); }
   }
 
+  /* 영웅 — 가장 가까운 몬스터를 향해 걸어가 사거리 안에서 벤다 */
+  function updateHeroField(dt, st) {
+    var p = heroPos();
+    var tgt = nearestMob(p.x, p.y);
+    heroMoving = 0;
+    if (!tgt) { heroT = Math.min(heroT, 0.2); return; }
+    var g = mobGeom(tgt);
+    var dx = g.x - p.x, dy = g.y - p.y;
+    if (dx > 6) heroFace = 1; else if (dx < -6) heroFace = -1;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    var f = fieldBox();
+    var reach = heroStrikeRange(g);
+    /* 사거리 경계에 딱 붙어 서면 판정이 흔들리므로, 조금 더 안쪽까지 파고든다 */
+    var stopAt = reach * 0.82;
+    if (dist > stopAt) {
+      var sp = W * 0.62;                       // 걷는 속도 (게임 시간 기준)
+      var step = Math.min(dist - stopAt, sp * dt);
+      if (step > 0.01) {
+        var ux = dx / dist, uy = dy / dist;
+        heroU = clamp(heroU + ux * step / f.w, 0.20, 0.78);
+        heroV = clamp(heroV + uy * step / f.h, 0.06, 0.98);
+        heroWalk += step * 0.055;
+        heroMoving = step;
+      }
+    } else {
+      heroWalk += dt * 1.4;
+    }
+
+    /* 공격 타이밍은 예전처럼 영웅 기준으로 흐르고, 사거리 안일 때만 검을 휜다 */
+    heroT += dt;
+    var guard = 0;
+    while (heroT >= st.interval && guard++ < 12) {
+      heroT -= st.interval;
+      var hp = heroPos();
+      var t2 = nearestMob(hp.x, hp.y);
+      if (!t2) break;
+      var g2 = mobGeom(t2);
+      var d2 = Math.sqrt((g2.x - hp.x) * (g2.x - hp.x) + (g2.y - hp.y) * (g2.y - hp.y));
+      var r2 = heroStrikeRange(g2);
+      if (d2 > r2) break;
+      heroStrike(st, t2);
+    }
+  }
+
+  /* 한 번 휘두르면 주 타겟 + 그 주변 몬스터까지 함께 벤다 (광역 사냥) */
+  function heroStrike(st, tgt) {
+    if (!tgt || tgt.dead) return;
+    var hitT = rollHit(st);                     // null | crit | super | perfect
+    var crit = !!hitT;
+    var dmg = st.atk * hitMul(st, hitT) + st.thorn;   // 방어력 일부 = 반격 피해
+    var g = mobGeom(tgt);
+    heroAttackFX(hitT, g.x, g.y - g.h * 0.5);
+    if (crit) Sfx.crit(); else Sfx.hit();
+    dealDamage(dmg, { crit: crit, tier: hitT }, tgt);
+    /* 범위 안의 다른 몬스터도 함께 벤다 */
+    var L = layout();
+    var rad = L.heroH * 0.55 + g.w * 0.12;
+    var extra = [];
+    for (var i = 0; i < mobs.length; i++) {
+      var m = mobs[i];
+      if (!m || m.dead || m === tgt) continue;
+      var mx = mobX(m) - g.x, my = mobY(m) - g.y;
+      if (mx * mx + my * my <= rad * rad) extra.push(m);
+    }
+    for (var j = 0; j < extra.length; j++) {
+      if (!extra[j].dead) dealDamage(dmg * 0.55, { crit: crit, tier: hitT, splash: true }, extra[j]);
+    }
+  }
+
+  /* 몬스터 — 저마다 다가와 사거리 안에서 영웅을 때린다 */
+  function updateMobsField(dt, st) {
+    var L = layout();
+    var p = heroPos();
+    var f = fieldBox();
+    for (var i = 0; i < mobs.length; i++) {
+      var m = mobs[i];
+      if (!m || m.dead) continue;
+      m.wob += dt * 2.2;
+      if (m.flash > 0) m.flash = Math.max(0, m.flash - dt);
+      if (m.hit > 0) m.hit = Math.max(0, m.hit - dt * 4.2);
+      if (m.lunge > 0) m.lunge = Math.max(0, m.lunge - dt * 3.6);
+      if (m.appear < 1) m.appear = Math.min(1, m.appear + dt * 4.5);
+
+      var mx = mobX(m), my = mobY(m);
+      var reach = mobReach(m);
+      /* 자기 자리(홈) 방향에서 영웅을 둘러싸는 자리로 다가간다 —
+         여러 마리가 한 점에 겹쳐 서지 않고 필드를 에워싼다. */
+      var home = fieldXY(m.homeU, m.homeV);
+      var ang = Math.atan2(home.y - p.y, home.x - p.x) + (m.angOff - 0.5) * 0.85;
+      var slotX = p.x + Math.cos(ang) * reach * 0.86;
+      var slotY = p.y + Math.sin(ang) * reach * 0.52;
+      var dx = slotX - mx, dy = slotY - my;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d > 2.5) {
+        var spd = m.isBoss ? 12 : m.spd;
+        var k = Math.min(d, spd * dt);
+        m.u = clamp(m.u + dx / d * k / f.w, 0.06, 0.94);
+        m.v = clamp(m.v + dy / d * k / f.h, 0.04, 0.98);
+        mx = mobX(m); my = mobY(m);
+      }
+      var hd = Math.sqrt((p.x - mx) * (p.x - mx) + (p.y - my) * (p.y - my));
+      m.atkT -= dt;
+      if (m.atkT <= 0 && hd <= reach * 1.06 && heroDownT <= 0) {
+        m.atkT = m.isBoss ? CFG.bossAtkInterval : CFG.monAtkInterval;
+        mobAttack(m);
+      }
+    }
+  }
+
   function simStep(dt) {
     if (S.quest.prog[Q_STAGE] < S.stage) S.quest.prog[Q_STAGE] = S.stage;
 
@@ -6965,7 +7299,7 @@ function drawWeaponSword(g, id, L, hw, t) {
         if (sk.cd[i] > 0) sk.cd[i] = Math.max(0, sk.cd[i] - dt);
         if (sk.act[i] > 0) sk.act[i] = Math.max(0, sk.act[i] - dt);
         if (S.auto[i] && sk.cd[i] <= 0) {
-          if (i === 2 && (!mon || mon.dead)) continue;
+          if (i === 2 && liveMobs().length === 0) continue;
           useSkill(i);
         }
       }
@@ -6977,14 +7311,20 @@ function drawWeaponSword(g, id, L, hw, t) {
       gateT = Math.max(0, gateT - dt);
     }
 
-    if (!mon && !down) {
-      spawnT -= dt;
-      if (spawnT <= 0) {
-        if (S.kills >= CFG.killsPerStage && S.autoBoss && gateT <= 0) {
-          spawnMonster(true);
-        } else {
-          spawnMonster(false);
+    /* 필드 리젠 — 빈 자리에 새 몬스터가 들어오고, 모두 비면 다음 무리가 온다 */
+    if (!down && !boss) {
+      var aliveN = liveMobs().length;
+      if (S.kills >= CFG.killsPerStage && S.autoBoss && gateT <= 0) {
+        startBoss();                       // 게이트가 끝나면 보스전으로
+      } else if (aliveN === 0) {
+        spawnT -= dt;
+        if (spawnT <= 0) {
+          if (S.kills >= CFG.killsPerStage && S.autoBoss) spawnMonster(true);
+          else spawnWave();
         }
+      } else if (aliveN < FIELD_MAX && !(S.kills >= CFG.killsPerStage && S.autoBoss)) {
+        fieldT -= dt;
+        if (fieldT <= 0) { fieldT = 0.7; refillField(); }
       }
     }
 
@@ -6996,34 +7336,13 @@ function drawWeaponSword(g, id, L, hw, t) {
     var st = stats();
     var L = layout();
 
-    if (mon && !mon.dead && !down) {
-      heroT += dt;
-      var guard = 0;
-      while (heroT >= st.interval && mon && !mon.dead && guard++ < 12) {
-        heroT -= st.interval;
-        var hitT = rollHit(st);                     // null | crit | super | perfect
-        var crit = !!hitT;
-        var dmg = st.atk * hitMul(st, hitT) + st.thorn;   // 방어력 일부 = 반격 피해
-        heroAttackFX(hitT);
-        if (crit) Sfx.crit(); else Sfx.hit();
-        dealDamage(dmg, { crit: crit, tier: hitT });
-      }
-    } else {
-      heroT = Math.min(heroT, 0.2);
-    }
+    syncMon();
+    if (!down) updateHeroField(dt, st);
+    else { heroT = Math.min(heroT, 0.2); heroMoving = 0; }
 
-    /* 몬스터의 반격 — 일정 주기로 영웅을 때린다 (방어력이 피해를 경감) */
-    if (mon && !mon.dead && !down) {
-      var mIv = mon.isBoss ? CFG.bossAtkInterval : CFG.monAtkInterval;
-      monAtkT -= dt;
-      var mGuard = 0;
-      while (monAtkT <= 0 && mon && !mon.dead && heroDownT <= 0 && mGuard++ < 8) {
-        monAtkT += mIv;
-        monAttack();
-      }
-    } else if (!down) {
-      monAtkT = Math.min(monAtkT, 0.4);
-    }
+    /* 몬스터 — 저마다 다가와 사거리 안에서 영웅을 때린다 (방어력이 피해를 경감) */
+    if (!down) updateMobsField(dt, st);
+    else monAtkT = Math.min(monAtkT, 0.4);
 
     /* 비전투 체력 재생 (몬스터가 없을 때 초당 최대 체력의 2%) */
     if (!down && (!mon || mon.dead) && !boss) {
@@ -7044,7 +7363,6 @@ function drawWeaponSword(g, id, L, hw, t) {
       if (mon.hit > 0) mon.hit = Math.max(0, mon.hit - dt * 4.2);
       if (mon.appear < 1) mon.appear = Math.min(1, mon.appear + dt * 4.5);
     }
-
     // 메테오 착탄 → 폭발 + 피해
     for (var mi = fx.meteor.length - 1; mi >= 0; mi--) {
       var mt = fx.meteor[mi];
@@ -7058,7 +7376,7 @@ function drawWeaponSword(g, id, L, hw, t) {
         emitBurst(mt.tx, mt.ty, '#ffb066', 34, { speed: 1.6, size: 1.3 });
         emitBurst(mt.tx, mt.ty, '#ffe9b0', 16, { speed: 1.1 });
         Sfx.crit();
-        dealDamage(mt.dmg, { crit: true, big: true });
+        areaDamage(mt.tx, mt.ty, W * 0.52, mt.dmg, { crit: true, big: true });
         fx.meteor.splice(mi, 1);
       }
     }
@@ -7089,7 +7407,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     }
     var L = layout();
     if (tx === undefined) tx = L.monX;
-    if (ty === undefined) ty = L.gy - (mon && mon.isBoss ? L.bossH * 0.5 : L.monH * 0.5);
+    if (ty === undefined) ty = L.monY - (mon && mon.isBoss ? L.bossH * 0.5 : L.monH * 0.5);
     fx.atkAnim = {
       t: 0, kind: kind, wind: wind, strike: strike, back: back,
       total: wind + strike + back, nextAfter: 0, noWind: noWind
@@ -7165,6 +7483,12 @@ function drawWeaponSword(g, id, L, hw, t) {
     var sg = swordGeom(ps);
     var tip = sg.tip;
     var hilt = sg.hilt;
+    /* 왼쪽을 보고 있으면 검끝·손잡이도 몸과 함께 좌우로 뒤집는다 */
+    if (heroFace < 0) {
+      var mx0 = 2 * L.heroX;
+      tip = { x: mx0 - tip.x, y: tip.y };
+      hilt = { x: mx0 - hilt.x, y: hilt.y };
+    }
     var dx = tx - hilt.x, dy = ty - hilt.y;
     var ang = Math.atan2(dy, dx);
     var dist = Math.sqrt(dx * dx + dy * dy);
@@ -7172,7 +7496,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     var blade = Math.sqrt(bx * bx + by * by);
     var heavy = kind !== 'normal';
     // 검기 원호: 손잡이를 중심으로 검끝을 지나 목표까지 이어지는 궤적
-    var R = Math.min(W * (heavy ? 0.72 : 0.62), Math.max(blade * 1.02, dist * (heavy ? 1.0 : 0.94)));
+    var R = Math.min(W * (heavy ? 0.58 : 0.52), L.heroH * 1.15, Math.max(blade * 1.02, dist * (heavy ? 1.0 : 0.94)));
     var px = hilt.x, py = hilt.y;
     var drift = dist * (heavy ? 0.10 : 0.07);
     var pal = weaponPal();
@@ -7215,8 +7539,8 @@ function drawWeaponSword(g, id, L, hw, t) {
     }
   }
 
-  function heroAttackFX(kind) {
-    startAtkAnim(kind || 'normal');
+  function heroAttackFX(kind, tx, ty) {
+    startAtkAnim(kind || 'normal', tx, ty);
     fx.heroHit = 1;
     fx.heroDash = Math.min(1, fx.heroDash + 0.9);
     /* 검을 휘두르는 바람 소리 (쿨다운으로 5배속에서도 겹치지 않게) */
@@ -7224,18 +7548,20 @@ function drawWeaponSword(g, id, L, hw, t) {
   }
 
   /* ---- 몬스터의 공격: 앞으로 들이받고 영웅에게 피해 (방어력이 피해를 줄인다) ---- */
-  function monAttack() {
-    if (!mon || mon.dead || heroDownT > 0) return;
+  function monAttack() { mobAttack(mon); }
+  function mobAttack(m) {
+    if (!m || m.dead || heroDownT > 0) return;
     var st = stats();
-    var dmg = heroHitDamage();
+    var dmg = heroHitDamage(m.isBoss);
+    if (!m.isBoss) dmg = Math.max(1, Math.round(dmg * FIELD_ATK_MUL));
     S.heroHp = Math.max(0, (S.heroHp == null ? st.maxHp : S.heroHp) - dmg);
-    mon.lunge = 1;
+    m.lunge = 1;
     fx.heroHurt = 1;
-    fx.shake = Math.min(9, fx.shake + (mon.isBoss ? 3.2 : 1.8));
+    fx.shake = Math.min(9, fx.shake + (m.isBoss ? 3.2 : 1.4));
     var L = layout();
     addDmg(dmg, { color: '#ff7b7b', hurt: true },
       L.heroX + rand(-6, 6), L.gy - L.heroH * 0.70);
-    emitBurst(L.heroX + rand(-8, 8), L.gy - L.heroH * 0.55, '#ff6b6b', mon.isBoss ? 12 : 7, { speed: 0.75 });
+    emitBurst(L.heroX + rand(-8, 8), L.gy - L.heroH * 0.55, '#ff6b6b', m.isBoss ? 12 : 7, { speed: 0.75 });
     Sfx.hurt();
     if (S.heroHp <= 0) heroDown();
     updateTop();
@@ -7253,7 +7579,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     fx.shake = Math.max(fx.shake, 6);
     fx.heroHurt = 1;
     if (wasBoss) {
-      mon = null; boss = null;
+      mon = null; boss = null; mobs = [];
       S.kills = 0; S.autoBoss = false;
       gateT = 0;
       spawnT = 0.9;
@@ -7301,7 +7627,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       v.fire = Math.max(0, v.fire - dt * 4.2);
       if (v.cool > 0) v.cool -= dt;
       var lvl = S.comps[i] | 0;
-      if (!lvl || !mon || mon.dead) { v.acc = 0; continue; }
+      if (!lvl || liveMobs().length === 0) { v.acc = 0; continue; }
       var dps = compDpsOf(i), d = COMP_SLOT[i];
       v.acc += dps * dt;
       var cap = dps * d.cd * 1.8;
@@ -7316,12 +7642,14 @@ function drawWeaponSword(g, id, L, hw, t) {
 
   function fireCompanionShot(i, s, dmg, L) {
     if (!s) return;
-    var mh = mon && mon.isBoss ? L.bossH : L.monH * ((mon && MON_KINDS[mon.kind].sc) || 1);
-    var tx = L.monX + rand(-7, 7), ty = L.gy - mh * 0.6;
-    var ox = s.x + s.w * 0.30, oy = s.y - s.h * (s.air ? 0.50 : 0.60);
+    var tgt = nearestMob(s.x, s.y);
+    if (!tgt) return;
+    var g = mobGeom(tgt);
+    var tx = g.x + rand(-7, 7), ty = g.y - g.h * 0.6;
+    var ox = s.x + s.w * 0.30 * heroFace, oy = s.y - s.h * (s.air ? 0.50 : 0.60);
     var col = COMP_GLOW[i] || '#9fe6ff';
     fx.shot.push({
-      x0: ox, y0: oy, tx: tx, ty: ty, t: 0,
+      x0: ox, y0: oy, tx: tx, ty: ty, t: 0, mon: tgt,
       dur: 0.20 + Math.abs(tx - ox) / 1200,
       arc: (s.air ? 9 : 24) + Math.random() * 8,
       kind: COMP_SLOT[i].shot, color: col, dmg: dmg,
@@ -7333,17 +7661,17 @@ function drawWeaponSword(g, id, L, hw, t) {
   }
 
   function compShotHit(e) {
-    if (!mon || mon.dead) return;
-    var L = layout();
-    var mh = mon.isBoss ? L.bossH : L.monH * (MON_KINDS[mon.kind].sc || 1);
-    var ty = L.gy - mh * 0.58;
-    mon.hp -= e.dmg;
+    var m = (e.mon && !e.mon.dead) ? e.mon : mon;
+    if (!m || m.dead) return;
+    var g = mobGeom(m);
+    var ty = g.y - g.h * 0.58;
+    m.hp -= e.dmg;
     compDmgTotal += e.dmg;
-    mon.flash = Math.max(mon.flash || 0, 0.09);
-    mon.hit = Math.max(mon.hit || 0, 0.6);
+    m.flash = Math.max(m.flash || 0, 0.09);
+    m.hit = Math.max(m.hit || 0, 0.6);
     addDmg(e.dmg, { color: e.color }, e.tx, ty);
     emitBurst(e.tx, ty, e.color, 6, { speed: 0.75, size: 0.85 });
-    if (mon.hp <= 0) killMonster();
+    if (m.hp <= 0) killMonster(m);
   }
 
   function updateFx(dt) {
@@ -7445,7 +7773,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     var r = cv.getBoundingClientRect ? cv.getBoundingClientRect() : null;
     var w = Math.max(1, Math.round((r && r.width) || 320));
     var h = Math.max(1, Math.round((r && r.height) || 300));
-    DPR = Math.min(window.devicePixelRatio || 1, 3);
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);   // 고해상도 폰에서 캔버스 픽셀 폭증 방지 (렉 최소화)
     if (!(DPR >= 1)) DPR = 1;
     W = w; H = h;
     cv.width = Math.round(W * DPR);
@@ -7455,13 +7783,18 @@ function drawWeaponSword(g, id, L, hw, t) {
   }
 
   function layout() {
+    var p = heroPos();
+    var m = (mon && !mon.dead) ? mon : null;
     return {
-      gy: Math.round(H * 0.855),
-      heroX: W * 0.278,
-      monX: W * (mon && mon.isBoss ? 0.735 : 0.745),
+      gy: p.y,
+      heroY: p.y,
+      heroX: p.x,
+      monX: m ? mobX(m) : W * 0.745,
+      monY: m ? mobY(m) : Math.round(H * 0.855),
+      field: fieldBox(),
       heroH: clamp(H * 0.58, 110, 258),
       monH: clamp(H * 0.52, 100, 214),
-      bossH: clamp(H * 0.74, 148, 322)
+      bossH: clamp(H * 0.62, 140, 268)
     };
   }
 
@@ -7640,6 +7973,55 @@ function drawWeaponSword(g, id, L, hw, t) {
     ctx.beginPath(); ctx.arc(x, y, r * 0.45, 0, 6.283); ctx.fill();
   }
 
+  /* 날개 오라 후광 — 매 프레임 그라데이션을 새로 만들지 않고 등급별로 한 번만
+     오프스크린 캔버스에 구워 두고 drawImage 로 찍는다 (모바일 렉 최소화). */
+  var AURA_SPR = {};
+  function auraHaloSprite(i) {
+    if (AURA_SPR[i] !== undefined) return AURA_SPR[i];
+    AURA_SPR[i] = null;
+    var A = WING_AURA[i];
+    if (!A) return null;
+    var S = 192;
+    try {
+      var cvs = document.createElement('canvas');
+      cvs.width = S; cvs.height = S;
+      var g = cvs.getContext && cvs.getContext('2d');
+      if (!g || !g.createRadialGradient) return null;
+      g.clearRect(0, 0, S, S);
+      g.globalCompositeOperation = 'lighter';
+      var cx = S / 2, cy = S / 2, U = S / 2;          // 1단위 = 날개 폭(span)
+      for (var L = 0; L <= A.ring; L++) {
+        var rw = U * 0.58 * (1 - L * 0.15);
+        var cg = A.c[L % A.c.length];
+        var al = A.halo * (0.45 + 0.55 * (L + 1) / (A.ring + 1)) * 1.45;
+        var gg = g.createRadialGradient(cx, cy, 0, cx, cy, rw);
+        gg.addColorStop(0, 'rgba(' + cg + ',' + Math.min(1, al * 1.25).toFixed(3) + ')');
+        gg.addColorStop(0.48, 'rgba(' + cg + ',' + Math.min(1, al * 0.55).toFixed(3) + ')');
+        gg.addColorStop(0.78, 'rgba(' + cg + ',' + Math.min(1, al * 0.18).toFixed(3) + ')');
+        gg.addColorStop(1, 'rgba(' + cg + ',0)');
+        g.fillStyle = gg;
+        g.beginPath(); g.arc(cx, cy, rw, 0, 6.283); g.fill();
+      }
+      var puffs = [[-0.42, -0.24, 0.22], [-0.24, -0.11, 0.19], [0.24, -0.11, 0.19], [0.42, -0.24, 0.22], [0, 0.00, 0.24]];
+      for (var pf = 0; pf < puffs.length; pf++) {
+        var puffR = U * puffs[pf][2];
+        var puffA = A.halo * 0.95;
+        g.save();
+        g.translate(cx + U * puffs[pf][0], cy + U * puffs[pf][1]);
+        g.scale(1, 0.88);
+        var pg = g.createRadialGradient(0, 0, 0, 0, 0, puffR);
+        pg.addColorStop(0, 'rgba(' + A.c[pf % A.c.length] + ',' + Math.min(1, puffA).toFixed(3) + ')');
+        pg.addColorStop(0.6, 'rgba(' + A.c[pf % A.c.length] + ',' + Math.min(1, puffA * 0.35).toFixed(3) + ')');
+        pg.addColorStop(1, 'rgba(' + A.c[pf % A.c.length] + ',0)');
+        g.fillStyle = pg;
+        g.beginPath(); g.arc(0, 0, puffR, 0, 6.283); g.fill();
+        g.restore();
+      }
+      AURA_SPR[i] = { c: cvs, s: S };
+    } catch (e) { AURA_SPR[i] = null; }
+    return AURA_SPR[i];
+  }
+
   /* 날개 뒤·주변 오라 — 후광 → 에너지 파문 → 빛줄기 → 떠오르는 입자 순으로 */
   function drawWingAura(G, fl, fr, gust, fall) {
     if (!G) return;
@@ -7655,39 +8037,15 @@ function drawWeaponSword(g, id, L, hw, t) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
 
-    /* 1) 맥동하는 후광 — 날개 좌우 펼친 영역을 감싸는 부드러운 빛 */
-    for (var L = 0; L < A.ring + 1; L++) {
-      var rw = haloR * (1 - L * 0.15);
-      if (rw <= 1) continue;
-      var al = A.halo * (0.45 + 0.55 * (L + 1) / (A.ring + 1)) * breathe * dim * 1.45;
-      var cg = A.c[L % A.c.length];
+    /* 1) 맥동하는 후광 + 빛 구름 — 미리 구워 둔 스프라이트 한 장으로 */
+    var spr = auraHaloSprite(i);
+    if (spr) {
       ctx.save();
       ctx.translate(G.x, cy);
       ctx.scale(1, haloK);
-      var gg = ctx.createRadialGradient(0, 0, 0, 0, 0, rw);
-      gg.addColorStop(0, 'rgba(' + cg + ',' + (al * 1.25).toFixed(3) + ')');
-      gg.addColorStop(0.48, 'rgba(' + cg + ',' + (al * 0.55).toFixed(3) + ')');
-      gg.addColorStop(0.78, 'rgba(' + cg + ',' + (al * 0.18).toFixed(3) + ')');
-      gg.addColorStop(1, 'rgba(' + cg + ',0)');
-      ctx.fillStyle = gg;
-      ctx.beginPath(); ctx.arc(0, 0, rw, 0, 6.283); ctx.fill();
-      ctx.restore();
-    }
-
-    /* 1-b) 날개 실루엣을 따라 퍼지는 빛 구름 — 끝·중간·뿌리에 저알파 방사광을 겹친다 */
-    var puffs = [[-0.42, -0.30, 0.22], [-0.24, -0.14, 0.19], [0.24, -0.14, 0.19], [0.42, -0.30, 0.22], [0, 0.00, 0.24]];
-    for (var pf = 0; pf < puffs.length; pf++) {
-      var puffR = G.span * puffs[pf][2] * (1 + 0.10 * fl);
-      var puffA = A.halo * 0.95 * breathe * dim * (0.85 + 0.15 * Math.sin(T * 1.3 + pf * 1.4));
-      ctx.save();
-      ctx.translate(G.x + G.span * puffs[pf][0], cy + G.h * puffs[pf][1]);
-      ctx.scale(1, 0.88);
-      var pg2 = ctx.createRadialGradient(0, 0, 0, 0, 0, puffR);
-      pg2.addColorStop(0, 'rgba(' + A.c[pf % A.c.length] + ',' + puffA.toFixed(3) + ')');
-      pg2.addColorStop(0.6, 'rgba(' + A.c[pf % A.c.length] + ',' + (puffA * 0.35).toFixed(3) + ')');
-      pg2.addColorStop(1, 'rgba(' + A.c[pf % A.c.length] + ',0)');
-      ctx.fillStyle = pg2;
-      ctx.beginPath(); ctx.arc(0, 0, puffR, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = clamp(breathe * dim * 0.92, 0, 1);
+      var half = G.span;
+      try { ctx.drawImage(spr.c, -half, -half, half * 2, half * 2); } catch (e) { }
       ctx.restore();
     }
 
@@ -7815,6 +8173,13 @@ function drawWeaponSword(g, id, L, hw, t) {
     wingAuraStats.last = { i: i, radius: haloR, alpha: A.halo * breathe * dim };
   }
 
+  /* 화면에 실제로 그려지는 날개 좌표 (좌우 반전 반영) */
+  function wingView(G) {
+    if (!G) return null;
+    return heroFace < 0 ? { x: G.mirror.x, y: G.mirror.y, box: G.mirror.box }
+                        : { x: G.x, y: G.y, box: G.box };
+  }
+
   function wingScale(i) {
     var n = clamp(Math.floor(Number(i) || 0), 0, 9);
     return WING_SMIN + (WING_SMAX - WING_SMIN) * (n / 9);
@@ -7838,9 +8203,15 @@ function drawWeaponSword(g, id, L, hw, t) {
     var P = posePoint(ps.key || 'hero', 0.62, 0.262, ps);
     P.x += L.heroH * (WING_TUNE.dx || 0);       // 3/4 시점 — 뿌리를 몸통 쪽으로 살짝
     var w = span, h = span * d.h / d.w;
+    var box = { x: P.x - w * d.split, y: P.y - h * d.ry, w: w, h: h };
     return {
       i: i, d: d, im: IMG[d.key], span: span, k: k, x: P.x, y: P.y, w: w, h: h,
-      box: { x: P.x - w * d.split, y: P.y - h * d.ry, w: w, h: h }
+      box: box,
+      /* 좌우 반전해서 그릴 때의 화면 좌표 (검수·테스트용) */
+      mirror: {
+        x: 2 * L.heroX - P.x, y: P.y,
+        box: { x: 2 * L.heroX - (box.x + box.w), y: box.y, w: box.w, h: box.h }
+      }
     };
   }
 
@@ -7855,6 +8226,14 @@ function drawWeaponSword(g, id, L, hw, t) {
     var fl = Math.sin(ph) * gust;                // +1 = 날개 끝이 위로, -1 = 아래로
     var fr = Math.sin(ph - 0.28) * gust;         // 뒤쪽 날개는 살짝 늦게 따라온다
     var bob = Math.sin(ph * 0.5 + 1.7) * G.span * 0.012;
+
+    /* 왼쪽을 볼 때는 몸과 같은 방향으로 날개도 좌우 반전 */
+    var mir = heroFace < 0;
+    if (mir) {
+      ctx.save();
+      ctx.translate(2 * layout().heroX, 0);
+      ctx.scale(-1, 1);
+    }
 
     /* 등 뒤 은은한 기운 + 등급별 오라·입자 — 날개 아트보다 먼저, 영웅보다 먼저 */
     drawWingAura(G, fl, fr, gust, fall);
@@ -7887,6 +8266,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     half(0, swL, T2.farx * T2.fars * (1 + fr * 0.045), T2.fars * (1 + fr * 0.015), T2.frot + fr * 0.030);
     half(swL, W0 - swL, T2.near * (1 + fl * 0.045), T2.near * (1 + fl * 0.015), -0.012 - fl * 0.030);
     ctx.restore();
+    if (mir) ctx.restore();
   }
 
   function drawHero() {
@@ -7902,6 +8282,16 @@ function drawWeaponSword(g, id, L, hw, t) {
     var bh = L.heroH;
     var down = heroDownT > 0;
     var fall = down ? clamp(1 - heroDownT / 1.2, 0, 1) : 0;   // 쓰러질 때 넘어지는 정도
+    /* 걸을 때는 살짝 통통 튀다 — 서 있을 때는 숨쉬기만 */
+    var walkB = (heroMoving > 0 && !down) ? Math.abs(Math.sin(heroWalk * 2.6)) * -2.4 : 0;
+
+    /* 왼쪽을 보면 몸·검·날개·잔상까지 통째로 좌우 반전 (HP바·데미지 숫자는 따로) */
+    var mir = heroFace < 0;
+    if (mir) {
+      ctx.save();
+      ctx.translate(2 * x, 0);
+      ctx.scale(-1, 1);
+    }
 
     // 뒤 잔상 — 몸은 고정이므로 휘두른 자리의 '검'만 남긴다
     for (var i = 0; i < fx.after.length; i++) {
@@ -7933,10 +8323,10 @@ function drawWeaponSword(g, id, L, hw, t) {
 
     drawShadow(x, y + 1, R.cw * 0.44);
 
-    if (!im) { drawHeroSilhouette(x, y, bh); return; }
+    if (!im) { drawHeroSilhouette(x, y, bh); if (mir) ctx.restore(); drawHeroHp(x - ps.dx, y - ps.dy, R.w, R.h); return; }
 
     ctx.save();
-    ctx.translate(x, y);                 // 몸통은 제자리 고정 (회전·대시 없음)
+    ctx.translate(x, y + walkB);                 // 몸통은 제자리 고정 (회전·대시 없음)
     ctx.scale(ps.sx * (1 + br * -0.004), ps.sy * (1 + br * 0.012));
     if (down) {                          // 쓰러짐 — 발목과 허리 사이를 축으로 비스듬히 기운다
       ctx.translate(0, -h * 0.28);
@@ -7962,7 +8352,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     }
 
     // 장착 무기에 따른 손에 쥔 검 (쓰러지면 내려둔다)
-    if (!down) drawHeroWeapon(im, R, ps, x, y, dash, br);
+    if (!down) drawHeroWeapon(im, R, ps, x, y + walkB, dash, br);
 
     // 공격 순간 검광 (검끝 근처) — 장착 무기 등급 색
     if (dash > 0.05) {
@@ -7979,6 +8369,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       ctx.restore();
     }
 
+    if (mir) ctx.restore();
     drawHeroHp(x - ps.dx, y - ps.dy, R.w, R.h);
   }
 
@@ -8033,29 +8424,24 @@ function drawWeaponSword(g, id, L, hw, t) {
     ctx.restore();
   }
 
-  function drawMonster() {
-    var L = layout();
-    if (!mon || mon.dead) { drawPortal(L); return; }
-    var kind = MON_KINDS[mon.kind];
-    var bk = mon.isBoss ? (BOSS_KINDS[mon.bossKind] || BOSS_KINDS[0]) : null;
-    var artKey = bk ? bk.art : kind.art;
-    var h = (mon.isBoss ? L.bossH * (bk.sc || 1) : L.monH * (kind.sc || 1));
-    var im = IMG[artKey] || IMG.mon1;
-    var w = im && im.width ? h * (im.width / im.height) : h;
-    var maxW = W * (mon.isBoss ? 0.72 : 0.5);
-    if (w > maxW) { h *= maxW / w; w = maxW; }
-
-    var hit = mon.hit || 0;
-    var off = hit > 0 ? Math.sin(hit * Math.PI) * (mon.isBoss ? 5 : 7) : 0;
+  /* 필드의 몬스터 한 마리 */
+  function drawMob(m) {
+    var G = mobGeom(m);
+    var kind = G.kind, bk = G.bk, artKey = G.artKey, im = G.im;
+    var h = G.h, w = G.w;
+    var L = G.L;
+    var hit = m.hit || 0;
+    var dir = (L.heroX < G.x) ? -1 : 1;            // 영웅 쪽을 바라본다
+    var off = hit > 0 ? Math.sin(hit * Math.PI) * (m.isBoss ? 5 : 6) * -dir : 0;
     /* 공격할 때 영웅 쪽으로 들이받는 움직임 */
-    if (mon.lunge > 0) off -= Math.sin(mon.lunge * Math.PI) * (mon.isBoss ? 20 : 14);
-    var bob = Math.sin(T * 1.7 + mon.kind * 1.7) * 1.4;
-    var appear = mon.appear;
-    var x = L.monX + off;
-    var y = L.gy + bob * 0.4;
+    if (m.lunge > 0) off += dir * Math.sin(m.lunge * Math.PI) * (m.isBoss ? 20 : 12);
+    var bob = Math.sin(T * 1.7 + (m.kind || 0) * 1.7 + m.id * 0.7) * 1.4;
+    var appear = m.appear == null ? 1 : m.appear;
+    var x = G.x + off;
+    var y = G.y + bob * 0.4;
 
     // 보스 오라 (보스마다 색이 다르다)
-    if (mon.isBoss) {
+    if (m.isBoss) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       var p = 0.6 + Math.sin(T * 3.1) * 0.25;
@@ -8071,66 +8457,102 @@ function drawWeaponSword(g, id, L, hw, t) {
 
     drawShadow(x, y + 1, w * 0.5);
 
-    ctx.save();
-    ctx.translate(x, y);
-    var ap = 0.86 + appear * 0.14;
-    ctx.scale(1 + (1 - appear) * 0.3, ap);
-    ctx.globalAlpha = clamp(appear, 0.05, 1);
-    try { ctx.drawImage(im, -w / 2, -h, w, h); } catch (e) { }
-    ctx.restore();
-
-    // 피격 흰색 플래시
-    if (mon.flash > 0 && WHT[artKey]) {
+    if (im && im.width) {
       ctx.save();
-      ctx.globalAlpha = clamp(mon.flash / 0.11, 0, 1) * 0.85;
-      try { ctx.drawImage(WHT[artKey], x - w / 2, y - h, w, h); } catch (e) { }
+      ctx.translate(x, y);
+      if (dir < 0) ctx.scale(-1, 1);
+      var ap = 0.86 + appear * 0.14;
+      ctx.scale(1 + (1 - appear) * 0.3, ap);
+      ctx.globalAlpha = clamp(appear, 0.05, 1);
+      try { ctx.drawImage(im, -w / 2, -h, w, h); } catch (e) { }
       ctx.restore();
     }
 
-    drawMonsterHp(x, y, w, h, mon.isBoss ? (bk.hb == null ? 1 : bk.hb) : kind.hb);
+    // 피격 흰색 플래시
+    if (m.flash > 0 && WHT[artKey]) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (dir < 0) ctx.scale(-1, 1);
+      ctx.globalAlpha = clamp(m.flash / 0.11, 0, 1) * 0.85;
+      try { ctx.drawImage(WHT[artKey], -w / 2, -h, w, h); } catch (e) { }
+      ctx.restore();
+    }
+
+    drawMonsterHp(m, x, y, w, h, m.isBoss ? (bk && bk.hb != null ? bk.hb : 1) : kind.hb);
+  }
+
+  /* 영웅보다 뒤(위)에 선 몬스터 — 영웅보다 먼저 그린다 */
+  function drawMobsBack() {
+    var hy = layout().heroY;
+    var arr = [];
+    for (var i = 0; i < mobs.length; i++) {
+      var m = mobs[i];
+      if (!m || m.dead) continue;
+      if (!m.isBoss && mobY(m) < hy - 2) arr.push(m);
+    }
+    arr.sort(function (a, b) { return mobY(a) - mobY(b); });   // 깊은(y 작은) 곳부터
+    for (var j = 0; j < arr.length; j++) drawMob(arr[j]);
+  }
+
+  /* 영웅보다 앞(아래)에 선 몬스터 — 영웅을 가리며 나중에 그린다 */
+  function drawMobsFront() {
+    var hy = layout().heroY;
+    var arr = [], all = 0;
+    for (var i = 0; i < mobs.length; i++) {
+      var m = mobs[i];
+      if (!m || m.dead) continue;
+      all++;
+      if (mobY(m) >= hy - 2) arr.push(m);
+    }
+    arr.sort(function (a, b) { return mobY(a) - mobY(b); });
+    for (var j = 0; j < arr.length; j++) drawMob(arr[j]);
+    if (all === 0) drawPortal(layout());
   }
 
   /* 머리 바로 위에 붙는 아담한 체력바 + HP 숫자 (일반 몹·보스 공통) */
   /* 머리 위 미니 체력바 기하 (아담하게: 두께 2.6~3.2px, 폭은 캐릭터 폭의 절반 이하) */
-  function hpBarGeom(x, y, w, h, hb) {
+  function hpBarGeom(x, y, w, h, hb, isBoss) {
     /* hb: 스프라이트마다 다른 '머리 꼭대기' 비율 (기본 1.0 = 바운딩 최상단) */
+    var bos = isBoss == null ? !!(mon && mon.isBoss) : !!isBoss;
     var top = y - h * (hb == null ? 1 : hb);
     return {
-      x: x, y: top - 3.4, w: clamp(w * (mon.isBoss ? 0.44 : 0.5), 24, W * (mon.isBoss ? 0.26 : 0.22)),
-      h: mon.isBoss ? 3.2 : 2.6, headTop: top
+      x: x, y: top - 3.4, w: clamp(w * (bos ? 0.44 : 0.5), 24, W * (bos ? 0.26 : 0.22)),
+      h: bos ? 3.2 : 2.6, headTop: top
     };
   }
-  function drawMonsterHp(x, y, w, h, hb) {
-    var G = hpBarGeom(x, y, w, h, hb);
+  function drawMonsterHp(m, x, y, w, h, hb) {
+    var G = hpBarGeom(x, y, w, h, hb, m.isBoss);
     var bw = G.w, bh = G.h, by = G.y;
-    var ratio = clamp(mon.hp / mon.maxHp, 0, 1);
+    var ratio = clamp(m.hp / m.maxHp, 0, 1);
     ctx.save();
-    ctx.globalAlpha = clamp(0.35 + (mon.appear == null ? 1 : mon.appear) * 0.65, 0, 1);
+    ctx.globalAlpha = clamp(0.35 + (m.appear == null ? 1 : m.appear) * 0.65, 0, 1);
     /* 바탕 */
     ctx.fillStyle = 'rgba(4,2,10,.62)';
     pathRounded(x - bw / 2, by, bw, bh, bh / 2);
     ctx.fill();
     /* 현재 체력 */
     var hg = ctx.createLinearGradient(x - bw / 2, 0, x + bw / 2, 0);
-    if (mon.isBoss) { hg.addColorStop(0, '#ff2d55'); hg.addColorStop(0.7, '#ff7b54'); hg.addColorStop(1, '#ffd166'); }
+    if (m.isBoss) { hg.addColorStop(0, '#ff2d55'); hg.addColorStop(0.7, '#ff7b54'); hg.addColorStop(1, '#ffd166'); }
     else { hg.addColorStop(0, '#48d98a'); hg.addColorStop(1, '#b7ff7a'); }
     ctx.fillStyle = hg;
     pathRounded(x - bw / 2, by, Math.max(1.2, bw * ratio), bh, bh / 2);
     ctx.fill();
     /* 얇은 테두리 */
-    ctx.strokeStyle = mon.isBoss ? 'rgba(255,170,150,.3)' : 'rgba(255,255,255,.18)';
+    ctx.strokeStyle = m.isBoss ? 'rgba(255,170,150,.3)' : 'rgba(255,255,255,.18)';
     ctx.lineWidth = 0.6;
     pathRounded(x - bw / 2, by, bw, bh, bh / 2);
     ctx.stroke();
     /* HP 숫자 — 아주 작게 */
-    var txt = fmtHp(mon.hp) + '/' + fmtHp(mon.maxHp);
-    ctx.font = '800 7px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif';
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 2.2;
-    ctx.strokeStyle = 'rgba(3,2,8,.92)';
-    ctx.strokeText(txt, x, by - 1.6);
-    ctx.fillStyle = mon.isBoss ? '#ffd9dc' : '#d8f6e2';
-    ctx.fillText(txt, x, by - 1.6);
+    if (m.isBoss || m === mon) {
+      var txt = fmtHp(m.hp) + '/' + fmtHp(m.maxHp);
+      ctx.font = '800 7px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = 'rgba(3,2,8,.92)';
+      ctx.strokeText(txt, x, by - 1.6);
+      ctx.fillStyle = m.isBoss ? '#ffd9dc' : '#d8f6e2';
+      ctx.fillText(txt, x, by - 1.6);
+    }
     ctx.restore();
   }
 
@@ -8167,7 +8589,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     var p = 1 - clamp(spawnT / 0.6, 0, 1);
     var r = 10 + p * 16;
     ctx.save();
-    ctx.translate(L.monX, L.gy - 6);
+    ctx.translate(L.monX, L.monY - 6);
     ctx.scale(1, 0.32);
     ctx.globalCompositeOperation = 'lighter';
     ctx.strokeStyle = 'rgba(150,120,255,' + (0.25 + p * 0.35).toFixed(2) + ')';
@@ -8198,7 +8620,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       var im = IMG[COMP_KEYS[i]];
       var sz = heff * d.size;
       var w = im && im.height ? sz * (im.width / im.height) : sz * 0.85;
-      var x = L.heroX + d.dx * heff;
+      var x = L.heroX + d.dx * heff * (heroFace < 0 ? -1 : 1);
       var y = L.gy + d.dy * heff;
       var half = w * 0.5;
       if (x - half < 2) x = 2 + half;
@@ -8271,7 +8693,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       if (s.im && s.im.width) {
         ctx.save();
         ctx.translate(x, y);
-        ctx.scale(1 + f * 0.06, (1 - f * 0.045) * br);
+        ctx.scale((heroFace < 0 ? -1 : 1) * (1 + f * 0.06), (1 - f * 0.045) * br);
         try { ctx.drawImage(s.im, -s.w * 0.5, -s.h, s.w, s.h); } catch (e) { }
         ctx.restore();
       }
@@ -8280,7 +8702,7 @@ function drawWeaponSword(g, id, L, hw, t) {
       if (f > 0.05) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        var hx = x + s.w * 0.28, hy = y - s.h * 0.58;
+        var hx = x + s.w * 0.28 * heroFace, hy = y - s.h * 0.58;
         var rr = s.h * 0.22 * f + 2;
         var fg = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr);
         fg.addColorStop(0, 'rgba(255,255,255,' + (0.75 * f).toFixed(2) + ')');
@@ -8446,8 +8868,6 @@ function drawWeaponSword(g, id, L, hw, t) {
         grad.addColorStop(0, hc.g0);
         grad.addColorStop(0.45, hc.g1);
         grad.addColorStop(1, hc.g2);
-        ctx.shadowColor = hc.shadow;
-        ctx.shadowBlur = 24;
         // 넓은 잔광
         ctx.strokeStyle = grad;
         ctx.globalAlpha = (1 - ap) * 0.32;
@@ -8458,7 +8878,6 @@ function drawWeaponSword(g, id, L, hw, t) {
         ctx.lineWidth = aw * (1 - ap * 0.4);
         ctx.beginPath(); ctx.arc(0, 0, rr, lo, hi); ctx.stroke();
         // 흰 심
-        ctx.shadowBlur = 0;
         ctx.strokeStyle = 'rgba(255,255,255,.98)';
         ctx.lineWidth = Math.max(1.2, aw * 0.34);
         ctx.beginPath(); ctx.arc(0, 0, rr * 0.985, lo + (hi - lo) * 0.08, hi - (hi - lo) * 0.05); ctx.stroke();
@@ -8594,10 +9013,11 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (fx.shake > 0.2) ctx.translate(rand(-fx.shake, fx.shake) * 0.6, rand(-fx.shake, fx.shake) * 0.4);
 
     drawCompanionCircle();
+    drawMobsBack();       // 영웅보다 뒤(위)에 선 몬스터부터
     drawCompanions();
     drawWings();          // 🪽 날개는 영웅 몸통 '뒤'에 깔린다
     drawHero();
-    drawMonster();
+    drawMobsFront();      // 영웅보다 앞(아래)에 선 몬스터는 나중에
     drawEffects();
     ctx.restore();
 
@@ -9801,7 +10221,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     S.heroHp = CFG.heroHpBase;
     heroDownT = 0; monAtkT = 0;
     S.comps = [0, 0, 0, 0, 0];
-    mon = null; boss = null; gateT = 0; spawnT = 0.4;
+    mon = null; boss = null; mobs = []; gateT = 0; spawnT = 0.4;
     S.skLv = defaultSkLv();          // 스킬 레벨도 골드 성장 요소라 초기화
     /* 🪽 날개 코스튬(S.wing)은 능력치가 없는 순수 외형이라 환생해도 그대로 유지한다 */
     for (var i = 0; i < 3; i++) { sk.cd[i] = 0; sk.act[i] = 0; }
@@ -10509,7 +10929,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     modalAction = function (act) {
       if (act === 'resetOk') {
         S = defaultState();
-        mon = null; boss = null; gateT = 0; spawnT = 0.4;
+        mon = null; boss = null; mobs = []; gateT = 0; spawnT = 0.4;
         save(); closeModal(); buildPanel(); updateUI();
         toast('새 게임을 시작합니다');
       } else closeModal();
@@ -10548,7 +10968,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     modalAction = function (act) {
       if (act === 'importOk') {
         S = loaded;
-        mon = null; boss = null; gateT = 0; spawnT = 0.4;
+        mon = null; boss = null; mobs = []; gateT = 0; spawnT = 0.4;
         for (var i = 0; i < 3; i++) { sk.cd[i] = 0; sk.act[i] = 0; }
         save(); closeModal(); buildPanel(); updateUI(); syncSound();
         toast('📥 세이브를 불러왔습니다');
@@ -11062,7 +11482,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     drawScene();
 
     uiAcc += dt;
-    if (uiAcc >= 0.1) { uiAcc = 0; updateUI(); }
+    if (uiAcc >= 0.14) { uiAcc = 0; updateUI(); }
 
     requestAnimationFrame(frame);
   }
@@ -11163,18 +11583,20 @@ function drawWeaponSword(g, id, L, hw, t) {
       var G = wingGeom();
       if (!G) return { on: false, i: -1, style: '', count: 0, rings: 0, halo: 0, radius: 0, colors: [], stats: wingAuraStats };
       var A = WING_AURA[G.i];
+      var V = wingView(G) || { x: G.x, y: G.y, box: G.box };
       return {
         on: true, i: G.i, style: A.style, count: A.part, rings: A.ring + 1, halo: A.halo,
         radius: G.span * 0.60, colors: A.c, beam: A.beam || 0, bolt: A.bolt || 0,
-        box: G.box, root: { x: G.x, y: G.y }, stats: wingAuraStats
+        box: V.box, root: { x: V.x, y: V.y }, stats: wingAuraStats
       };
     },
     wingScale: wingScale, wingEquipped: wingEquipped, setWing: setWing, openWingPicker: openWingPicker,
     get wingInfo() {
       var G = wingGeom();
+      var V = wingView(G);
       return {
         on: wingEquipped(), scale: wingEquipped() >= 0 ? wingScale(wingEquipped()) : 0,
-        box: G ? G.box : null, span: G ? G.span : 0, defs: WING_DEF,
+        box: V ? V.box : null, span: G ? G.span : 0, defs: WING_DEF,
         ready: WING_READY, total: WING_TOTAL,
         loaded: WING_KEYS.map(function (k) { return !!(IMG[k] && IMG[k].width); })
       };
@@ -11220,15 +11642,34 @@ function drawWeaponSword(g, id, L, hw, t) {
     get heroBar() { var L = layout(), R = poseRect(fx.heroPose.key || 'hero'); return heroHpGeom(L.heroX, L.gy, R.w, R.h); },
     get hpBar() {
       if (!mon || mon.dead) return null;
-      var L = layout();
-      var kind = MON_KINDS[mon.kind];
-      var bk = mon.isBoss ? (BOSS_KINDS[mon.bossKind] || BOSS_KINDS[0]) : null;
-      var hh = (mon.isBoss ? L.bossH * (bk.sc || 1) : L.monH * (kind.sc || 1));
-      var im = IMG[bk ? bk.art : kind.art] || IMG.mon1;
-      var ww = im && im.width ? hh * (im.width / im.height) : hh;
-      var maxW = W * (mon.isBoss ? 0.72 : 0.5);
-      if (ww > maxW) { hh *= maxW / ww; ww = maxW; }
-      return hpBarGeom(L.monX, L.gy, ww, hh, mon.isBoss ? (bk.hb == null ? 1 : bk.hb) : kind.hb);
+      var G = mobGeom(mon);
+      return hpBarGeom(G.x, G.y, G.w, G.h,
+        mon.isBoss ? (G.bk && G.bk.hb != null ? G.bk.hb : 1) : G.kind.hb, mon.isBoss);
+    },
+    /* 필드 — 다수 몬스터 사냥 상태 확인용 */
+    get mobs() {
+      return mobs.map(function (m) {
+        var g = mobGeom(m);
+        return {
+          id: m.id, name: m.name, kind: m.kind, isBoss: !!m.isBoss,
+          hp: m.hp, maxHp: m.maxHp, dead: !!m.dead,
+          u: m.u, v: m.v, x: g.x, y: g.y, w: g.w, h: g.h
+        };
+      });
+    },
+    get field() {
+      var f = fieldBox();
+      return { box: f, hero: { x: heroPos().x, y: heroPos().y, u: heroU, v: heroV, face: heroFace }, max: FIELD_MAX };
+    },
+    /* 테스트용 — 다음 프레임에 필드 무리를 바로 부른다 */
+    respawnNow: function () { spawnT = 0; fieldT = 0; return true; },
+    /* 테스트용 — 살아있는 몬스터 객체 그대로 (hp 조절 등) */
+    get mobList() { return mobs; },
+    /* 검수용 — 영웅을 필드의 특정 자리로 옮긴다 (0~1) */
+    placeHero: function (u, v) {
+      heroU = clamp(Number(u), 0.20, 0.78);
+      heroV = clamp(Number(v), 0.06, 0.98);
+      return heroPos();
     },
     offerOffline: offerOffline, compLevelCost: compLevelCost, upCost: upCost,
     rank: {
@@ -11344,13 +11785,15 @@ function drawWeaponSword(g, id, L, hw, t) {
       var slots = compSlots().map(function (s) {
         return { i: s.i, x: s.x, y: s.y, w: s.w, h: s.h, air: s.air, lv: S.comps[s.i] | 0 };
       });
-      var mh = mon ? (mon.isBoss ? L.bossH : L.monH * (MON_KINDS[mon.kind].sc || 1)) : 0;
-      var mw = mon ? (IMG[MON_KINDS[mon.kind].art] ? mh * (IMG[MON_KINDS[mon.kind].art].width / IMG[MON_KINDS[mon.kind].art].height) : mh) : 0;
+      var MG = mon ? mobGeom(mon) : null;
+      var mh = MG ? MG.h : 0, mw = MG ? MG.w : 0;
+      var mcx = MG ? MG.x : L.monX;      // 몬스터가 없을 때도 기본 자리를 알려 준다
+      var mcy = MG ? MG.y : L.monY;
       return {
         slots: slots,
         active: act,
-        hero: { x: L.heroX - R.w * 0.5, y: L.gy - R.h, w: R.w, h: R.h },
-        mon: { x: L.monX - mw * 0.5, y: L.gy - mh, w: mw, h: mh },
+        hero: { x: L.heroX - R.w * 0.5, y: L.gy - R.h, w: R.w, h: R.h, face: heroFace },
+        mon: { x: mcx - mw * 0.5, y: mcy - mh, w: mw, h: mh },
         sizeRatio: slots.map(function (s) { return s.h / R.h; }),
         W: W, H: H
       };
