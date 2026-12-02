@@ -7014,7 +7014,7 @@ function drawWeaponSword(g, id, L, hw, t) {
   function refillField() {
     var alive = liveMobs().length;
     if (alive >= FIELD_MAX) return;
-    if (S.kills >= CFG.killsPerStage && S.autoBoss) return;   // 보스 게이트 중에는 채우지 않는다
+    if (S.kills >= CFG.killsPerStage && S.autoBoss && gateT <= 0) return;   // 보스전이 실제로 시작된 뒤엔 채우지 않는다
     addFieldMob(null);
   }
 
@@ -7492,7 +7492,8 @@ function drawWeaponSword(g, id, L, hw, t) {
           if (S.kills >= CFG.killsPerStage && S.autoBoss) spawnMonster(true);
           else spawnWave();
         }
-      } else if (aliveN < FIELD_MAX && !(S.kills >= CFG.killsPerStage && S.autoBoss)) {
+      } else if (aliveN < FIELD_MAX && !(S.kills >= CFG.killsPerStage && S.autoBoss && gateT <= 0)) {
+        /* 보스 도전 게이트가 도는 동안에도 계속 채운다 — 보스가 나설 때 한꺼번에 사라지게 */
         fieldT -= dt;
         if (fieldT <= 0) {
           /* 15마리 필드가 비어 보이지 않게 — 많이 비었을 때는 빨리 채운다 */
