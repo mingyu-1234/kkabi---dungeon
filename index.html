@@ -6855,7 +6855,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     }
   }
 
-  var FX_PART_MAX = 88, FX_DMG_MAX = 18, FX_RING_MAX = 26, FX_SHOT_MAX = 22;
+  var FX_PART_MAX = 88, FX_DMG_MAX = 12, FX_RING_MAX = 26, FX_SHOT_MAX = 22;
   function emitBurst(x, y, color, n, opt) {
     opt = opt || {};
     var sp = opt.speed || 1;
@@ -7038,7 +7038,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     var y = py != null ? py : L.monY - L.monH * 0.62;
     var tier = o.tier || (o.crit ? 'crit' : null);
     fx.dmg.push({
-      x: x + rand(-8, 8), y: y - rand(0, 12),
+      x: x + rand(-8, 8), y: y - rand(0, 24),
       vy: rand(-52, -34), vx: rand(-10, 10),
       life: o.big ? 1.0 : 0.8, max: o.big ? 1.0 : 0.8,
       txt: (o.prefix || '') + fmt(amount),
