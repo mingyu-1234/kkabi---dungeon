@@ -1062,8 +1062,8 @@ function loadSave() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
     S.best = Math.max(1, d.best | 0 || 1);
-    S.gold = Math.max(0, d.gold | 0 || 150);
-    S.gems = Math.max(0, d.gems | 0 || 40);
+    S.gold = Math.max(0, d.gold != null ? d.gold | 0 : 150);
+    S.gems = Math.max(0, d.gems != null ? d.gems | 0 : 40);
     S.muted = !!d.muted;
     S.roster = Object.assign(defaultRoster(), d.roster || {});
     Object.keys(S.roster).forEach(id => {
