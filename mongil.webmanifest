@@ -1,0 +1,36 @@
+{
+  "name": "TAG LEGENDS — 75장 카드 배틀",
+  "short_name": "TAG LEGENDS",
+  "description": "75장 카드를 모아 5지역 50스테이지와 10단계 보스를 공략하는 3인 태그 카드 RPG. 홈 화면에 추가하면 주소창 없이 가로 전체화면으로 열립니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./mongil.html",
+  "scope": "./",
+  "id": "./mongil.html",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "background_color": "#05070e",
+  "theme_color": "#05070e",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
