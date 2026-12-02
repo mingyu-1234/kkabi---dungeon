@@ -766,6 +766,53 @@
   }
   .wTile .wAct.off i{color:#c9b48a;}
   .wTile.locked .wIco svg{opacity:.55;}
+  /* 장신구 타일 — 아이콘은 SVG 라서 칸 안에서 또렷하게 */
+  .wTile .wIco svg.aArt{width:24px; height:24px; filter:drop-shadow(0 0 4px currentColor);}
+  .wHeroIcon svg.aArt{width:38px; height:38px; filter:drop-shadow(0 0 7px currentColor);}
+  /* 카드 안 핵심 능력치 한 줄 (⚔️+12% / 🛡️+14%) */
+  .wTile .tBonus{
+    font-size:7.6px; font-weight:900; letter-spacing:-.35px; line-height:1;
+    white-space:nowrap; max-width:100%; overflow:hidden;
+    text-shadow:0 0 5px currentColor;
+  }
+
+  /* ---- 💍 반지 · 📿 목걸이: 장착 요약 1줄 + 서브 탭 ---- */
+  .eqSum{display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin:0 0 5px;}
+  .eqSlot{
+    position:relative; display:flex; flex-direction:column; align-items:center; gap:1px;
+    padding:5px 3px 4px; border-radius:11px; border:1px solid rgba(255,255,255,.1);
+    font-family:inherit; color:#cfc7e6; min-width:0; overflow:hidden;
+    background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(255,255,255,.015));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .eqSlot.on{
+    border-color:rgba(255,212,121,.55);
+    box-shadow:0 0 0 1px rgba(255,212,121,.3), inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .eqSlot .esIco{width:100%; height:30px; display:flex; align-items:center; justify-content:center; overflow:hidden;}
+  .eqSlot .esIco svg{width:27px; height:27px; filter:drop-shadow(0 0 5px currentColor);}
+  .eqSlot .esIco svg.aArt{width:27px; height:27px;}
+  .eqSlot .esIco .wArt{width:64%; height:26px;}
+  .eqSlot .esIco .wingArt{width:62%; height:26px;}
+  .eqSlot .esEmpty{font-size:17px; font-style:normal; opacity:.38; filter:grayscale(.35);}
+  .eqSlot .esLbl{font-size:7.6px; font-weight:900; letter-spacing:.5px; color:#a99bd6; line-height:1.15;}
+  .eqSlot .esName{
+    font-size:8.2px; font-weight:900; color:#e6dfff; line-height:1.2;
+    max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .eqSub{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:0 0 6px;}
+  .eqSubBtn{
+    padding:7px 2px; border-radius:10px; border:1px solid rgba(255,255,255,.11);
+    font-family:inherit; font-size:9.2px; font-weight:900; letter-spacing:-.35px; color:#cfc7e6;
+    background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07); white-space:nowrap; overflow:hidden;
+  }
+  .eqSubBtn.on{
+    color:#ffe6a8; border-color:rgba(255,212,121,.55);
+    background:linear-gradient(180deg,rgba(255,212,121,.2),rgba(255,212,121,.05));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .eqSubBtn:active, .eqSlot:active{transform:scale(.98);}
   .miniBtn:disabled{opacity:.45;}
 
   /* ---- 🪽 날개 코스튬: 장착 무기 카드 아래 미니 바 + 갈아입기 모달 ---- */
@@ -3858,6 +3905,773 @@ function drawWeaponSword(g, id, L, hw, t) {
     return weaponBaseAtk(i, lv);
   }
 
+  /* =========================================================
+     2-c. 💍 반지 · 📿 목걸이 — 40종 × 2 (10등급 × 1~4등급)
+     ---------------------------------------------------------
+     · 반지 : 공격력(%) 이 핵심, 치명타 피해(%)가 부가
+     · 목걸이: 방어력(%) 이 핵심, 골드 획득(%)·보스 피해(%)가 부가
+     · 강화 레벨(GLv)이 오르면 모든 수치가 함께 오른다 (무기와 같은 흐름)
+     ========================================================= */
+  var GLV_CAP = 120;         // 장신구 강화 최대 레벨 (무기와 동일)
+  var GATK_STEP = 0.030;     // 반지 공격력: 레벨당 +3.0%
+  var GCRIT_STEP = 0.020;    // 반지 치명피해: 레벨당 +2.0%
+  var GDEF_STEP = 0.028;     // 목걸이 방어력: 레벨당 +2.8%
+  var GGOLD_STEP = 0.020;    // 목걸이 골드: 레벨당 +2.0%
+  var GBOSS_STEP = 0.030;    // 목걸이 보스 피해: 레벨당 +3.0%
+
+  /* 반지는 등급마다 링 밴드 형태가 다르고, 목걸이는 등급마다 체인 스타일이 다르다.
+     같은 등급 안 1~4등급은 보석 컷(펜던트)이 각각 달라 40종이 모두 다른 형태가 된다. */
+  var RING_BANDS = ['단순 링', '땋은 링', '가시 링', '용린 링', '쌍고리', '왕관 세팅', '날개 링', '룬 링', '사슬 링', '성광 링'];
+  var ACC_CUTS = ['원형', '사각', '물방울', '마름모', '별', '초승달', '쌍보석', '문장', '눈', '파편', '심장', '오브'];
+  var NECK_CHAINS = ['가죽끈', '은사슬', '금사슬', '고리사슬', '빛고리', '땋은 사슬', '가시 사슬', '룬 사슬', '진주 사슬', '공허 사슬'];
+  var NECK_PENDANTS = ['방울', '십자', '심장', '룬석', '용발톱', '별', '모래시계', '검방패', '날개', '오브', '차원고리', '초승달'];
+
+  var RING_NAMES = [
+    ['낡은 구리 반지', '수련생 가죽 반지', '경비병 철 반지', '녹슨 은 반지'],
+    ['초심자 은가락지', '기사단 문장 반지', '은세공 반지', '룬 새김 반지'],
+    ['미스릴 띠 반지', '서리 물방울 반지', '흑요석 반지', '수정 결정 반지'],
+    ['바람의 가시 반지', '성기사 성광 반지', '화염 룬 반지', '심해 소용돌이 반지'],
+    ['서리한 서릿반지', '뇌전 쌍고리', '황혼의 왕관 반지', '용비늘 반지'],
+    ['심연의 눈 반지', '유성 파편 반지', '종말의 문장 반지', '심연 성좌 반지'],
+    ['오로라 프리즘 반지', '청람 성광 반지', '유성우 궤적 반지', '빙휘 결정 반지'],
+    ['백광 성흔 반지', '창세 황금 반지', '천상 성좌 반지', '영원 태양 반지'],
+    ['혈염 장미 반지', '진홍 심장 반지', '홍염 봉인 반지', '영겁 혈성 반지'],
+    ['흑염 혼돈 반지', '적보라 공허 반지', '종언 칠흑 반지', '태초 삼킨 혼돈 반지']
+  ];
+  var NECK_NAMES = [
+    ['낡은 가죽 목걸이', '수련생 뼈 목걸이', '경비병 철 펜던트', '구리 방울 목걸이'],
+    ['견습 기사 은사슬', '기사단 문장 목걸이', '은날개 펜던트', '룬석 목걸이'],
+    ['미스릴 사슬 목걸이', '서리 물방울 목걸이', '흑요석 눈 목걸이', '수정 십자 목걸이'],
+    ['바람 깃털 목걸이', '성기사 성광 십자', '화염 심장 목걸이', '심해 진주 목걸이'],
+    ['서리한 성수 목걸이', '뇌전 룬사슬', '황혼 모래시계', '용발톱 목걸이'],
+    ['심연의 눈 목걸이', '유성 성궤 목걸이', '종말 서약 목걸이', '심연 성좌 목걸이'],
+    ['오로라 프리즘 목걸이', '청람 성광 목걸이', '유성우 궤적 목걸이', '빙휘 서리 목걸이'],
+    ['백광 성흔 목걸이', '창세 황금 목걸이', '천상 성좌 목걸이', '영원 태양 목걸이'],
+    ['혈염 심장 목걸이', '진홍 장미 목걸이', '홍염 봉인 목걸이', '영겁 혈성 목걸이'],
+    ['흑염 혼돈 목걸이', '적보라 공허 목걸이', '종언 칠흑 목걸이', '태초 삼킨 혼돈 목걸이']
+  ];
+
+  /* 40종 생성 — 등급 안 1~4등급마다 가격·능력치가 자연스럽게 오른다.
+     해금·강화 가격은 같은 자리 무기의 35% 수준(두 슬롯을 같이 키우는 부담을 고려). */
+  function buildAccList(names, kind) {
+    var arr = [], t, g, wi, w, item;
+    for (t = 0; t < TIERS.length; t++) {
+      for (g = 1; g <= 4; g++) {
+        wi = t * 4 + (g - 1);
+        w = WEAPONS[wi] || WEAPONS[WEAPONS.length - 1];
+        item = {
+          name: names[t][g - 1], tier: t, grade: g,
+          cost: Math.max(120, Math.floor((w.cost || 0) * 0.35)),
+          up: Math.max(20, Math.floor((w.up || 40) * 0.35))
+        };
+        if (kind === 'ring') {
+          item.band = t;                              // 링 밴드 형태 (등급별)
+          item.cut = (t + (g - 1) * 3) % ACC_CUTS.length;   // 보석 컷 (등급 안에서 다름)
+          item.atk = 0.02 * Math.pow(1.45, t) * (1 + 0.22 * (g - 1));
+          item.crit = 0.008 * Math.pow(1.42, t) * (1 + 0.20 * (g - 1));
+        } else {
+          item.chain = t;                             // 체인 스타일 (등급별)
+          item.pend = (t * 4 + g) % NECK_PENDANTS.length;   // 펜던트 실루엣
+          item.def = 0.03 * Math.pow(1.44, t) * (1 + 0.22 * (g - 1));
+          item.gold = 0.02 * Math.pow(1.40, t) * (1 + 0.20 * (g - 1));
+          item.boss = 0.015 * Math.pow(1.45, t) * (1 + 0.22 * (g - 1));
+        }
+        arr.push(item);
+      }
+    }
+    return arr;
+  }
+  var RINGS = buildAccList(RING_NAMES, 'ring');
+  var NECKS = buildAccList(NECK_NAMES, 'neck');
+
+  function accList(kind) { return kind === 'neck' ? NECKS : RINGS; }
+  function accDef(kind, i) {
+    var L = accList(kind);
+    return L[clamp(i | 0, 0, L.length - 1)] || L[0];
+  }
+  function accTierOf(kind, i) { return TIERS[clamp(accDef(kind, i).tier | 0, 0, TIERS.length - 1)]; }
+  function accLabel(kind, i) { return accTierOf(kind, i).name + ' ' + accDef(kind, i).grade + '등급'; }
+
+  /* 지금 레벨에서의 실제 보너스 (소수 = 비율) */
+  function accVal(kind, i, lv) {
+    var it = accDef(kind, i), L = Math.max(1, lv | 0);
+    if (kind === 'ring') {
+      return {
+        atk: it.atk * (1 + GATK_STEP * (L - 1)),
+        crit: it.crit * (1 + GCRIT_STEP * (L - 1))
+      };
+    }
+    return {
+      def: it.def * (1 + GDEF_STEP * (L - 1)),
+      gold: it.gold * (1 + GGOLD_STEP * (L - 1)),
+      boss: it.boss * (1 + GBOSS_STEP * (L - 1))
+    };
+  }
+  function accUpCost(kind, i, lv) {
+    var it = accDef(kind, i);
+    var L = Math.max(1, lv | 0);
+    if (L >= GLV_CAP) return 0;
+    return Math.floor(it.up * Math.pow(1.28, L - 1));
+  }
+  function accPctTxt(v) {
+    var p = Math.round((v || 0) * 1000) / 10;
+    return (p % 1 === 0 ? String(p | 0) : p.toFixed(1)) + '%';
+  }
+  /* 장착 중인 반지·목걸이가 주는 보너스 합 (없으면 전부 0) */
+  function accBonus(st) {
+    var out = {
+      atkPct: 0, critDmgPct: 0, defPct: 0, goldPct: 0, bossPct: 0,
+      ring: -1, neck: -1, ringLv: 0, neckLv: 0
+    };
+    var src = st || S;
+    if (!src || !src.acc) return out;
+    var r = src.acc.ring, n = src.acc.neck, v;
+    if (r && r.eq >= 0 && r.own && r.own[r.eq]) {
+      out.ring = r.eq | 0;
+      out.ringLv = Math.max(1, r.lv[r.eq] | 0);
+      v = accVal('ring', out.ring, out.ringLv);
+      out.atkPct = v.atk; out.critDmgPct = v.crit;
+    }
+    if (n && n.eq >= 0 && n.own && n.own[n.eq]) {
+      out.neck = n.eq | 0;
+      out.neckLv = Math.max(1, n.lv[n.eq] | 0);
+      v = accVal('neck', out.neck, out.neckLv);
+      out.defPct = v.def; out.goldPct = v.gold; out.bossPct = v.boss;
+    }
+    return out;
+  }
+
+  /* ── 장신구 아이콘 (인라인 SVG) ──────────────────────────
+     · 반지  40종: 링 밴드 10형 × 보석 컷 12종, 1~4급 장식
+     · 목걸이 40종: 체인 10형 × 펜던트 12종, 1~4급 장식
+     같은 색만 바뀌는 복제가 아니라 형태 자체가 모두 다르다. */
+  function accN(v) { return Math.round(v * 100) / 100; }
+  function accPolar(cx, cy, r, deg) {
+    var a = deg * Math.PI / 180;
+    return [accN(cx + Math.cos(a) * r), accN(cy + Math.sin(a) * r)];
+  }
+  function accStar(cx, cy, R, r, n) {
+    var d = '', i, a, rr, x, y;
+    for (i = 0; i < n * 2; i++) {
+      a = -Math.PI / 2 + i * Math.PI / n;
+      rr = (i % 2 === 0) ? R : r;
+      x = accN(cx + Math.cos(a) * rr); y = accN(cy + Math.sin(a) * rr);
+      d += (i === 0 ? 'M' : 'L') + x + ' ' + y;
+    }
+    return d + 'Z';
+  }
+  function accIconBoxStyle(tier) {
+    var ti = TIERS[clamp(tier | 0, 0, TIERS.length - 1)];
+    return 'background:radial-gradient(72% 104% at 50% 54%, rgba(' + ti.rgb + ',.34), rgba(12,8,24,.58) 74%),' +
+      'linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015))';
+  }
+
+  /* 반지 — 링 밴드 10형 (등급마다) */
+  function ringBandSVG(t, col) {
+    var s = '', i, a, p1, p2, p3, x, y;
+    if (t === 0) {
+      s += '<circle cx="12" cy="14" r="6.1" stroke="' + col + '" stroke-width="1.9"/>';
+      s += '<path d="M7.5 17.3c1.2 1.3 2.8 2 4.5 2s3.3-.7 4.5-2" stroke="#fff" stroke-opacity=".4" stroke-width=".7"/>';
+    } else if (t === 1) {
+      s += '<ellipse cx="12" cy="14" rx="6.1" ry="5.5" stroke="' + col + '" stroke-width="1.25" transform="rotate(-17 12 14)"/>';
+      s += '<ellipse cx="12" cy="14" rx="6.1" ry="5.5" stroke="' + col + '" stroke-opacity=".78" stroke-width="1.25" transform="rotate(17 12 14)"/>';
+    } else if (t === 2) {
+      s += '<circle cx="12" cy="14" r="6" stroke="' + col + '" stroke-width="1.45"/>';
+      for (i = 0; i < 5; i++) {
+        a = 60 + i * 60;
+        if (a >= 360) continue;
+        p1 = accPolar(12, 14, 5.9, a - 15);
+        p2 = accPolar(12, 14, 5.9, a + 15);
+        p3 = accPolar(12, 14, 8.1, a);
+        s += '<path d="M' + p1[0] + ' ' + p1[1] + 'L' + p3[0] + ' ' + p3[1] + 'L' + p2[0] + ' ' + p2[1] + 'Z" fill="' + col + '"/>';
+      }
+    } else if (t === 3) {
+      s += '<circle cx="12" cy="14" r="6" stroke="' + col + '" stroke-width="1.45"/>';
+      s += '<path d="M6.6 12.2c.7 2.6 2.7 4.2 5.4 4.2s4.7-1.6 5.4-4.2" stroke="' + col + '" stroke-opacity=".9" stroke-width=".8"/>';
+      s += '<path d="M8 9.3c.7.7 1.5 1 2.4 1M16 9.3c-.7.7-1.5 1-2.4 1M12 8.1v1.5" stroke="' + col + '" stroke-opacity=".85" stroke-width=".8"/>';
+      s += '<path d="M4.9 13.4l1.7-.5-1.7-.6zM19.1 13.4l-1.7-.5 1.7-.6z" fill="' + col + '"/>';
+    } else if (t === 4) {
+      s += '<circle cx="8.7" cy="14" r="4.7" stroke="' + col + '" stroke-width="1.5"/>';
+      s += '<circle cx="15.3" cy="14" r="4.7" stroke="' + col + '" stroke-width="1.5" stroke-opacity=".85"/>';
+      s += '<circle cx="8.7" cy="14" r="2.6" stroke="#fff" stroke-opacity=".18" stroke-width=".7"/>';
+    } else if (t === 5) {
+      s += '<circle cx="12" cy="14" r="5.9" stroke="' + col + '" stroke-width="1.45"/>';
+      s += '<path d="M8.5 9.2 10 5M15.5 9.2 14 5M6.9 12.3l3.3-1.1M17.1 12.3l-3.3-1.1" stroke="' + col + '" stroke-width="1" stroke-linecap="round"/>';
+      s += '<path d="M6.6 16.8h10.8" stroke="' + col + '" stroke-opacity=".55" stroke-width=".8"/>';
+    } else if (t === 6) {
+      s += '<circle cx="12" cy="14" r="5.7" stroke="' + col + '" stroke-width="1.4"/>';
+      s += '<path d="M6.5 12C4.8 10.3 3.2 9.9 2.2 10.7c.4 2 1.9 3.3 4.3 3.5" fill="' + col + '" fill-opacity=".8"/>';
+      s += '<path d="M17.5 12c1.7-1.7 3.3-2.1 4.3-1.3-.4 2-1.9 3.3-4.3 3.5" fill="' + col + '" fill-opacity=".8"/>';
+      s += '<path d="M7.6 13.6C6.4 12.4 5.3 12 4.4 12.3M16.4 13.6c1.2-1.2 2.3-1.6 3.2-1.3" stroke="' + col + '" stroke-width=".6" stroke-opacity=".75"/>';
+    } else if (t === 7) {
+      s += '<circle cx="12" cy="14" r="6" stroke="' + col + '" stroke-width="1.6"/>';
+      s += '<path d="M8.8 11.1h1.3v1.9H8.8zM13.6 11h1.4M13.6 12.7h1.4M10.3 17.3h1.1l.7 1.1M12.6 17.3h1.1" stroke="' + col + '" stroke-width=".62" stroke-linejoin="round"/>';
+    } else if (t === 8) {
+      for (i = 0; i < 12; i++) {
+        a = i * 30;
+        x = accN(12 + Math.cos(a * Math.PI / 180) * 6.1);
+        y = accN(14 + Math.sin(a * Math.PI / 180) * 6.1);
+        s += '<ellipse cx="' + x + '" cy="' + y + '" rx="1.15" ry=".78" fill="none" stroke="' + col + '" stroke-width=".75" transform="rotate(' + accN(a) + ' ' + x + ' ' + y + ')"/>';
+      }
+      s += '<circle cx="12" cy="14" r="4.4" stroke="' + col + '" stroke-opacity=".35" stroke-width=".6"/>';
+    } else {
+      s += '<circle cx="12" cy="14" r="5.7" stroke="' + col + '" stroke-width="1.4"/>';
+      s += '<circle cx="12" cy="14" r="7.9" fill="none" stroke="' + col + '" stroke-width=".55" stroke-dasharray="1.1 1.7" stroke-opacity=".9"/>';
+      s += '<circle cx="12" cy="14" r="4.2" stroke="#fff" stroke-opacity=".2" stroke-width=".5"/>';
+    }
+    return s;
+  }
+
+  /* 반지 — 보석 컷 12종 (1~4급마다 컷이 다르다) */
+  function ringGemSVG(cut, col, g) {
+    var k = g === 4 ? 1.14 : (g === 3 ? 1.07 : 1);
+    var s = '', p;
+    if (cut === 0) {
+      s += '<circle cx="12" cy="6.1" r="' + accN(2.55 * k) + '" fill="' + col + '"/>';
+      s += '<circle cx="11.15" cy="5.2" r="' + accN(.85 * k) + '" fill="#fff" fill-opacity=".92"/>';
+      s += '<circle cx="12" cy="6.1" r="' + accN(2.55 * k) + '" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".4"/>';
+    } else if (cut === 1) {
+      s += '<rect x="' + accN(12 - 2.2 * k) + '" y="' + accN(6.1 - 2.2 * k) + '" width="' + accN(4.4 * k) + '" height="' + accN(4.4 * k) + '" rx=".55" fill="' + col + '"/>';
+      s += '<path d="M' + accN(12 - 2.2 * k) + ' ' + accN(6.1 - .9 * k) + 'L12 ' + accN(6.1 - 2.3 * k) + 'L' + accN(12 + 2.2 * k) + ' ' + accN(6.1 - .9 * k) + '" stroke="#fff" stroke-opacity=".5" stroke-width=".5"/>';
+      s += '<rect x="' + accN(12 - 2.2 * k) + '" y="' + accN(6.1 - 2.2 * k) + '" width="' + accN(4.4 * k) + '" height="' + accN(4.4 * k) + '" rx=".55" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".4"/>';
+    } else if (cut === 2) {
+      s += '<path d="M12 ' + accN(6.1 - 3.1 * k) +
+        'C' + accN(12 + 2.2 * k) + ' ' + accN(6.1 - 0.6 * k) + ' ' + accN(12 + 2.6 * k) + ' ' + accN(6.1 + 1.4 * k) + ' ' + accN(12 + 1.0 * k) + ' ' + accN(6.1 + 2.5 * k) +
+        'C' + accN(12 - 0.6 * k) + ' ' + accN(6.1 + 3.3 * k) + ' ' + accN(12 - 2.4 * k) + ' ' + accN(6.1 + 2.4 * k) + ' ' + accN(12 - 2.3 * k) + ' ' + accN(6.1 + 0.9 * k) +
+        'C' + accN(12 - 2.2 * k) + ' ' + accN(6.1 - 0.6 * k) + ' ' + accN(12 - 1.1 * k) + ' ' + accN(6.1 - 1.9 * k) + ' 12 ' + accN(6.1 - 3.1 * k) + 'Z" fill="' + col + '"/>';
+      s += '<path d="M11.3 5.3c-.3.9 0 1.9.8 2.6" stroke="#fff" stroke-opacity=".75" stroke-width=".55" fill="none"/>';
+    } else if (cut === 3) {
+      s += '<path d="M12 ' + accN(6.1 - 2.9 * k) + 'L' + accN(12 + 2.4 * k) + ' 6.1L12 ' + accN(6.1 + 2.9 * k) + 'L' + accN(12 - 2.4 * k) + ' 6.1Z" fill="' + col + '"/>';
+      s += '<path d="M12 ' + accN(6.1 - 2.9 * k) + 'L12 ' + accN(6.1 + 2.9 * k) + 'M' + accN(12 - 2.4 * k) + ' 6.1H' + accN(12 + 2.4 * k) + '" stroke="#fff" stroke-opacity=".42" stroke-width=".38"/>';
+    } else if (cut === 4) {
+      s += '<path d="' + accStar(12, 6.1, 2.9 * k, 1.2 * k, 5) + '" fill="' + col + '"/>';
+      s += '<circle cx="11.4" cy="5.4" r=".55" fill="#fff" fill-opacity=".85"/>';
+    } else if (cut === 5) {
+      var cr = accN(2.9 * k), cr2 = accN(3.7 * k);
+      s += '<path d="M' + accN(12 + 1.6 * k) + ' ' + accN(6.1 - cr) + 'a' + cr + ' ' + cr + ' 0 1 0 0 ' + accN(cr * 2) + ' ' + cr2 + ' ' + cr2 + ' 0 1 1 0-' + accN(cr * 2) + 'z" fill="' + col + '"/>';
+      s += '<circle cx="13.3" cy="4.6" r=".6" fill="#fff" fill-opacity=".85"/>';
+    } else if (cut === 6) {
+      s += '<circle cx="10.2" cy="6.5" r="' + accN(1.55 * k) + '" fill="' + col + '"/>';
+      s += '<circle cx="13.8" cy="5.2" r="' + accN(1.55 * k) + '" fill="' + col + '" fill-opacity=".85"/>';
+      s += '<circle cx="9.9" cy="6.1" r=".45" fill="#fff" fill-opacity=".8"/>';
+    } else if (cut === 7) {
+      s += '<path d="M12 ' + accN(6.1 - 2.9 * k) +
+        'L' + accN(12 + 2.5 * k) + ' ' + accN(6.1 - 2.0 * k) + 'L' + accN(12 + 2.5 * k) + ' ' + accN(6.1 + 0.4 * k) +
+        'C' + accN(12 + 2.5 * k) + ' ' + accN(6.1 + 2.3 * k) + ' ' + accN(12 + 1.2 * k) + ' ' + accN(6.1 + 3.4 * k) + ' 12 ' + accN(6.1 + 4.2 * k) +
+        'C' + accN(12 - 1.2 * k) + ' ' + accN(6.1 + 3.4 * k) + ' ' + accN(12 - 2.5 * k) + ' ' + accN(6.1 + 2.3 * k) + ' ' + accN(12 - 2.5 * k) + ' ' + accN(6.1 + 0.4 * k) +
+        'L' + accN(12 - 2.5 * k) + ' ' + accN(6.1 - 2.0 * k) + 'Z" fill="' + col + '"/>';
+      s += '<path d="M12 4.5v5M10.7 6.6h2.6" stroke="#fff" stroke-opacity=".55" stroke-width=".5"/>';
+    } else if (cut === 8) {
+      s += '<path d="M8.6 6.1c1.1-1.5 2.2-2.3 3.4-2.3s2.3.8 3.4 2.3c-1.1 1.5-2.2 2.3-3.4 2.3s-2.3-.8-3.4-2.3z" fill="' + col + '"/>';
+      s += '<circle cx="12" cy="6.1" r=".95" fill="#0b0714"/>';
+      s += '<circle cx="11.7" cy="5.8" r=".35" fill="#fff" fill-opacity=".9"/>';
+    } else if (cut === 9) {
+      s += '<path d="M12 ' + accN(6.1 - 3.1 * k) +
+        'L' + accN(12 + 2.1 * k) + ' ' + accN(6.1 - 1.0 * k) + 'L' + accN(12 + 1.2 * k) + ' ' + accN(6.1 + 2.6 * k) +
+        'L' + accN(12 - 1.2 * k) + ' ' + accN(6.1 + 3.1 * k) + 'L' + accN(12 - 2.5 * k) + ' ' + accN(6.1 + 0.5 * k) + 'Z" fill="' + col + '"/>';
+      s += '<path d="M12 3.4l-.6 2.7M13.4 5.6l-1.2 1.1" stroke="#fff" stroke-opacity=".6" stroke-width=".4"/>';
+    } else if (cut === 10) {
+      s += '<path d="M12 ' + accN(6.1 + 3.0 * k) +
+        'C' + accN(12 - 2.4 * k) + ' ' + accN(6.1 + 0.2 * k) + ' ' + accN(12 - 3.3 * k) + ' ' + accN(6.1 - 1.2 * k) + ' ' + accN(12 - 2.2 * k) + ' ' + accN(6.1 - 2.2 * k) +
+        'C' + accN(12 - 1.4 * k) + ' ' + accN(6.1 - 2.9 * k) + ' ' + accN(12 - 0.5 * k) + ' ' + accN(6.1 - 2.6 * k) + ' 12 ' + accN(6.1 - 1.8 * k) +
+        'C' + accN(12 + 0.5 * k) + ' ' + accN(6.1 - 2.6 * k) + ' ' + accN(12 + 1.4 * k) + ' ' + accN(6.1 - 2.9 * k) + ' ' + accN(12 + 2.2 * k) + ' ' + accN(6.1 - 2.2 * k) +
+        'C' + accN(12 + 3.3 * k) + ' ' + accN(6.1 - 1.2 * k) + ' ' + accN(12 + 2.4 * k) + ' ' + accN(6.1 + 0.2 * k) + ' 12 ' + accN(6.1 + 3.0 * k) + 'Z" fill="' + col + '"/>';
+      s += '<circle cx="10.5" cy="4.9" r=".55" fill="#fff" fill-opacity=".8"/>';
+    } else {
+      s += '<circle cx="12" cy="6.1" r="' + accN(2.6 * k) + '" fill="' + col + '"/>';
+      s += '<circle cx="12" cy="6.1" r="' + accN(1.55 * k) + '" fill="#fff" fill-opacity=".32"/>';
+      s += '<circle cx="12" cy="6.1" r="' + accN(2.6 * k) + '" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width=".42"/>';
+      s += '<circle cx="11.2" cy="5.3" r=".5" fill="#fff" fill-opacity=".95"/>';
+    }
+    return s;
+  }
+
+  /* 1~4등급 장식 — 급이 오를수록 보석이 커지고 광채·장식이 붙는다 */
+  function accGradeFx(cx, cy, col, g, kind) {
+    var s = '', i, a, r1, r2, p1, p2;
+    if (kind === 'ring' && g >= 2) {
+      /* 2급부터 링 어깨에 보석이 붙고, 3급은 룬 장식, 4급은 바깥 광휘 고리 */
+      s += '<circle cx="7.4" cy="9.6" r="1.35" fill="' + col + '"/>';
+      s += '<circle cx="16.6" cy="9.6" r="1.35" fill="' + col + '"/>';
+      s += '<circle cx="7.1" cy="9.2" r=".45" fill="#fff" fill-opacity=".85"/>';
+      s += '<circle cx="16.3" cy="9.2" r=".45" fill="#fff" fill-opacity=".85"/>';
+      s += '<circle cx="8.0" cy="17.2" r=".9" fill="' + col + '" fill-opacity=".7"/>';
+      s += '<circle cx="16.0" cy="17.2" r=".9" fill="' + col + '" fill-opacity=".7"/>';
+    }
+    if (kind === 'ring' && g >= 3) {
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="3.9" fill="none" stroke="' + col + '" stroke-width=".55" stroke-dasharray="1 1.1" stroke-opacity=".9"/>';
+    }
+    if (kind === 'ring' && g === 4) {
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="5.2" fill="none" stroke="' + col + '" stroke-width=".5" stroke-opacity=".75"/>';
+      s += '<path d="' + accStar(12, 1.6, 1.35, .42, 4) + '" fill="' + col + '"/>';
+      s += '<path d="' + accStar(4.4, 4.4, 1.05, .34, 4) + '" fill="' + col + '"/>';
+      s += '<path d="' + accStar(19.6, 4.4, 1.05, .34, 4) + '" fill="' + col + '"/>';
+    }
+    if (kind === 'neck' && g >= 2) {
+      s += '<circle cx="9.5" cy="12.2" r=".95" fill="' + col + '" fill-opacity=".9"/>';
+      s += '<circle cx="14.5" cy="12.2" r=".95" fill="' + col + '" fill-opacity=".9"/>';
+    }
+    if (g >= 3) {
+      for (i = 0; i < 6; i++) {
+        a = -90 + i * 60;
+        r1 = 3.6; r2 = (g === 4 ? 5.3 : 4.7);
+        p1 = accPolar(cx, cy, r1, a);
+        p2 = accPolar(cx, cy, r2, a);
+        s += '<path d="M' + p1[0] + ' ' + p1[1] + 'L' + p2[0] + ' ' + p2[1] + '" stroke="' + col + '" stroke-width=".5" stroke-opacity=".75" stroke-linecap="round"/>';
+      }
+    }
+    if (g === 4) {
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="4.6" fill="none" stroke="' + col + '" stroke-opacity=".5" stroke-width=".5" stroke-dasharray=".7 1.3"/>';
+      s += '<circle cx="' + accN(cx - 2.2) + '" cy="' + accN(cy + 1.4) + '" r=".42" fill="#fff" fill-opacity=".8"/>';
+    }
+    return s;
+  }
+
+  function ringSVG(t, cut, col, g) {
+    var ti = TIERS[t] || TIERS[0];
+    var s = '<circle cx="12" cy="12" r="11" fill="' + col + '" fill-opacity="' + (t >= 6 ? '.10' : '.06') + '"/>';
+    s += ringBandSVG(t, col);
+    s += accGradeFx(12, 6.1, col, g, 'ring');
+    s += '<g transform="translate(12 6.1) scale(1.42) translate(-12 -6.1)">' + ringGemSVG(cut, col, g) + '</g>';
+    return s;
+  }
+
+  /* 목걸이 — 체인 10형 (등급마다) */
+  var NECK_BEADS = [[6.0, 4.6], [6.9, 6.6], [8.1, 8.4], [9.6, 9.9], [10.8, 10.9]];
+  function neckChainSVG(t, col) {
+    var s = '', i, p;
+    var main = 'M5.4 3.5C7.2 8.2 9.3 10.4 12 11.5c2.7-1.1 4.8-3.3 6.6-8';
+    if (t === 0) {
+      s += '<path d="' + main + '" stroke="' + col + '" stroke-width="1.9" stroke-linecap="round" fill="none"/>';
+      s += '<path d="' + main + '" stroke="#000" stroke-opacity=".18" stroke-width=".6" stroke-linecap="round" fill="none"/>';
+      s += '<ellipse cx="12" cy="3.3" rx="1.5" ry=".9" fill="none" stroke="' + col + '" stroke-width=".8"/>';
+    } else if (t === 1) {
+      s += '<path d="' + main + '" stroke="' + col + '" stroke-width=".85" fill="none"/>';
+      for (i = 0; i < 4; i++) {
+        p = NECK_BEADS[i];
+        s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r=".62" fill="' + col + '"/>';
+        s += '<circle cx="' + accN(24 - p[0]) + '" cy="' + p[1] + '" r=".62" fill="' + col + '"/>';
+      }
+      s += '<circle cx="12" cy="3.4" r=".9" fill="none" stroke="' + col + '" stroke-width=".7"/>';
+    } else if (t === 2) {
+      s += '<path d="' + main + '" stroke="' + col + '" stroke-width="1.35" fill="none"/>';
+      s += '<path d="M5.4 4.2C7.2 8.6 9.3 10.9 12 12c2.7-1.1 4.8-3.4 6.6-7.8" stroke="#fff" stroke-opacity=".38" stroke-width=".45" fill="none"/>';
+      s += '<circle cx="12" cy="3.3" r="1" fill="none" stroke="' + col + '" stroke-width=".8"/>';
+    } else if (t === 3) {
+      s += '<path d="' + main + '" stroke="' + col + '" stroke-opacity=".45" stroke-width=".6" fill="none"/>';
+      for (i = 0; i < 5; i++) {
+        p = NECK_BEADS[i];
+        s += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="1.05" ry=".66" fill="none" stroke="' + col + '" stroke-width=".72"/>';
+        s += '<ellipse cx="' + accN(24 - p[0]) + '" cy="' + p[1] + '" rx="1.05" ry=".66" fill="none" stroke="' + col + '" stroke-width=".72"/>';
+      }
+    } else if (t === 4) {
+      s += '<path d="' + main + '" stroke="' + col + '" stroke-width=".7" stroke-opacity=".8" fill="none"/>';
+      var lr = [[6.6, 6.2], [8.6, 9.1], [17.4, 6.2], [15.4, 9.1]];
+      for (i = 0; i < lr.length; i++) {
+        s += '<circle cx="' + lr[i][0] + '" cy="' + lr[i][1] + '" r="1.7" fill="' + col + '" fill-opacity=".16" stroke="' + col + '" stroke-opacity=".85" stroke-width=".55"/>';
+      }
+    } else if (t === 5) {
+      s += '<path d="M5.4 3.5C7.4 7.4 8.6 9.1 9.6 9.9" stroke="' + col + '" stroke-width=".95" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M18.6 3.5C16.6 7.4 15.4 9.1 14.4 9.9" stroke="' + col + '" stroke-width=".95" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M6.6 3.5C8.4 7.9 10.2 10.1 12 11.5c1.8-1.4 3.6-3.6 5.4-8" stroke="' + col + '" stroke-width=".7" fill="none"/>';
+      s += '<path d="M7.9 5.2 9.3 6.9M16.1 5.2 14.7 6.9M9.6 8.2l1.4 1.5M14.4 8.2l-1.4 1.5" stroke="' + col + '" stroke-width=".45" stroke-opacity=".8"/>';
+    } else if (t === 6) {
+      s += '<path d="' + main + '" stroke="' + col + '" stroke-width="1" fill="none"/>';
+      var sp = [[6.9, 6.6], [8.1, 8.4], [15.9, 8.4]];
+      for (i = 0; i < sp.length; i++) {
+        s += '<path d="M' + sp[i][0] + ' ' + sp[i][1] + 'l-1.5-.9M' + sp[i][0] + ' ' + sp[i][1] + 'l-.4 1.7M' + sp[i][0] + ' ' + sp[i][1] + 'l1.4.9" stroke="' + col + '" stroke-width=".55"/>';
+      }
+      s += '<path d="M17.1 6.6l1.5-.9" stroke="' + col + '" stroke-width=".55"/>';
+    } else if (t === 7) {
+      s += '<path d="' + main + '" stroke="' + col + '" stroke-width=".8" fill="none"/>';
+      for (i = 1; i < 4; i++) {
+        p = NECK_BEADS[i];
+        s += '<rect x="' + accN(p[0] - .55) + '" y="' + accN(p[1] - .55) + '" width="1.1" height="1.1" fill="none" stroke="' + col + '" stroke-width=".5"/>';
+        s += '<rect x="' + accN(24 - p[0] - .55) + '" y="' + accN(p[1] - .55) + '" width="1.1" height="1.1" fill="none" stroke="' + col + '" stroke-width=".5"/>';
+      }
+      s += '<circle cx="12" cy="3.4" r="1.05" fill="none" stroke="' + col + '" stroke-width=".65" stroke-dasharray=".6 1"/>';
+    } else if (t === 8) {
+      s += '<path d="' + main + '" stroke="' + col + '" stroke-width=".7" fill="none"/>';
+      for (i = 0; i < 4; i++) {
+        p = NECK_BEADS[i + 1];
+        s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.15" fill="#fff" fill-opacity=".8" stroke="' + col + '" stroke-width=".35"/>';
+        s += '<circle cx="' + accN(24 - p[0]) + '" cy="' + p[1] + '" r="1.15" fill="#fff" fill-opacity=".8" stroke="' + col + '" stroke-width=".35"/>';
+      }
+      s += '<circle cx="12" cy="3.2" r="1.2" fill="#fff" fill-opacity=".85"/>';
+    } else {
+      s += '<path d="' + main + '" stroke="' + col + '" stroke-width=".85" stroke-dasharray="1.3 1.6" fill="none"/>';
+      s += '<circle cx="12" cy="3.2" r=".9" fill="' + col + '"/>';
+      s += '<circle cx="12" cy="11.4" r=".7" fill="' + col + '" fill-opacity=".8"/>';
+      s += '<circle cx="5.4" cy="3.5" r=".55" fill="' + col + '"/>';
+      s += '<circle cx="18.6" cy="3.5" r=".55" fill="' + col + '"/>';
+    }
+    return s;
+  }
+
+  /* 목걸이 — 펜던트 실루엣 12종 */
+  function neckPendSVG(pd, col, g) {
+    var k = g === 4 ? 1.12 : (g === 3 ? 1.05 : 1);
+    var s = '<circle cx="12" cy="11.7" r="1.25" fill="none" stroke="' + col + '" stroke-width=".7" stroke-opacity=".9"/>';
+    if (pd === 0) {                       // 방울
+      s += '<path d="M10.1 13.3h3.8l.9 3.1c.3 1-.2 1.6-1.1 1.6H10.3c-.9 0-1.4-.6-1.1-1.6z" fill="' + col + '"/>';
+      s += '<circle cx="12" cy="18.7" r=".85" fill="' + col + '"/>';
+      s += '<path d="M12 12.7v.8" stroke="' + col + '" stroke-width=".6"/>';
+    } else if (pd === 1) {                // 십자
+      s += '<path d="M11.1 12.6h1.8v2.2h2.1v1.8h-2.1v2.5h-1.8v-2.5h-2.1v-1.8h2.1z" fill="' + col + '"/>';
+      s += '<circle cx="12" cy="15" r=".45" fill="#fff" fill-opacity=".75"/>';
+    } else if (pd === 2) {                // 심장
+      s += '<path d="M12 19.4c-2.9-2-4.3-3.4-4.1-5 .1-1.2 1.2-1.9 2.3-1.5.7.3 1.2.8 1.4 1.3.2-.5.7-1 1.4-1.3 1.1-.4 2.2.3 2.3 1.5.2 1.6-1.2 3-4.1 5z" fill="' + col + '"/>';
+      s += '<circle cx="10.4" cy="14.3" r=".5" fill="#fff" fill-opacity=".7"/>';
+    } else if (pd === 3) {                // 룬석
+      s += '<rect x="9.5" y="12.4" width="5" height="5" rx=".8" fill="' + col + '"/>';
+      s += '<path d="M12 13.4v3.2M10.7 14.6h2.6M10.7 16h2.6" stroke="#0b0714" stroke-opacity=".65" stroke-width=".5"/>';
+    } else if (pd === 4) {                // 용발톱
+      s += '<path d="M10.2 12.6c-1.2 3 .2 5.4 3 6.4-2.4-1.9-2.8-3.9-1.5-6.4z" fill="' + col + '"/>';
+      s += '<path d="M13.6 12.7c1 2.4.5 4.6-1.4 6 2.3-.7 3.6-2.4 3.7-5z" fill="' + col + '" fill-opacity=".72"/>';
+      s += '<path d="M12.6 12.7v4.6" stroke="#fff" stroke-opacity=".45" stroke-width=".45"/>';
+    } else if (pd === 5) {                // 별
+      s += '<path d="' + accStar(12, 15.4, 3 * k, 1.25 * k, 5) + '" fill="' + col + '"/>';
+      s += '<circle cx="12" cy="15.4" r=".55" fill="#fff" fill-opacity=".8"/>';
+    } else if (pd === 6) {                // 모래시계
+      s += '<path d="M9.4 12.4h5.2l-2.6 3 2.6 3H9.4l2.6-3z" fill="' + col + '"/>';
+      s += '<path d="M9 11.9h6M9 18.9h6" stroke="' + col + '" stroke-width=".8"/>';
+      s += '<path d="M12 15.4v1.4" stroke="#0b0714" stroke-opacity=".5" stroke-width=".6"/>';
+    } else if (pd === 7) {                // 검방패
+      s += '<path d="M12 12.3l2.5.9v2.5c0 1.8-1.3 2.9-2.5 3.4-1.2-.5-2.5-1.6-2.5-3.4v-2.5z" fill="' + col + '"/>';
+      s += '<path d="M12 12.9v4.5M10.9 14.7h2.2" stroke="#0b0714" stroke-opacity=".6" stroke-width=".5"/>';
+    } else if (pd === 8) {                // 날개
+      s += '<path d="M9.2 17.9c.5-3.2 2.2-4.9 4.8-5.3-.4 2.9-1.9 4.7-4.8 5.3z" fill="' + col + '"/>';
+      s += '<path d="M14.8 17.9c-.5-3.2-2.2-4.9-4.8-5.3.4 2.9 1.9 4.7 4.8 5.3z" fill="' + col + '" fill-opacity=".72"/>';
+      s += '<path d="M12 12.8v4.4" stroke="#fff" stroke-opacity=".4" stroke-width=".45"/>';
+    } else if (pd === 9) {                // 오브
+      s += '<circle cx="12" cy="15.6" r="' + accN(2.5 * k) + '" fill="' + col + '"/>';
+      s += '<circle cx="12" cy="15.6" r="' + accN(1.35 * k) + '" fill="#fff" fill-opacity=".38"/>';
+      s += '<circle cx="11.1" cy="14.7" r=".5" fill="#fff" fill-opacity=".95"/>';
+    } else if (pd === 10) {               // 차원고리
+      s += '<circle cx="12" cy="15.6" r="' + accN(2.7 * k) + '" fill="none" stroke="' + col + '" stroke-width="1.35"/>';
+      s += '<circle cx="12" cy="15.6" r="' + accN(1.2 * k) + '" fill="#0b0714" fill-opacity=".85"/>';
+      s += '<circle cx="12" cy="15.6" r=".45" fill="#fff" fill-opacity=".9"/>';
+      s += '<path d="M8.4 18.9c2.2.9 5 .9 7.2 0" stroke="' + col + '" stroke-width=".45" stroke-opacity=".7"/>';
+    } else {                              // 초승달
+      s += '<path d="M13.9 12.4a' + accN(3 * k) + ' ' + accN(3 * k) + ' 0 1 0 0 ' + accN(6 * k) + ' ' + accN(3.9 * k) + ' ' + accN(3.9 * k) + ' 0 1 1 0-' + accN(6 * k) + 'z" fill="' + col + '"/>';
+      s += '<path d="' + accStar(15.9, 13.1, .95 * k, .4 * k, 4) + '" fill="#fff" fill-opacity=".85"/>';
+    }
+    return s;
+  }
+
+  function neckSVG(t, pd, col, g) {
+    var s = '<circle cx="12" cy="12" r="11" fill="' + col + '" fill-opacity="' + (t >= 6 ? '.10' : '.06') + '"/>';
+    s += accGradeFx(12, 15.4, col, g, 'neck');
+    s += neckChainSVG(t, col);
+    /* 펜던트는 살짝 키워 작은 칸에서도 실루엣이 또렷하게 */
+    s += '<g transform="translate(12 15.4) scale(1.16) translate(-12 -15.4)">' + neckPendSVG(pd, col, g) + '</g>';
+    return s;
+  }
+
+  function accIcon(kind, i, cls) {
+    var it = accDef(kind, i);
+    var ti = TIERS[clamp(it.tier | 0, 0, TIERS.length - 1)];
+    var body = kind === 'neck'
+      ? neckSVG(it.tier, it.pend, ti.color, it.grade)
+      : ringSVG(it.tier, it.cut, ti.color, it.grade);
+    return '<svg class="aArt' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" aria-hidden="true">' + body + '</svg>';
+  }
+
+  /* ── 장신구 UI (장비 탭) ───────────────────────────────── */
+  function accStore(kind) {
+    if (!S.acc) return null;
+    return kind === 'neck' ? S.acc.neck : S.acc.ring;
+  }
+  function accEquipped(kind) {
+    var st = accStore(kind);
+    if (!st) return -1;
+    var e = Math.floor(Number(st.eq));
+    if (!isFinite(e) || e < 0 || e >= accList(kind).length) return -1;
+    return st.own && st.own[e] ? e : -1;
+  }
+  function eqTabIdx() {
+    var v = Math.floor(Number(S.eqTab));
+    return (v >= 0 && v <= 3) ? v : 0;
+  }
+  function eqTabName(i) {
+    return ['⚔️ 무기', '💍 반지', '📿 목걸이', '🪽 날개'][clamp(i | 0, 0, 3)];
+  }
+
+  function accActHTML(kind, i, own, lv) {
+    if (!own) return '해금<i>🪙' + fmt(accDef(kind, i).cost) + '</i>';
+    if (lv >= GLV_CAP) return 'MAX';
+    return '강화<i>🪙' + fmt(accUpCost(kind, i, lv)) + '</i>';
+  }
+  function accCardBonus(kind, i, lv) {
+    var v = accVal(kind, i, lv);
+    return kind === 'ring' ? '공격 +' + accPctTxt(v.atk) : '방어 +' + accPctTxt(v.def);
+  }
+  function accMetaHTML(kind, i, lv) {
+    var v = accVal(kind, i, lv), nx = accVal(kind, i, (lv | 0) + 1), s;
+    if (kind === 'ring') {
+      s = 'Lv.' + lv + ' · <b>⚔️ 공격력 +' + accPctTxt(v.atk) + '</b> · 💥 치명피해 +' + accPctTxt(v.crit);
+      if (lv < GLV_CAP) s += ' <span style="opacity:.65">→ +' + accPctTxt(nx.atk) + '</span>';
+    } else {
+      s = 'Lv.' + lv + ' · <b>🛡️ 방어력 +' + accPctTxt(v.def) + '</b> · 🪙 골드 +' + accPctTxt(v.gold) +
+        ' · 👑 보스 +' + accPctTxt(v.boss);
+      if (lv < GLV_CAP) s += ' <span style="opacity:.65">→ +' + accPctTxt(nx.def) + '</span>';
+    }
+    return s;
+  }
+
+  function accCardHTML(kind, i) {
+    var it = accDef(kind, i), ti = accTierOf(kind, i);
+    var st = accStore(kind), own = !!(st && st.own[i]), eq = accEquipped(kind) === i;
+    var lv = Math.max(1, st ? (st.lv[i] | 0) : 1);
+    var maxed = own && lv >= GLV_CAP;
+    var act = own
+      ? ('<button class="wAct buy' + (maxed ? ' off' : '') + '" data-act="aclv" data-k="' + kind + '" data-i="' + i + '" id="accLv-' + kind + '-' + i + '">' + accActHTML(kind, i, true, lv) + '</button>')
+      : ('<button class="wAct buy" data-act="acbuy" data-k="' + kind + '" data-i="' + i + '" id="accBuy-' + kind + '-' + i + '">' + accActHTML(kind, i, false, lv) + '</button>');
+    return '<div class="card wcard wTile' + (own ? '' : ' locked') + (eq ? ' equipped' : '') + '" data-act="aceq" data-k="' + kind + '" data-i="' + i + '" data-g="' + it.tier + '" id="accCard-' + kind + '-' + i + '" title="' + it.name + ' · ' + accLabel(kind, i) + ' · ' + accCardBonus(kind, i, lv) + '">' +
+      '<span class="wBar" style="background:' + ti.color + '"></span>' +
+      '<span class="tBadge" style="color:' + ti.color + '">' + ti.name + '</span>' +
+      '<div class="wIco" style="' + accIconBoxStyle(it.tier) + '">' + accIcon(kind, i) + '</div>' +
+      '<div class="wTag"><span class="tGrade" style="color:' + ti.color + '">' + it.grade + '급</span><span class="tLv" id="accLvTxt-' + kind + '-' + i + '">' + (own ? ('Lv.' + lv) : '') + '</span></div>' +
+      '<div class="tBonus" id="accBonus-' + kind + '-' + i + '" style="color:' + ti.color + '">' + accCardBonus(kind, i, lv) + '</div>' +
+      act + '</div>';
+  }
+
+  function accSectionHTML(kind) {
+    var isRing = kind === 'ring', list = accList(kind);
+    var h = '<div class="card wHero accHero">' +
+      '<div class="wHeroIcon" id="accHeroIcon"></div>' +
+      '<div class="wHeroMid"><div class="lbl2">' + (isRing ? '💍 장착 반지' : '📿 장착 목걸이') + '</div>' +
+      '<div class="wHeroName"><span id="accHeroName">-</span><span class="tier" id="accHeroTier">-</span></div>' +
+      '<div class="wHeroMeta" id="accHeroMeta">-</div></div></div>' +
+      '<div class="wLegend">' + (isRing ? '반지' : '목걸이') + ' <b>' + list.length + '종</b> · ' + TIERS.length +
+      '등급 × 1~4등급 · 한 줄에 4개씩, 위에서 아래로</div>' +
+      '<div class="wGrid" id="accGrid">';
+    for (var i = 0; i < list.length; i++) h += accCardHTML(kind, i);
+    h += '</div>' +
+      '<div class="card"><div class="hint">' + (isRing
+        ? '💍 반지는 <b>공격력</b>이 핵심이에요 — 끼면 공격력이 바로 오르고, 등급이 높을수록 <b>치명타 피해</b>도 함께 붙습니다. 카드의 <b>⚔️+%</b>가 지금 오르는 공격력! 강화 버튼은 <b>꾹 누르면</b> 연속 강화!'
+        : '📿 목걸이는 <b>방어력</b>이 핵심이에요 — 차면 받는 피해가 줄고, 등급이 높을수록 <b>골드 획득</b>·<b>보스 피해</b>도 함께 붙습니다. 카드의 <b>🛡️+%</b>가 지금 오르는 방어력! 강화 버튼은 <b>꾹 누르면</b> 연속 강화!') +
+      '</div></div>';
+    return h;
+  }
+
+  function weaponSectionHTML() {
+    var h = '<div class="card wHero">' +
+      '<div class="wHeroIcon" id="wHeroIcon" style="color:#9ca3af"></div>' +
+      '<div class="wHeroMid"><div class="lbl2">장착 무기</div>' +
+      '<div class="wHeroName"><span id="wHeroName">낡은 나무검</span><span class="tier" id="wHeroTier">일반 1등급</span></div>' +
+      '<div class="wHeroMeta" id="wHeroMeta">-</div></div></div>';
+    h += wingBarHTML();          // 🪽 장착 무기 카드 바로 아래 — 날개 코스튬(바로 갈아입기)
+    h += '<div class="wLegend">무기 <b>' + WEAPONS.length + '종</b> · ' + TIERS.length + '등급 × 1~4등급 · 한 줄에 4개씩, 위에서 아래로</div>';
+    h += '<div class="wGrid" id="wGridAll">';
+    for (var wa = 0; wa < WEAPONS.length; wa++) h += weaponCardHTML(wa);
+    h += '</div>';
+    h += '<div class="card"><div class="hint">⚔️ 무기마다 <b>기본 공격력</b>이 붙어 있어요 — 등급이 높고 강화할수록 커집니다. 등급이 높으면 <b>공격력 배율</b>·<b>치명타 보너스</b>도 커지고, 영웅의 <b>검기 색</b>도 무기를 따라갑니다. 강화 버튼은 <b>꾹 누르면</b> 연속 강화!</div></div>';
+    return h;
+  }
+
+  function wingSectionHTML() {
+    var h = wingBarHTML();
+    h += '<div class="wLegend">날개 <b>10종</b> · 능력치 없는 순수 외형 · 등급이 높을수록 크게 펼쳐져요</div>';
+    h += '<div class="wingGrid" id="wingGridTab">';
+    h += '<button class="wingCell none" data-act="wingset" data-i="-1">' +
+      '<span class="wThumb"><b>🚫</b></span><span class="wName">없음</span><span class="wSub">벗기기</span></button>';
+    for (var i = 0; i < 10; i++) {
+      h += '<button class="wingCell" data-act="wingset" data-i="' + i + '" style="--tc:' + TIERS[i].color + '">' +
+        '<span class="wThumb"><i class="wingArt w' + i + '"></i></span>' +
+        '<span class="wName">' + TIERS[i].name + '</span>' +
+        '<span class="wSub">' + WING_DEF[i].name + '</span></button>';
+    }
+    h += '</div><div class="card"><div class="hint">🪽 날개는 <b>능력치가 없는 순수 외형</b>이에요. 등 뒤에서 살살 펄럭이고, 등급이 높을수록 크게 펼쳐집니다.</div></div>';
+    return h;
+  }
+
+  function equipSumHTML() {
+    function slot(i, ico, lbl) {
+      return '<div class="eqSlot" role="button" data-act="eqtab" data-i="' + i + '" id="eqSlot' + i + '">' +
+        '<span class="esIco" id="eqSlotIco' + i + '">' + ico + '</span>' +
+        '<span class="esLbl">' + lbl + '</span><span class="esName" id="eqSlotName' + i + '">-</span></div>';
+    }
+    return '<div class="eqSum" id="eqSum">' +
+      slot(0, '', '무기') + slot(1, '<b class="esEmpty">💍</b>', '반지') +
+      slot(2, '<b class="esEmpty">📿</b>', '목걸이') + slot(3, '<b class="esEmpty">🪽</b>', '날개') +
+      '</div>';
+  }
+
+  function eqSubHTML() {
+    var cur = eqTabIdx(), h = '<div class="eqSub" id="eqSub">';
+    for (var i = 0; i < 4; i++) {
+      h += '<div class="eqSubBtn' + (i === cur ? ' on' : '') + '" role="button" data-act="eqtab" data-i="' + i + '" id="eqSub' + i + '">' + eqTabName(i) + '</div>';
+    }
+    return h + '</div>';
+  }
+
+  var eqSumSig = '';
+  function updateEquipSum() {
+    if (!$('eqSum')) return;
+    var w = S.weap, wi = (w && w.own && w.own[w.eq]) ? (w.eq | 0) : 0;
+    var sig0 = wi + '|' + accEquipped('ring') + '|' + accEquipped('neck') + '|' + wingEquipped() + '|' + eqTabIdx();
+    if (sig0 === eqSumSig) return;
+    eqSumSig = sig0;
+    var ico0 = $('eqSlotIco0');
+    if (ico0) ico0.innerHTML = swordArtHTML(wi);
+    setText('eqSlotName0', weaponDef(wi).name);
+
+    var ri = accEquipped('ring'), ico1 = $('eqSlotIco1');
+    if (ico1) ico1.innerHTML = ri >= 0 ? accIcon('ring', ri) : '<b class="esEmpty">💍</b>';
+    setText('eqSlotName1', ri >= 0 ? accLabel('ring', ri) : '없음');
+
+    var ni = accEquipped('neck'), ico2 = $('eqSlotIco2');
+    if (ico2) ico2.innerHTML = ni >= 0 ? accIcon('neck', ni) : '<b class="esEmpty">📿</b>';
+    setText('eqSlotName2', ni >= 0 ? accLabel('neck', ni) : '없음');
+
+    ensureWingArtCss();
+    var wg = wingEquipped(), ico3 = $('eqSlotIco3');
+    if (ico3) ico3.innerHTML = wg >= 0 ? ('<i class="wingArt w' + wg + '"></i>') : '<b class="esEmpty">🪽</b>';
+    setText('eqSlotName3', wg >= 0 ? TIERS[wg].name : '없음');
+
+    var cur = eqTabIdx();
+    for (var i = 0; i < 4; i++) setOn('eqSlot' + i, 'on', i === cur);
+    for (var j = 0; j < 4; j++) setOn('eqSub' + j, 'on', j === cur);
+  }
+
+  var accHeroSig = '';
+  function updateAcc(kind) {
+    var list = accList(kind), eqi = accEquipped(kind), lv = 0, ti;
+    if (eqi >= 0) {
+      ti = accTierOf(kind, eqi);
+      lv = Math.max(1, accStore(kind).lv[eqi] | 0);
+      var sig = kind + ':' + eqi + ':' + lv;
+      if (sig !== accHeroSig || !$('accHeroIcon')) {
+        accHeroSig = sig;
+        setHTML('accHeroIcon', accIcon(kind, eqi, 'big'));
+        var ico = $('accHeroIcon');
+        if (ico && ico.style) {
+          ico.style.color = ti.color;
+          ico.style.background = 'radial-gradient(70% 100% at 50% 54%, rgba(' + ti.rgb + ',.38), rgba(10,7,22,.7) 76%),' +
+            'linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.015))';
+        }
+      }
+      setText('accHeroName', list[eqi].name);
+      setText('accHeroTier', accLabel(kind, eqi));
+      var ht = $('accHeroTier');
+      if (ht && ht.style) ht.style.color = ti.color;
+      setHTML('accHeroMeta', accMetaHTML(kind, eqi, lv));
+    } else {
+      accHeroSig = '';
+      setHTML('accHeroIcon', '<b style="font-size:22px;opacity:.32">' + (kind === 'ring' ? '💍' : '📿') + '</b>');
+      var ico2 = $('accHeroIcon');
+      if (ico2 && ico2.style) ico2.style.background = '';
+      setText('accHeroName', '없음');
+      setText('accHeroTier', '미장착');
+      setHTML('accHeroMeta', '아래 카드에서 하나 <b>해금</b>하면 바로 착용돼요 — 골드로 해금·강화!');
+    }
+    for (var i = 0; i < list.length; i++) updateAccRow(kind, i);
+    updateEquipSum();
+  }
+
+  function updateAccRow(kind, i) {
+    var st = accStore(kind), own = !!(st && st.own[i]), eq = accEquipped(kind) === i;
+    var lv = Math.max(1, st ? (st.lv[i] | 0) : 1);
+    var card = $('accCard-' + kind + '-' + i);
+    if (card && card.classList) {
+      if (eq) card.classList.add('equipped'); else card.classList.remove('equipped');
+      if (own) card.classList.remove('locked'); else card.classList.add('locked');
+    }
+    setText('accLvTxt-' + kind + '-' + i, own ? ('Lv.' + lv) : '');
+    setHTML('accBonus-' + kind + '-' + i, accCardBonus(kind, i, lv));
+    if (!own) {
+      setHTML('accBuy-' + kind + '-' + i, accActHTML(kind, i, false, lv));
+      setOn('accBuy-' + kind + '-' + i, 'off', S.gold < accDef(kind, i).cost);
+    } else {
+      setHTML('accLv-' + kind + '-' + i, accActHTML(kind, i, true, lv));
+      setOn('accLv-' + kind + '-' + i, 'off', lv >= GLV_CAP || S.gold < accUpCost(kind, i, lv));
+    }
+  }
+
+  function setEqTab(n) {
+    var v = clamp(Math.floor(Number(n)) || 0, 0, 3);
+    if (v === eqTabIdx()) { updateEquipSum(); return v; }
+    holdStop('eqtab');
+    S.eqTab = v;
+    save();
+    Sfx.ui();
+    buildPanel();
+    updateUI();
+    return v;
+  }
+
+  function updateEquip() {
+    var et = eqTabIdx();
+    if (et === 1) updateAcc('ring');
+    else if (et === 2) updateAcc('neck');
+    else if (et === 3) updateWingBar();
+    else updateWeapons();
+    updateWingBar();          // 무기 탭의 미니 바 / 날개 탭의 바를 함께 맞춘다
+    updateEquipSum();
+  }
+
+  /* ---- 장신구 해금 / 장착 / 강화 ---- */
+  function accBuy(kind, i) {
+    var it = accDef(kind, i), st = accStore(kind);
+    if (!it || !st || st.own[i]) return 0;
+    if (S.gold < it.cost) return 0;
+    S.gold -= it.cost;
+    st.own[i] = 1;
+    st.lv[i] = 1;
+    st.eq = i;
+    questAdd('upg', 0);
+    Sfx.level();
+    toast((kind === 'ring' ? '💍 ' : '📿 ') + it.name + ' 해금! 바로 착용했어요');
+    var L = layout();
+    pushRing(L.heroX, L.gy - 4, 6, L.heroH * 0.8, 'rgba(255,214,130,.9)', 0.6, 3);
+    emitBurst(L.heroX, L.gy - L.heroH * 0.5, accTierOf(kind, i).color, 22, { speed: 1.15 });
+    save();
+    buildPanel();
+    updateUI();
+    return 1;
+  }
+
+  function accEquip(kind, i) {
+    var st = accStore(kind);
+    if (!st || !st.own[i]) return 0;
+    if (accEquipped(kind) === i) return 0;
+    st.eq = i;
+    Sfx.level();
+    toast((kind === 'ring' ? '💍 ' : '📿 ') + accDef(kind, i).name + ' 장착');
+    save();
+    buildPanel();
+    updateUI();
+    return 1;
+  }
+
+  function accUpgrade(kind, i) {
+    var st = accStore(kind);
+    if (!st || !st.own[i]) return 0;
+    var lv = Math.max(1, st.lv[i] | 0);
+    if (lv >= GLV_CAP) return 0;
+    var c = accUpCost(kind, i, lv);
+    if (S.gold < c) return 0;
+    S.gold -= c;
+    st.lv[i] = lv + 1;
+    questAdd('upg', 1);
+    if (!holdQuiet) Sfx.level();
+    save();
+    updateUI();
+    return 1;
+  }
+
+  function defaultAcc() {
+    var a = { ring: { own: [], lv: [], eq: -1 }, neck: { own: [], lv: [], eq: -1 } };
+    var k, i;
+    for (k = 0; k < 2; k++) {
+      var slot = k === 0 ? a.ring : a.neck;
+      var n = k === 0 ? RINGS.length : NECKS.length;
+      for (i = 0; i < n; i++) { slot.own.push(0); slot.lv.push(0); }
+    }
+    return a;
+  }
+
   /* ── 무기 아이콘 (인라인 SVG) ──────────────────────
      칼날 폭 · 끝모양 · 가드 · 새김 · 등급 점이 무기마다 달라 40종이 모두 다르게 보인다. */
   function n1(v) { return Math.round(v * 10) / 10; }
@@ -4522,6 +5336,8 @@ function drawWeaponSword(g, id, L, hw, t) {
       dexMon: defaultDexMon(), dexBoss: defaultDexBoss(), dexTab: 0,
       achClaimed: defaultAch(), titleIdx: -1, achNew: false,
       wing: 0,                       // 🪽 날개 코스튬: -1=없음, 0~9=10등급 날개 (능력치 없음·순수 외형)
+      acc: defaultAcc(),             // 💍 반지 · 📿 목걸이 40종씩 (own/lv/eq), 기본은 전부 미보유·미장착
+      eqTab: 0,                      // 장비 탭 서브 탭: 0 무기 · 1 반지 · 2 목걸이 · 3 날개
       ts: Date.now()
     };
   }
@@ -4601,26 +5417,28 @@ function drawWeaponSword(g, id, L, hw, t) {
     var wBase = weaponBaseAtk(wi, wlv);   // 무기 고유 기본 공격력(강화 반영)
     /* 유물 · 도감 · 업적이 주는 영구 보너스 */
     var rel = relicBonus(S), dxb = dexBonus(S), achb = achBonus(S);
+    /* 💍 반지(공격력·치명피해) · 📿 목걸이(방어력·골드·보스 피해) */
+    var accb = accBonus(S);
     var atkBon = 1 + rel.atk + dxb.atk + achb.atk;
     var hpBon = 1 + rel.hp + dxb.hp + achb.hp;
     var defBon = 1 + rel.def + dxb.def + achb.def;
     var aspdBon = 1 + rel.aspd + dxb.aspd + achb.aspd;
-    var bossMul = 1 + rel.boss + dxb.boss + achb.boss;
-    var atk = (CFG.heroBaseAtk * Math.pow(CFG.atkMul, u.atk) * (1 + CFG.soulAtk * S.souls) * wMul + wBase) * bMul * atkBon;
+    var bossMul = (1 + rel.boss + dxb.boss + achb.boss) * (1 + accb.bossPct);
+    var atk = (CFG.heroBaseAtk * Math.pow(CFG.atkMul, u.atk) * (1 + CFG.soulAtk * S.souls) * wMul + wBase) * bMul * atkBon * (1 + accb.atkPct);
     /* 공격 속도는 강화 항목에서 빠졌다 — 기본 공속 + 유물·도감·업적·스킬(광폭화) 보너스만 적용 */
     var aps = CFG.spdStart * bMul * aspdBon;
     /* 치명타 3단계: 확률은 Lv×1%p (무기·유물·도감 보너스 포함), 피해는 단계별 배율 */
     var crit = clamp(CFG.critStep * (u.crit | 0) + (wdef.crit || 0) + rel.crit + dxb.crit + achb.crit, 0, 1);
     var scrit = clamp(CFG.critStep * (u.scrit | 0), 0, 1);
     var pcrit = clamp(CFG.critStep * (u.pcrit | 0), 0, 1);
-    var critMul = CFG.critDmgStart + CFG.critDmgStep * (u.critDmg | 0) + (wdef.critDmg || 0) + rel.critDmg + dxb.critDmg + achb.critDmg;
+    var critMul = CFG.critDmgStart + CFG.critDmgStep * (u.critDmg | 0) + (wdef.critDmg || 0) + rel.critDmg + dxb.critDmg + achb.critDmg + accb.critDmgPct;
     var scritMul = CFG.scritDmgStart + CFG.scritDmgStep * (u.scritDmg | 0);
     var pcritMul = CFG.pcritDmgStart + CFG.pcritDmgStep * (u.pcritDmg | 0);
-    var goldMul = (1 + CFG.goldStep * u.gold) * (1 + CFG.soulGold * S.souls) * rMul * (1 + rel.gold + dxb.gold + achb.gold);
+    var goldMul = (1 + CFG.goldStep * u.gold) * (1 + CFG.soulGold * S.souls) * rMul * (1 + rel.gold + dxb.gold + achb.gold) * (1 + accb.goldPct);
     /* 방어력 = (기본 × 강화 배율 + 장착 무기 등급 보너스) × 영혼석 보너스 × 유물·도감 */
     var defLv = u.def | 0;
     var defTier = CFG.defTier[clamp(wdef.tier | 0, 0, CFG.defTier.length - 1)] || 0;
-    var def = (CFG.heroBaseDef * Math.pow(CFG.defMul, defLv) + defTier) * (1 + CFG.soulDef * S.souls) * defBon;
+    var def = (CFG.heroBaseDef * Math.pow(CFG.defMul, defLv) + defTier) * (1 + CFG.soulDef * S.souls) * defBon * (1 + accb.defPct);
     var thorn = def * CFG.thornMul;                       // 공격할 때마다 방어력의 일부를 추가 피해로
     var bossSec = clamp(Math.floor(Math.max(0, def - CFG.heroBaseDef) / CFG.defBossSec), 0, CFG.defBossSecMax);
     var compDps = 0;
@@ -4638,6 +5456,8 @@ function drawWeaponSword(g, id, L, hw, t) {
       goldMul: goldMul, compDps: compDps, dps: heroDps + compDps, berserk: berserk, rush: rush,
       berserkMul: bMul, rushMul: rMul, bossMul: bossMul,
       relicBonus: rel, dexBonus: dxb, achBonus: achb, atkBon: atkBon, hpBon: hpBon, defBon: defBon, aspdBon: aspdBon,
+      accBonus: accb, accAtkPct: accb.atkPct, accDefPct: accb.defPct,
+      accCritDmgPct: accb.critDmgPct, accGoldPct: accb.goldPct, accBossPct: accb.bossPct,
       wIndex: wi, wName: wdef.name, wTier: wdef.tier, wMul: wMul, wLv: wlv, wBaseAtk: wBase
     };
   }
@@ -4873,6 +5693,33 @@ function drawWeaponSword(g, id, L, hw, t) {
       if (n < 0) return -1;
       return n > 9 ? 9 : n;
     })(o && o.wing);
+
+    /* 💍 반지 · 📿 목걸이: 없던 세이브는 전부 미보유·미장착(-1)으로 안전하게 채운다.
+       배열 길이가 모자라거나 범위를 벗어난 값도 여기서 다듬으므로
+       옛 세이브·Base64 백업·새 세이브가 모두 같은 포맷으로 맞춰진다. */
+    s.acc = defaultAcc();
+    (function () {
+      var oa = (o && typeof o.acc === 'object' && o.acc) ? o.acc : {};
+      var kinds = ['ring', 'neck'];
+      for (var ak = 0; ak < kinds.length; ak++) {
+        var kk = kinds[ak];
+        var dst = s.acc[kk];
+        var src = (oa[kk] && typeof oa[kk] === 'object') ? oa[kk] : {};
+        var LN = accList(kk).length;
+        for (var ai = 0; ai < LN; ai++) {
+          var ownA = Array.isArray(src.own) ? Number(src.own[ai]) : 0;
+          dst.own[ai] = ownA ? 1 : 0;
+          var lvA = Array.isArray(src.lv) ? Number(src.lv[ai]) : 0;
+          if (!isFinite(lvA)) lvA = 0;
+          dst.lv[ai] = dst.own[ai] ? clamp(Math.floor(lvA || 1), 1, GLV_CAP) : 0;
+        }
+        var eqA = Math.floor(Number(src.eq));
+        if (!isFinite(eqA) || eqA < 0 || eqA >= LN || !dst.own[eqA]) eqA = -1;
+        dst.eq = eqA;
+      }
+    })();
+    var tabRaw = Math.floor(Number(o && o.eqTab));
+    s.eqTab = isFinite(tabRaw) ? clamp(tabRaw, 0, 3) : 0;
 
     /* 현재 체력: 없는 세이브는 풀피, 0(쓰러진 상태)은 풀피로 되살린다.
        유물·도감·업적의 최대 체력 보너스까지 반영한 값으로 자른다. */
@@ -7269,7 +8116,20 @@ function drawWeaponSword(g, id, L, hw, t) {
     Sfx.ui();
     toast(v < 0 ? '🪽 날개를 벗었어요' : '🪽 ' + TIERS[v].name + ' · ' + WING_DEF[v].name + ' 장착!');
     updateWingBar();
+    eqSumSig = '';
+    updateEquipSum();
     return v;
+  }
+
+  /* 날개 탭 안의 10칸 그리드 ✓ 표시를 지금 장착에 맞춘다 */
+  function updateWingInlineSel() {
+    var els = document.querySelectorAll ? document.querySelectorAll('[data-act="wingset"]') : [];
+    var cur = wingEquipped();
+    for (var i = 0; i < els.length; i++) {
+      var v = parseInt(els[i].getAttribute('data-i'), 10);
+      if (!isFinite(v)) v = -1;
+      if (els[i].classList) { if (v === cur) els[i].classList.add('on'); else els[i].classList.remove('on'); }
+    }
   }
 
   function buildPanel() {
@@ -7317,20 +8177,19 @@ function drawWeaponSword(g, id, L, hw, t) {
       h += '<div class="card"><div class="hint">💡 <b>공격력 · 방어력 · 체력</b>부터 올리고, 막히면 <b>치명타</b>를 섞어 주세요. 방어력은 <b>몬스터 피해를 줄이고</b> 반격 피해로 돌아옵니다. 치명타 확률을 <b>Lv.100</b>까지 찍으면 슈퍼 치명타가, 슈퍼를 Lv.100 찍으면 퍼펙트 치명타가 열립니다.</div></div>';
       p.innerHTML = h;
     } else if (currentTab === 'eq') {
-      var eh = '<div class="card wHero">' +
-        '<div class="wHeroIcon" id="wHeroIcon" style="color:#9ca3af"></div>' +
-        '<div class="wHeroMid"><div class="lbl2">장착 무기</div>' +
-        '<div class="wHeroName"><span id="wHeroName">낡은 나무검</span><span class="tier" id="wHeroTier">일반 1등급</span></div>' +
-        '<div class="wHeroMeta" id="wHeroMeta">-</div></div></div>';
-      eh += wingBarHTML();          // 🪽 장착 무기 카드 바로 아래 — 날개 코스튬
-      eh += '<div class="wLegend">무기 <b>' + WEAPONS.length + '종</b> · ' + TIERS.length + '등급 × 1~4등급 · 한 줄에 4개씩, 위에서 아래로</div>';
-      eh += '<div class="wGrid" id="wGridAll">';
-      for (var wa = 0; wa < WEAPONS.length; wa++) eh += weaponCardHTML(wa);
-      eh += '</div>';
-      eh += '<div class="card"><div class="hint">⚔️ 무기마다 <b>기본 공격력</b>이 붙어 있어요 — 등급이 높고 강화할수록 커집니다. 등급이 높으면 <b>공격력 배율</b>·<b>치명타 보너스</b>도 커지고, 영웅의 <b>검기 색</b>도 무기를 따라갑니다. 강화 버튼은 <b>꾹 누르면</b> 연속 강화!</div></div>';
+      /* 상단: 장착 요약 1줄(무기·반지·목걸이·날개) + 서브 탭 4개
+         그 아래는 고른 서브 탭의 내용만 그려 장비 탭이 길어지지 않게 한다. */
+      var eh = equipSumHTML() + eqSubHTML();
+      var et = eqTabIdx();
+      if (et === 1) eh += accSectionHTML('ring');
+      else if (et === 2) eh += accSectionHTML('neck');
+      else if (et === 3) eh += wingSectionHTML();
+      else eh += weaponSectionHTML();
       wHeroSig = '';
+      accHeroSig = '';
+      eqSumSig = '';
       p.innerHTML = eh;
-      updateWingBar();
+      updateEquip();
     } else if (currentTab === 'quest') {
       var qh = '<div class="card qHero">' +
         '<div class="qHeroIcon">📜</div>' +
@@ -7550,7 +8409,7 @@ function drawWeaponSword(g, id, L, hw, t) {
 
   function renderTab() {
     if (currentTab === 'up') updateUpgrades();
-    else if (currentTab === 'eq') updateWeapons();
+    else if (currentTab === 'eq') updateEquip();
     else if (currentTab === 'quest') updateQuests();
     else if (currentTab === 'comp') updateComps();
     else if (currentTab === 'skill') renderSkills();
@@ -8079,7 +8938,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     updateTop();
     updateBossUI();
     if (currentTab === 'up') updateUpgrades();
-    else if (currentTab === 'eq') updateWeapons();
+    else if (currentTab === 'eq') updateEquip();
     else if (currentTab === 'quest') updateQuests();
     else if (currentTab === 'comp') updateComps();
     else if (currentTab === 'skill') renderSkills();
@@ -9075,6 +9934,9 @@ function drawWeaponSword(g, id, L, hw, t) {
       if (act === 'wlv') {
         return { kind: 'wlv', key: '', n: 1, idx: parseInt(t.getAttribute('data-i'), 10) || 0, el: t };
       }
+      if (act === 'aclv') {
+        return { kind: 'aclv', key: t.getAttribute('data-k') === 'neck' ? 'neck' : 'ring', n: 1, idx: parseInt(t.getAttribute('data-i'), 10) || 0, el: t };
+      }
       if (act === 'sklv') {
         return { kind: 'sklv', key: '', n: 1, idx: parseInt(t.getAttribute('data-i'), 10) || 0, el: t };
       }
@@ -9088,6 +9950,7 @@ function drawWeaponSword(g, id, L, hw, t) {
     if (hold.kind === 'up') return buyUp(hold.key, hold.n) | 0;
     if (hold.kind === 'comp') return buyComp(hold.idx) ? 1 : 0;
     if (hold.kind === 'wlv') return weaponUpgrade(hold.idx) | 0;
+    if (hold.kind === 'aclv') return accUpgrade(hold.key, hold.idx) | 0;
     if (hold.kind === 'sklv') return skLevelUp(hold.idx) | 0;
     return 0;
   }
@@ -9123,6 +9986,13 @@ function drawWeaponSword(g, id, L, hw, t) {
       var wl = Math.max(1, S.weap.lv[hold.idx] | 0);
       if (wl >= WLV_CAP) return false;
       return S.gold >= weaponUpCost(hold.idx, wl);
+    }
+    if (hold.kind === 'aclv') {
+      var ast = accStore(hold.key);
+      if (!ast || !ast.own[hold.idx]) return false;
+      var alv = Math.max(1, ast.lv[hold.idx] | 0);
+      if (alv >= GLV_CAP) return false;
+      return S.gold >= accUpCost(hold.key, hold.idx, alv);
     }
     if (hold.kind === 'sklv') {
       if (!SKILLS[hold.idx]) return false;
@@ -9345,6 +10215,18 @@ function drawWeaponSword(g, id, L, hw, t) {
           skLevelUp(parseInt(t.getAttribute('data-i'), 10));
         } else if (act === 'weq') {
           weaponEquip(parseInt(t.getAttribute('data-i'), 10));
+        } else if (act === 'eqtab') {
+          setEqTab(parseInt(t.getAttribute('data-i'), 10));
+        } else if (act === 'aceq') {
+          accEquip(t.getAttribute('data-k'), parseInt(t.getAttribute('data-i'), 10));
+        } else if (act === 'acbuy') {
+          accBuy(t.getAttribute('data-k'), parseInt(t.getAttribute('data-i'), 10));
+        } else if (act === 'aclv') {
+          accUpgrade(t.getAttribute('data-k'), parseInt(t.getAttribute('data-i'), 10));
+        } else if (act === 'wingset') {
+          setWing(parseInt(t.getAttribute('data-i'), 10));
+          updateEquipSum();
+          updateWingInlineSel();
         } else if (act === 'wingopen') {
           openWingPicker();
           Sfx.ui();
@@ -9599,6 +10481,19 @@ function drawWeaponSword(g, id, L, hw, t) {
     questNeed: questNeed, questGold: questGold, questSoul: questSoul, questReady: questReady,
     questReadyCount: questReadyCount, questAdd: questAdd, claimQuest: claimQuest, claimAllQuests: claimAllQuests,
     weaponIcon: weaponIcon, WARTS: WARTS,
+    /* 💍 반지 · 📿 목걸이 장신구 (40종씩, 10등급 × 1~4등급) */
+    RINGS: RINGS, NECKS: NECKS, GLV_CAP: GLV_CAP, RING_BANDS: RING_BANDS, ACC_CUTS: ACC_CUTS,
+    NECK_CHAINS: NECK_CHAINS, NECK_PENDANTS: NECK_PENDANTS,
+    accList: accList, accDef: accDef, accLabel: accLabel, accTierOf: accTierOf,
+    accVal: accVal, accBonus: accBonus, accUpCost: accUpCost, accPctTxt: accPctTxt,
+    accIcon: accIcon, accBuy: accBuy, accEquip: accEquip, accUpgrade: accUpgrade,
+    accEquipped: accEquipped, defaultAcc: defaultAcc, setEqTab: setEqTab, eqTabIdx: eqTabIdx,
+    get accInfo() {
+      var h = { tab: eqTabIdx(), ring: accEquipped('ring'), neck: accEquipped('neck'), sums: accBonus(S) };
+      h.rings = RINGS.map(function (r, i) { return { name: r.name, tier: r.tier, grade: r.grade, cost: r.cost, atk: r.atk, crit: r.crit, cut: r.cut, band: r.band, icon: accIcon('ring', i) }; });
+      h.necks = NECKS.map(function (n, i) { return { name: n.name, tier: n.tier, grade: n.grade, cost: n.cost, def: n.def, gold: n.gold, boss: n.boss, pend: n.pend, chain: n.chain, icon: accIcon('neck', i) }; });
+      return h;
+    },
     /* 🪽 날개 코스튬 (능력치 없음·순수 외형) */
     WING_DEF: WING_DEF, WING_KEYS: WING_KEYS, WING_ART: WING_ART, WING_TUNE: WING_TUNE,
     WING_AURA: WING_AURA, wingAuraCfg: wingAuraCfg,
