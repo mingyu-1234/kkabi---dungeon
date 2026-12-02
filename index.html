@@ -6090,6 +6090,223 @@ function drawWeaponSword(g, id, L, hw, t) {
      (검수하면서 숫자를 바로 바꿔 볼 수 있게 한곳에 모아 둔다) */
   var WING_TUNE = { base: 0.82, farx: 0.88, fars: 0.97, tilt: -0.05, frot: 0.025, near: 1.0, dx: 0.05 };
 
+  /* ── 날개 주변 오라 & 입자 — 등급 테마별 결 ────────────────────
+     · 전부 'lighter' 가산광으로만 그린다. 날개와 함께 영웅보다 먼저 그려져
+       몸통·얼굴을 덮거나 하얗게 태우지 않는다.
+     · style: dust(일반) → frost(희귀) → spark(영웅) → ember(전설·신화)
+              → aurora(초월) → star(태초) → blood(불멸) → chaos(혼돈)
+     · halo = 후광 기본 알파, ring = 파문 겹 수, part = 입자 수,
+       rise = 떠오르는 높이(날개 높이 대비), beam = 빛줄기 수 */
+  var WING_AURA = [
+    { style: 'dust', c: ['205,216,230', '156,163,175'], halo: 0.100, ring: 1, part: 14, size: 1.50, rise: 0.55 },
+    { style: 'dust', c: ['110,231,183', '74,222,128'], halo: 0.108, ring: 1, part: 16, size: 1.55, rise: 0.58 },
+    { style: 'frost', c: ['147,226,255', '56,189,248'], halo: 0.116, ring: 2, part: 18, size: 1.60, rise: 0.62 },
+    { style: 'spark', c: ['216,180,254', '192,132,252'], halo: 0.118, ring: 2, part: 18, size: 1.65, rise: 0.66 },
+    { style: 'ember', c: ['255,214,140', '251,191,36'], halo: 0.130, ring: 2, part: 20, size: 1.75, rise: 0.72 },
+    { style: 'ember', c: ['255,170,190', '251,113,133'], halo: 0.142, ring: 3, part: 22, size: 1.85, rise: 0.76 },
+    { style: 'aurora', c: ['47,230,200', '103,232,249', '167,139,250', '240,171,252'], halo: 0.150, ring: 3, part: 26, size: 1.95, rise: 0.82 },
+    { style: 'star', c: ['255,233,168', '255,240,196', '255,255,255'], halo: 0.163, ring: 3, part: 28, size: 2.05, rise: 0.88, beam: 4 },
+    { style: 'blood', c: ['255,110,130', '255,59,92'], halo: 0.168, ring: 3, part: 28, size: 2.00, rise: 0.86 },
+    { style: 'chaos', c: ['196,120,255', '176,38,255', '124,58,237'], halo: 0.178, ring: 4, part: 30, size: 2.10, rise: 0.94, bolt: 3 }
+  ];
+
+  function wingAuraCfg(i) {
+    var n = clamp(Math.floor(Number(i) || 0), 0, 9);
+    return WING_AURA[n];
+  }
+
+  /* 검증용 — 마지막으로 실제 그린 오라 수치 */
+  var wingAuraStats = { draws: 0, parts: 0, waves: 0, beams: 0, bolts: 0, last: { i: -1, radius: 0, alpha: 0 } };
+
+  function auraHash(v) {
+    var s = Math.sin(v * 127.1 + 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  }
+
+  /* 작은 가산광 점 — 그라데이션 대신 두 겹 원으로 가볍게 */
+  function auraDot(x, y, r, rgb, a) {
+    if (r <= 0 || a <= 0.002) return;
+    ctx.fillStyle = 'rgba(' + rgb + ',' + Math.min(1, a * 0.30).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+    ctx.fillStyle = 'rgba(' + rgb + ',' + Math.min(1, a * 0.62).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(x, y, r * 0.45, 0, 6.283); ctx.fill();
+  }
+
+  /* 날개 뒤·주변 오라 — 후광 → 에너지 파문 → 빛줄기 → 떠오르는 입자 순으로 */
+  function drawWingAura(G, fl, fr, gust, fall) {
+    if (!G) return;
+    var A = WING_AURA[G.i], i = G.i;
+    var dim = 1 - fall * 0.75;
+    if (dim <= 0.02) return;
+    var breathe = 0.86 + 0.10 * Math.sin(T * 1.55 + i * 0.9) + 0.07 * fl;
+    var cy = G.y - G.h * 0.08;                 // 날개 전체 무게중심(뿌리 살짝 위)
+    var haloR = G.span * 0.58 * breathe;
+    var haloK = (G.h * 0.92) / Math.max(1, haloR);   // 세로로 긴 타원 → 날개 전체를 감싼다
+    var waves = 0, beams = 0, bolts = 0;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    /* 1) 맥동하는 후광 — 날개 좌우 펼친 영역을 감싸는 부드러운 빛 */
+    for (var L = 0; L < A.ring + 1; L++) {
+      var rw = haloR * (1 - L * 0.15);
+      if (rw <= 1) continue;
+      var al = A.halo * (0.45 + 0.55 * (L + 1) / (A.ring + 1)) * breathe * dim * 1.45;
+      var cg = A.c[L % A.c.length];
+      ctx.save();
+      ctx.translate(G.x, cy);
+      ctx.scale(1, haloK);
+      var gg = ctx.createRadialGradient(0, 0, 0, 0, 0, rw);
+      gg.addColorStop(0, 'rgba(' + cg + ',' + (al * 1.25).toFixed(3) + ')');
+      gg.addColorStop(0.48, 'rgba(' + cg + ',' + (al * 0.55).toFixed(3) + ')');
+      gg.addColorStop(0.78, 'rgba(' + cg + ',' + (al * 0.18).toFixed(3) + ')');
+      gg.addColorStop(1, 'rgba(' + cg + ',0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(0, 0, rw, 0, 6.283); ctx.fill();
+      ctx.restore();
+    }
+
+    /* 1-b) 날개 실루엣을 따라 퍼지는 빛 구름 — 끝·중간·뿌리에 저알파 방사광을 겹친다 */
+    var puffs = [[-0.42, -0.30, 0.22], [-0.24, -0.14, 0.19], [0.24, -0.14, 0.19], [0.42, -0.30, 0.22], [0, 0.00, 0.24]];
+    for (var pf = 0; pf < puffs.length; pf++) {
+      var puffR = G.span * puffs[pf][2] * (1 + 0.10 * fl);
+      var puffA = A.halo * 0.95 * breathe * dim * (0.85 + 0.15 * Math.sin(T * 1.3 + pf * 1.4));
+      ctx.save();
+      ctx.translate(G.x + G.span * puffs[pf][0], cy + G.h * puffs[pf][1]);
+      ctx.scale(1, 0.88);
+      var pg2 = ctx.createRadialGradient(0, 0, 0, 0, 0, puffR);
+      pg2.addColorStop(0, 'rgba(' + A.c[pf % A.c.length] + ',' + puffA.toFixed(3) + ')');
+      pg2.addColorStop(0.6, 'rgba(' + A.c[pf % A.c.length] + ',' + (puffA * 0.35).toFixed(3) + ')');
+      pg2.addColorStop(1, 'rgba(' + A.c[pf % A.c.length] + ',0)');
+      ctx.fillStyle = pg2;
+      ctx.beginPath(); ctx.arc(0, 0, puffR, 0, 6.283); ctx.fill();
+      ctx.restore();
+    }
+
+    /* 2) 날개 끝·가장자리로 뻗는 에너지 물결 — 뿌리에서 바깥으로 퍼지는 타원 파문 */
+    for (var w = 0; w < A.ring + 1; w++) {
+      var pw = ((T * 0.30 + w / (A.ring + 1) + i * 0.11) % 1 + 1) % 1;
+      var rr = G.span * (0.16 + 0.66 * pw);
+      var aa = A.halo * 1.9 * (1 - pw) * (1 - pw) * dim * (0.9 + 0.1 * fl);
+      if (aa <= 0.004) continue;
+      ctx.strokeStyle = 'rgba(' + A.c[w % A.c.length] + ',' + aa.toFixed(3) + ')';
+      ctx.lineWidth = 1.0 + 2.6 * (1 - pw);
+      pathEllipse(G.x, cy, rr, Math.max(1, rr * haloK));
+      ctx.stroke();
+      waves++;
+    }
+
+    /* 3) 태초의 빛줄기 — 날개 뒤에서 위로 뻗는 가느다란 성광 */
+    if (A.beam) {
+      for (var b = 0; b < A.beam; b++) {
+        var bxp = G.x + (auraHash(b * 3.71 + i) - 0.5) * G.span * 0.86;
+        var byp = cy + G.h * 0.12;
+        var bh2 = G.h * (0.80 + 0.55 * auraHash(b * 7.13 + 4));
+        var wa = A.halo * 1.25 * (0.45 + 0.55 * Math.sin(T * 1.15 + b * 1.9)) * dim;
+        if (wa > 0.003) {
+          var lg = ctx.createLinearGradient(bxp, byp, bxp, byp - bh2);
+          lg.addColorStop(0, 'rgba(' + A.c[0] + ',0)');
+          lg.addColorStop(0.30, 'rgba(' + A.c[1] + ',' + wa.toFixed(3) + ')');
+          lg.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = lg;
+          var bw = Math.max(1.1, G.span * 0.011);
+          ctx.fillRect(bxp - bw * 0.5, byp - bh2, bw, bh2);
+          beams++;
+        }
+      }
+    }
+
+    /* 4) 피어오르는 빛 입자 — 뿌리·날개 사이에서 천천히 떠올라 반짝이고 사라진다 */
+    var N = A.part;
+    for (var n = 0; n < N; n++) {
+      var r1 = auraHash(n * 1.37 + i * 7.1), r2 = auraHash(n * 2.71 + i * 3.3), r3 = auraHash(n * 5.13 + i * 11.7);
+      var spd = (0.055 + 0.085 * r1) * (0.75 + 0.45 * A.rise);
+      var tt = ((T * spd + r2) % 1 + 1) % 1;
+      var side = (n % 2) ? 1 : -1;
+      var sx = G.x + side * G.span * (0.05 + 0.43 * r3);
+      var sy = G.y + G.h * (0.10 - 0.55 * r1);
+      var rise = G.h * (0.35 + 0.60 * A.rise) * tt;
+      var drift = Math.sin(tt * 4.2 + r3 * 6.283) * G.span * (0.020 + 0.030 * r1);
+      var px = sx + drift, py = sy - rise;
+      var al = Math.pow(Math.sin(Math.PI * tt), 0.85) * (0.44 + 0.56 * r2) * dim;
+      al *= 0.72 + 0.28 * Math.sin(T * (5.5 + 5.0 * r3) + n * 1.7);   // 반짝임
+      if (al <= 0.006) continue;
+      var rgb = A.c[n % A.c.length];
+      var sz = A.size * (0.62 + 0.85 * r3);
+      if (A.style === 'aurora') rgb = A.c[(n + Math.floor(T * 0.7)) % A.c.length];
+
+      if (A.style === 'star') {                       // 태초 — 네 갈래 성광
+        var sl = sz * 2.9 * (0.7 + 0.5 * r1);
+        ctx.strokeStyle = 'rgba(' + rgb + ',' + Math.min(1, al * 0.80).toFixed(3) + ')';
+        ctx.lineWidth = Math.max(0.6, sz * 0.26);
+        ctx.beginPath();
+        ctx.moveTo(px - sl, py); ctx.lineTo(px + sl, py);
+        ctx.moveTo(px, py - sl); ctx.lineTo(px, py + sl);
+        ctx.stroke();
+      } else if (A.style === 'spark' || A.style === 'ember') {
+        // 위로 흐르는 짧은 꼬리
+        ctx.strokeStyle = 'rgba(' + rgb + ',' + Math.min(1, al * 0.55).toFixed(3) + ')';
+        ctx.lineWidth = Math.max(0.6, sz * 0.42);
+        ctx.beginPath(); ctx.moveTo(px, py + sz * 1.9); ctx.lineTo(px, py); ctx.stroke();
+      } else if (A.style === 'chaos') {               // 혼돈 — 회전하는 차원 파편
+        ctx.save();
+        ctx.translate(px, py); ctx.rotate(tt * 6.283 + n * 0.7);
+        ctx.fillStyle = 'rgba(' + rgb + ',' + Math.min(1, al * 0.85).toFixed(3) + ')';
+        ctx.fillRect(-sz * 0.55, -sz * 0.32, sz * 1.1, sz * 0.64);
+        ctx.restore();
+      } else if (A.style === 'blood') {               // 불멸 — 혈염 잔불
+        ctx.strokeStyle = 'rgba(' + rgb + ',' + Math.min(1, al * 0.60).toFixed(3) + ')';
+        ctx.lineWidth = Math.max(0.6, sz * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(px - sz * 0.5, py + sz * 1.6);
+        ctx.quadraticCurveTo(px + sz * 0.7, py + sz * 0.4, px, py);
+        ctx.stroke();
+      } else if (A.style === 'frost') {               // 희귀 — 서리 가루 십자 반짝임
+        ctx.strokeStyle = 'rgba(' + rgb + ',' + Math.min(1, al * 0.55).toFixed(3) + ')';
+        ctx.lineWidth = Math.max(0.5, sz * 0.28);
+        var fl2 = sz * 1.5;
+        ctx.beginPath();
+        ctx.moveTo(px - fl2, py); ctx.lineTo(px + fl2, py);
+        ctx.moveTo(px, py - fl2); ctx.lineTo(px, py + fl2);
+        ctx.stroke();
+      }
+
+      auraDot(px, py, sz * (A.style === 'aurora' ? 2.8 : 2.1), rgb, al * 0.95);
+      ctx.fillStyle = 'rgba(' + (A.style === 'star' ? '255,252,236' : rgb) + ',' + Math.min(1, al * 1.1).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(px, py, Math.max(0.5, sz * 0.58), 0, 6.283); ctx.fill();
+    }
+
+    /* 5) 혼돈 — 날개 가장자리에 잠깐씩 튀는 작은 번개 */
+    if (A.bolt) {
+      for (var q = 0; q < A.bolt; q++) {
+        var qt = ((T * (0.42 + 0.18 * q) + auraHash(q * 4.4 + i * 2.2)) % 1 + 1) % 1;
+        if (qt > 0.16) continue;
+        var fade = 1 - qt / 0.16;
+        var qx = G.x + (auraHash(q * 3.3 + 1) - 0.5) * G.span * 0.92;
+        var qy = G.box.y + G.h * (0.08 + 0.34 * auraHash(q * 5.7 + 2));
+        ctx.strokeStyle = 'rgba(214,170,255,' + (0.80 * fade * dim).toFixed(3) + ')';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(qx, qy);
+        var zx = qx, zy = qy;
+        for (var s = 0; s < 3; s++) {
+          zx += (auraHash(s * 2.3 + q * 7.1) - 0.5) * G.span * 0.11;
+          zy += G.h * 0.085;
+          ctx.lineTo(zx, zy);
+        }
+        ctx.stroke();
+        bolts++;
+      }
+    }
+
+    ctx.restore();
+    wingAuraStats.draws++;
+    wingAuraStats.parts = N;
+    wingAuraStats.waves = waves;
+    wingAuraStats.beams = beams;
+    wingAuraStats.bolts = bolts;
+    wingAuraStats.last = { i: i, radius: haloR, alpha: A.halo * breathe * dim };
+  }
+
   function wingScale(i) {
     var n = clamp(Math.floor(Number(i) || 0), 0, 9);
     return WING_SMIN + (WING_SMAX - WING_SMIN) * (n / 9);
@@ -6131,16 +6348,8 @@ function drawWeaponSword(g, id, L, hw, t) {
     var fr = Math.sin(ph - 0.28) * gust;         // 뒤쪽 날개는 살짝 늦게 따라온다
     var bob = Math.sin(ph * 0.5 + 1.7) * G.span * 0.012;
 
-    /* 등 뒤 은은한 기운 — 등급 색 */
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.07 + 0.012 * G.i;
-    var g = ctx.createRadialGradient(G.x, G.y, 0, G.x, G.y, G.span * 0.52);
-    g.addColorStop(0, 'rgba(' + TIERS[G.i].rgb + ',.9)');
-    g.addColorStop(1, 'rgba(' + TIERS[G.i].rgb + ',0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(G.x, G.y, G.span * 0.52, 0, 6.283); ctx.fill();
-    ctx.restore();
+    /* 등 뒤 은은한 기운 + 등급별 오라·입자 — 날개 아트보다 먼저, 영웅보다 먼저 */
+    drawWingAura(G, fl, fr, gust, fall);
 
     var W0 = d.w, H0 = d.h;
     var rx = d.split * W0, ry = d.ry * H0;
@@ -9392,6 +9601,18 @@ function drawWeaponSword(g, id, L, hw, t) {
     weaponIcon: weaponIcon, WARTS: WARTS,
     /* 🪽 날개 코스튬 (능력치 없음·순수 외형) */
     WING_DEF: WING_DEF, WING_KEYS: WING_KEYS, WING_ART: WING_ART, WING_TUNE: WING_TUNE,
+    WING_AURA: WING_AURA, wingAuraCfg: wingAuraCfg,
+    get wingAuraStats() { return wingAuraStats; },
+    get wingAura() {
+      var G = wingGeom();
+      if (!G) return { on: false, i: -1, style: '', count: 0, rings: 0, halo: 0, radius: 0, colors: [], stats: wingAuraStats };
+      var A = WING_AURA[G.i];
+      return {
+        on: true, i: G.i, style: A.style, count: A.part, rings: A.ring + 1, halo: A.halo,
+        radius: G.span * 0.60, colors: A.c, beam: A.beam || 0, bolt: A.bolt || 0,
+        box: G.box, root: { x: G.x, y: G.y }, stats: wingAuraStats
+      };
+    },
     wingScale: wingScale, wingEquipped: wingEquipped, setWing: setWing, openWingPicker: openWingPicker,
     get wingInfo() {
       var G = wingGeom();
