@@ -986,17 +986,77 @@ img{display:block;-webkit-user-drag:none}
 .towerClearPanel .rwRows{gap:calc(var(--u)*2px);margin:calc(var(--u)*3px) 0}
 .towerClearPanel .pNote{margin-top:calc(var(--u)*4px)}
 
-/* 전투: 5장 태그 바 */
-#heroHand.p4,#heroHand.p5{width:60%;justify-content:flex-start;left:calc(var(--u)*10px)}
-#enemyHand.compact{width:40%}
-#enemyHand.compact .slot{margin:0 calc(var(--u)*-7px)}
-#enemyHand.compact .slot.enemy:nth-child(1){transform:rotate(5deg) translateY(calc(var(--u)*4px)) scale(.9)}
-#enemyHand.compact .slot.enemy:nth-child(2){transform:translateY(calc(var(--u)*-4px)) scale(.9)}
-#enemyHand.compact .slot.enemy:nth-child(3){transform:rotate(-5deg) translateY(calc(var(--u)*4px)) scale(.9)}
-#enemyHand.compact .slot.boss{transform:translateY(calc(var(--u)*-10px)) scale(.96)}
-#enemyHand.compact .slot.towerBoss{transform:translateY(calc(var(--u)*-8px)) scale(.92)}
-.slot.towerBoss{width:calc(var(--u)*164px);height:calc(var(--u)*206px)}
-.slot.towerBoss.finalBoss{width:calc(var(--u)*184px);height:calc(var(--u)*224px)}
+/* ============ 전투: 출격 1장 크게 + 대기 4장 미니 태그 바 ============ */
+#heroHand{left:calc(var(--u)*6px);bottom:calc(var(--u)*66px);width:calc(var(--u)*234px);height:calc(var(--u)*246px);justify-content:center;z-index:6}
+#heroHand .slot{width:calc(var(--u)*176px);height:calc(var(--u)*244px);transform:none!important;filter:none!important}
+#heroHand .slot .card{box-shadow:0 calc(var(--u)*12px) calc(var(--u)*26px) rgba(0,0,0,.72),0 0 calc(var(--u)*20px) rgba(255,190,90,.16)}
+#heroHand .slot .prow .nm{font-size:calc(var(--u)*15px)}
+#heroHand .slot .prow .lv{font-size:calc(var(--u)*10px)}
+#heroHand .slot .role{font-size:calc(var(--u)*8.8px);margin:calc(var(--u)*1.5px) 0 calc(var(--u)*4px)}
+#heroHand .slot .bar{height:calc(var(--u)*8px)}
+#heroHand .slot .bar.mp{height:calc(var(--u)*7px)}
+#heroHand .slot .bar em{font-size:calc(var(--u)*7.4px)}
+#heroHand .slot .stats{font-size:calc(var(--u)*9.2px);margin-top:calc(var(--u)*3px)}
+#heroHand .slot .stats b{font-size:calc(var(--u)*10px)}
+#heroHand .slot .plate{height:38%}
+.frontTag{position:absolute;left:50%;top:calc(var(--u)*-11px);transform:translateX(-50%);z-index:8;white-space:nowrap;
+  font-size:calc(var(--u)*7.4px);font-weight:900;letter-spacing:.14em;color:#1b0f00;
+  background:linear-gradient(180deg,#fff0c0,#ffbe4a);border:1px solid #fff6d8;border-radius:99px;padding:calc(var(--u)*1.5px) calc(var(--u)*8px);
+  box-shadow:0 0 calc(var(--u)*12px) rgba(255,190,80,.75)}
+#enemyHand{left:calc(var(--u)*252px);right:calc(var(--u)*4px);width:auto;bottom:calc(var(--u)*70px);height:calc(var(--u)*236px);gap:calc(var(--u)*-9px);justify-content:center;z-index:5}
+#enemyHand .slot.enemy{width:calc(var(--u)*152px);height:calc(var(--u)*206px)}
+#enemyHand .slot.enemy .prow .nm{font-size:calc(var(--u)*13.5px)}
+#enemyHand .slot.enemy:nth-child(1){transform:rotate(4.5deg) translateY(calc(var(--u)*6px))}
+#enemyHand .slot.enemy:nth-child(2){transform:translateY(calc(var(--u)*-6px));z-index:4}
+#enemyHand .slot.enemy:nth-child(3){transform:rotate(-4.5deg) translateY(calc(var(--u)*6px))}
+#enemyHand .slot.boss{width:calc(var(--u)*214px);height:calc(var(--u)*246px);transform:translateY(calc(var(--u)*-4px)) scale(1)}
+#enemyHand .slot.boss .prow .nm{font-size:calc(var(--u)*15px)}
+.slot.towerBoss{width:calc(var(--u)*206px);height:calc(var(--u)*240px)}
+.slot.towerBoss.finalBoss{width:calc(var(--u)*222px);height:calc(var(--u)*252px)}
+
+/* 미니 태그 바 (대기 4장) */
+#clash{left:34%}
+.tagRail{position:absolute;left:calc(var(--u)*6px);bottom:calc(var(--u)*7px);display:flex;gap:calc(var(--u)*4px);z-index:8;pointer-events:none}
+.tagSlot{position:relative;width:calc(var(--u)*54px);height:calc(var(--u)*54px);flex:0 0 auto;border-radius:calc(var(--u)*8px);overflow:hidden;
+  pointer-events:auto;cursor:pointer;background:#070b14;border:calc(var(--u)*1.5px) solid rgba(150,190,240,.26);
+  box-shadow:0 calc(var(--u)*3px) calc(var(--u)*8px) rgba(0,0,0,.55);
+  transition:transform .16s,box-shadow .2s,border-color .2s,opacity .2s,filter .2s}
+.tagSlot:active{transform:scale(.93)}
+.tagSlot .tsArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%;filter:brightness(1.06) saturate(1.06)}
+.tagSlot .tsShade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 34%,rgba(4,7,13,.5) 60%,rgba(3,5,10,.94) 100%)}
+.tagSlot .tsName{position:absolute;left:0;right:0;bottom:calc(var(--u)*6.5px);z-index:3;text-align:center;
+  font-size:calc(var(--u)*6.6px);font-weight:800;color:#eaf2ff;text-shadow:0 1px 2px #000;
+  padding:0 calc(var(--u)*2px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tagSlot .tsHp{position:absolute;left:calc(var(--u)*3px);right:calc(var(--u)*3px);bottom:calc(var(--u)*2px);height:calc(var(--u)*2.6px);z-index:3;
+  border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.tagSlot .tsHp i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#2fdc7a,#9df56b)}
+.tagSlot .tsHp.low i{background:linear-gradient(90deg,#ff4a3d,#ff934a)}
+.tagSlot .tsCd{position:absolute;inset:0;z-index:4;display:grid;place-items:center;
+  background:conic-gradient(from -90deg,rgba(3,6,12,.84) var(--p,0%),rgba(3,6,12,.06) 0)}
+.tagSlot .tsCd b{font-size:calc(var(--u)*13px);font-weight:900;color:#eef6ff;text-shadow:0 2px 4px #000;font-variant-numeric:tabular-nums;font-style:normal}
+.tagSlot.mpwait .tsCd{background:radial-gradient(ellipse at 50% 50%,rgba(8,26,48,.72),rgba(4,10,20,.34))}
+.tagSlot.mpwait .tsCd b{font-size:calc(var(--u)*8.4px);letter-spacing:.06em;color:#8fd4ff}
+.tagSlot .tsReady{position:absolute;left:50%;top:calc(var(--u)*2px);z-index:6;transform:translateX(-50%) scale(.86);opacity:0;
+  transition:opacity .2s,transform .2s;white-space:nowrap;
+  font-size:calc(var(--u)*5.6px);font-weight:900;letter-spacing:.08em;color:#04240f;
+  background:linear-gradient(180deg,#c4ffd8,#2fd471);border:1px solid #e6fff0;border-radius:99px;padding:calc(var(--u)*.8px) calc(var(--u)*3.6px);
+  box-shadow:0 0 calc(var(--u)*7px) rgba(70,255,150,.85)}
+.tagSlot.ready .tsReady{opacity:1;transform:translateX(-50%) scale(1)}
+.tagSlot.ready{border-color:rgba(110,255,175,.9);box-shadow:0 calc(var(--u)*3px) calc(var(--u)*8px) rgba(0,0,0,.55),0 0 calc(var(--u)*12px) rgba(60,240,140,.6)}
+.tagSlot .tsTag{position:absolute;left:50%;top:calc(var(--u)*2.5px);transform:translateX(-50%);z-index:6;
+  font-size:calc(var(--u)*5.2px);font-weight:800;letter-spacing:.12em;color:#bfd8ff;opacity:.72;text-shadow:0 1px 2px #000}
+.tagSlot.ready .tsTag{opacity:0}
+.tagSlot .tsNo{position:absolute;right:calc(var(--u)*2.5px);top:calc(var(--u)*2.5px);z-index:6;width:calc(var(--u)*10px);height:calc(var(--u)*10px);border-radius:50%;
+  display:grid;place-items:center;background:rgba(5,9,16,.88);border:1px solid rgba(190,220,255,.34);
+  font-size:calc(var(--u)*6.2px);font-weight:900;color:#dceaff}
+.tagSlot.down{filter:grayscale(1) brightness(.5);opacity:.8}
+.tagSlot.down::after{content:"DOWN";position:absolute;inset:0;z-index:7;display:grid;place-items:center;
+  font-size:calc(var(--u)*7.4px);font-weight:900;letter-spacing:.06em;color:#ff9a9a;background:rgba(10,3,3,.42)}
+.tagSlot.flashHit::before{content:"";position:absolute;inset:0;z-index:8;background:#fff;opacity:.6;animation:hitfade .26s forwards}
+.tagSlot.atk{animation:tagAtk .32s ease-out}
+@keyframes tagAtk{0%{box-shadow:0 0 0 rgba(255,255,255,0)}25%{box-shadow:0 0 calc(var(--u)*14px) color-mix(in srgb,var(--el) 75%,#fff);border-color:#fff}100%{box-shadow:0 calc(var(--u)*3px) calc(var(--u)*8px) rgba(0,0,0,.5)}}
+#heroHand .slot.in{animation:bigIn .34s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes bigIn{0%{opacity:.25;transform:scale(.82) translateY(calc(var(--u)*16px))}100%{opacity:1;transform:none}}
 .slot.towerBoss .card{box-shadow:0 calc(var(--u)*9px) calc(var(--u)*22px) rgba(0,0,0,.7),0 0 calc(var(--u)*26px) rgba(255,90,40,.35)}
 .slot.towerBoss.milestone .card{box-shadow:0 calc(var(--u)*9px) calc(var(--u)*22px) rgba(0,0,0,.7),0 0 calc(var(--u)*30px) rgba(255,170,60,.55)}
 
@@ -1085,6 +1145,7 @@ img{display:block;-webkit-user-drag:none}
   <div id="board">
     <div id="clash"></div>
     <div id="heroHand" class="hand"></div>
+    <div id="tagRail" class="tagRail"></div>
     <div id="enemyHand" class="hand"></div>
     <canvas id="fx"></canvas>
   </div>
@@ -2645,7 +2706,7 @@ const S = {
   hearts: HEART_MAX, lastHeartAt: 0, heartAcc: 0,
   best: 1, runT: 0, bossMode: false, bossEnraged: false,
   towerMode: false, towerFloor: 1, towerBest: 0,
-  auto: true, autoSkill: true, autoSkillT: 0,
+  auto: true, autoSkill: true, autoSkillT: 0, autoTagT: 0, activeT: 0,
   shake: 0, slowT: 0, freeze: 0, flash: 0, flashColor: '#fff',
   roster: {}, deck: [], owned: 0,
   muted: false, musicOff: false, paused: false
@@ -2721,6 +2782,7 @@ function saveGame() {
    ===================================================================== */
 
 const UI = { skills: [], IDs: {}, party: [] };
+const TAG_CD = 2.6;   // 태그 교대 쿨타임(초) — 너무 정신없이 깜빡이지 않게
 let W = 800, H = 400, U = 1, DPR = 1;
 const cv = $('#fx'), ctx = cv.getContext('2d');
 const app = $('#app');
@@ -2766,6 +2828,7 @@ function heroRuntime(id) {
 function buildParty() {
   S.heroes = S.deck.map(id => heroRuntime(id));
   S.active = 0;
+  S.activeT = 0; S.autoTagT = 0;
   renderHeroHand();
   S.heroes.forEach((h, i) => h.atb = 0.25 + i * 0.22);
   updateSkillBar(true);
@@ -2839,51 +2902,68 @@ function makeSlot(h, type) {
   return { el: slot, card, refs };
 }
 
+/* 전투 손패: 출격 카드 1장은 큰 카드로, 대기 4장은 하단 미니 태그 바로 */
 function renderHeroHand() {
   const hand = $('#heroHand');
+  if (!hand) return;
+  const rail = $('#tagRail');
   hand.innerHTML = '';
-  const n = S.heroes.length;
-  hand.classList.toggle('p4', n === 4);
-  hand.classList.toggle('p5', n >= 5);
-  const eh = $('#enemyHand');
-  eh.classList.toggle('compact', n >= 4);
+  if (rail) rail.innerHTML = '';
   S.heroes.forEach((h, i) => {
-    const slot = makeSlot(h, 'hero');
-    hand.appendChild(slot.el);
-    h.slot = slot;
-    slot.el.addEventListener('click', () => onHeroCardTap(i));
+    if (i === S.active) {
+      const slot = makeSlot(h, 'hero');
+      slot.el.classList.add('big', 'in');
+      hand.appendChild(slot.el);
+      h.slot = slot;
+      slot.el.addEventListener('click', () => onHeroCardTap(i));
+      attachFrontTag(slot);
+    } else {
+      const tag = makeTag(h, i);
+      (rail || hand).appendChild(tag.el);
+      h.slot = tag;
+      tag.el.addEventListener('click', () => onTagTap(i));
+    }
     updateHeroCard(h);
   });
-  fitHeroHand(hand, n);
   updateCardRoles();
 }
 
-/* 5장까지 손패 간격을 자동으로 맞춘다 (내 덱 5장이 화면 밖으로 나가지 않게) */
-function fitHeroHand(hand, n) {
-  const slots = Array.from(hand.children);
-  if (n <= 3) { slots.forEach(s => { s.style.marginLeft = ''; }); return; }
-  const cardW = 146 * U;
-  const avail = hand.clientWidth || (W * 0.62);
-  const gap = (avail - n * cardW) / (n - 1);
-  slots.forEach((s, i) => { s.style.marginLeft = i === 0 ? '' : gap.toFixed(2) + 'px'; });
+/* 출격 중 표시 뱃지 */
+function attachFrontTag(slot) {
+  const t = document.createElement('div');
+  t.className = 'frontTag';
+  t.textContent = '⚔ 출격';
+  slot.el.appendChild(t);
+}
+
+/* 대기 카드용 미니 태그 (초상화 · HP · 스킬 쿨타임 · READY) */
+function makeTag(h, i) {
+  const el = document.createElement('div');
+  el.className = 'tagSlot';
+  el.style.setProperty('--el', h.def.color);
+  el.innerHTML = `<img class="tsArt" src="${ASSETS[h.def.port]}" alt="">
+    <div class="tsShade"></div>
+    <div class="tsCd"><b></b></div>
+    <div class="tsReady">READY</div>
+    <div class="tsTag">TAG</div>
+    <div class="tsNo">${i + 1}</div>
+    <div class="tsName"></div>
+    <div class="tsHp"><i></i></div>`;
+  el.querySelector('.tsName').textContent = h.def.name;
+  const refs = {
+    hp: el.querySelector('.tsHp i'),
+    cd: el.querySelector('.tsCd'),
+    cdTxt: el.querySelector('.tsCd b'),
+    name: el.querySelector('.tsName')
+  };
+  return { el, card: el, refs, tag: true };
 }
 
 function updateCardRoles() {
-  const n = S.heroes.length, c = (n - 1) / 2;
   S.heroes.forEach((h, i) => {
     if (!h.slot) return;
-    const t = c === 0 ? 0 : (i - c) / c;
-    const at = Math.abs(t);
-    const base = n >= 5 ? 0.74 : n === 4 ? 0.84 : 0.92;
-    const spread = n >= 4 ? 0.07 : 0.09;
-    let sc = base + spread * (1 - at);
-    let dy = 8 * at;
     const active = i === S.active;
-    if (active) { sc *= 1.045; dy -= 16; }
-    h.slot.el.style.transform = `rotate(${(6.5 * t).toFixed(2)}deg) translateY(calc(var(--u)*${dy.toFixed(1)}px)) scale(${sc.toFixed(3)})`;
-    h.slot.el.style.zIndex = active ? 6 : String(Math.round(2 + (1 - at) * 2));
     h.slot.el.classList.toggle('active', active);
-    h.slot.el.classList.toggle('dim', !active);
     h.slot.el.classList.toggle('down', h.down);
   });
 }
@@ -2891,6 +2971,22 @@ function updateCardRoles() {
 function updateHeroCard(h) {
   if (!h.slot) return;
   const p = clamp(h.hp / h.maxHp, 0, 1);
+  if (h.slot.tag) {
+    const r = h.slot.refs;
+    r.hp.style.width = (p * 100) + '%';
+    r.hp.parentElement.classList.toggle('low', p < 0.33);
+    const sk0 = h.def.skills[0];
+    const cd = h.cd[0];
+    const usable = cd <= 0 && h.mp >= sk0.mp && !h.down;
+    r.cd.style.setProperty('--p', cd > 0 ? (Math.min(1, cd / sk0.cd) * 100).toFixed(1) + '%' : '0%');
+    const mpWait = cd <= 0 && h.mp < sk0.mp && !h.down;
+    r.cdTxt.textContent = cd > 0 ? (cd < 10 ? cd.toFixed(1) : String(Math.ceil(cd))) : (mpWait ? 'MP' : '');
+    h.slot.el.classList.toggle('cooling', cd > 0);
+    h.slot.el.classList.toggle('mpwait', mpWait);
+    h.slot.el.classList.toggle('ready', usable);
+    h.slot.el.classList.toggle('down', h.down);
+    return;
+  }
   h.slot.refs.hp.style.width = (p * 100) + '%';
   h.slot.refs.hp.parentElement.classList.toggle('low', p < 0.33);
   h.slot.refs.hptxt.textContent = Math.max(0, Math.round(h.hp));
@@ -3015,7 +3111,7 @@ function startStage(n) {
   saveGame();
   S.mode = 'play'; S.paused = false;
   S.kills = 0; S.stageGold = 0; S.stageGems = 0; S.combo = 0; S.maxCombo = 0;
-  S.runT = 0; S.tagCd = 0; S.cutin = 0; S.timers = []; S.enemies = [];
+  S.runT = 0; S.tagCd = 0; S.activeT = 0; S.autoTagT = 0; S.cutin = 0; S.timers = []; S.enemies = [];
   S.bossMode = isBossStage(S.stage); S.bossEnraged = false;
   if (!S.bossMode) hideBossBar();
   S.mechanics = true;
@@ -3055,7 +3151,7 @@ function startTower(floor) {
   S.towerMode = true; S.towerFloor = f;
   S.mode = 'play'; S.paused = false;
   S.kills = 0; S.stageGold = 0; S.stageGems = 0; S.combo = 0; S.maxCombo = 0;
-  S.runT = 0; S.tagCd = 0; S.cutin = 0; S.timers = []; S.enemies = [];
+  S.runT = 0; S.tagCd = 0; S.activeT = 0; S.autoTagT = 0; S.cutin = 0; S.timers = []; S.enemies = [];
   S.wave = 1; S.wavePhase = 'intro'; S.waveT = 0; S.pending = 0;
   S.bossMode = true; S.bossEnraged = false;
   S.mechanics = true;
@@ -3170,12 +3266,13 @@ function update(dt) {
 
   S.runT += dt;
   S.tagCd = Math.max(0, S.tagCd - dt);
+  S.activeT = (S.activeT || 0) + dt;
   S.comboT -= dt;
   if (S.comboT <= 0) S.combo = 0;
 
   if (S.paused || S.cutin > 0) { tickCards(); return; }
 
-  // heroes
+  // heroes: 출격 카드는 돌진, 대기 카드는 태그에서 지원 사격
   for (const h of S.heroes) {
     if (h.down) {
       h.reviveT -= dt;
@@ -3218,6 +3315,7 @@ function update(dt) {
   if (lh && !lh.down) lh.hp = Math.min(lh.maxHp, lh.hp + lh.maxHp * 0.0025 * dt);
 
   if (S.autoSkill) autoSkillTick(dt);
+  if (S.auto) autoTagTick(dt);
   tickCards();
 }
 
@@ -3228,6 +3326,15 @@ function tickCards() {
 
 /* ---------------- hero actions ---------------- */
 function leader() { return S.heroes[S.active]; }
+
+function onTagTap(i) {
+  if (S.mode !== 'play') return;
+  SFX.on();
+  const h = S.heroes[i];
+  if (!h) return;
+  if (h.down) { toast('다운된 카드입니다'); return; }
+  tagTo(i);
+}
 
 function onHeroCardTap(i) {
   if (S.mode !== 'play') return;
@@ -3255,7 +3362,7 @@ function heroAttack(h, idx) {
   const hits = d.hits || 1;
   SFX.lunge();
 
-  lunge(h.slot.el, target.slot.el, () => {
+  const strike = () => {
     for (let k = 0; k < hits; k++) {
       safeTimeout(() => {
         if (target.dead || S.mode !== 'play') return;
@@ -3276,7 +3383,18 @@ function heroAttack(h, idx) {
         }
       }, k * 100);
     }
-  });
+  };
+  if (h.slot && h.slot.tag) {
+    /* 대기 카드는 태그에서 지원 사격 */
+    const a = centerOf(h.slot.el), b = centerOf(target.slot.el);
+    FX.shot(a.x, a.y, b.x, b.y, d.color);
+    FX.burst(a.x, a.y, d.color, 4, 90);
+    const el = h.slot.el;
+    el.classList.remove('atk'); void el.offsetWidth; el.classList.add('atk');
+    safeTimeout(strike, 120);
+  } else {
+    lunge(h.slot.el, target.slot.el, strike);
+  }
   safeTimeout(() => { h.acting = false; }, 520 + hits * 60);
 }
 
@@ -3411,14 +3529,15 @@ function partyWipe() {
   after(1.1, openFailModal);
 }
 
-function tagTo(i, force) {
+function tagTo(i, force, quiet) {
   if (S.mode !== 'play' || i === S.active) return;
   const h = S.heroes[i];
   if (!h || h.down) { if (force !== 'silent') toast('다운된 카드입니다'); return; }
   if (S.tagCd > 0 && !force) { toast(`태그 쿨타임 ${S.tagCd.toFixed(1)}초`); return; }
-  S.active = i; S.tagCd = 6;
+  S.active = i; S.tagCd = TAG_CD; S.activeT = 0; S.autoTagT = 0.6;
   h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.09);
   h.shield = Math.max(h.shield, h.maxHp * 0.05);
+  renderHeroHand();
   const c = centerOf(h.slot.el);
   FX.tag(c.x, c.y, h.def.color);
   FX.ring(c.x, c.y, 10, c.w * 1.2, h.def.color, 0.55, 4);
@@ -3427,7 +3546,7 @@ function tagTo(i, force) {
   S.freeze = 0.05;
   updateCardRoles();
   updateSkillBar(true);
-  toast('TAG! ' + h.def.name);
+  if (!quiet) toast('TAG! ' + h.def.name);
 }
 
 /* ---------------- skills ---------------- */
@@ -3569,6 +3688,41 @@ function autoSkillTick(dt) {
       return;
     }
   }
+}
+
+/* ---------------- auto tag (출격 카드 자동 교대) ---------------- */
+function skillUsable(h, i) {
+  const sk = h.def.skills[i];
+  return !!sk && h.cd[i] <= 0 && h.mp >= sk.mp;
+}
+function readySkillCount(h) {
+  let n = 0;
+  for (let i = 0; i < 3; i++) if (skillUsable(h, i)) n++;
+  return n;
+}
+
+/* AUTO: 출격 카드가 스킬을 다 쓸어버렸거나(쿨타임) 체력이 떨어지면
+   스킬이 준비된 대기 카드로 자연스럽게 태그 로테이션 */
+function autoTagTick(dt) {
+  if (!S.auto) return;
+  if (S.autoTagT > 0) { S.autoTagT -= dt; return; }
+  const h = leader();
+  if (!h || h.down || h.acting) return;
+  if (S.tagCd > 0) return;
+  const hpP = h.hp / h.maxHp;
+  const lowHp = hpP <= 0.32;
+  const dry = readySkillCount(h) === 0;
+  if (lowHp) { if (S.activeT < 1.2) return; }
+  else if (!dry || S.activeT < 4.5) return;
+  const cands = [];
+  S.heroes.forEach((x, i) => { if (i !== S.active && !x.down && !x.acting) cands.push({ x, i }); });
+  if (!cands.length) return;
+  const score = o => readySkillCount(o.x) * 10 + (o.x.atb >= 1 ? 4 : 0) + (o.x.hp / o.x.maxHp) * 3 + (lowHp ? (o.x.hp / o.x.maxHp) * 8 : 0);
+  cands.sort((a, b) => score(b) - score(a));
+  const best = cands[0];
+  if (!lowHp && readySkillCount(best.x) === 0) return;
+  S.autoTagT = 1.0;
+  tagTo(best.i, false, true);
 }
 
 /* ---------------- enemy actions ---------------- */
@@ -4898,6 +5052,10 @@ const FX = {
     }
     this.fx.push({ k: 'bolt', pts, color, life: 0.26, t: 0 });
   },
+  /* 대기 카드 지원 사격: 태그에서 표적까지 날아가는 작은 탄환 */
+  shot(x1, y1, x2, y2, color) {
+    this.fx.push({ k: 'shot', x1, y1, x2, y2, color, life: 0.2, t: 0 });
+  },
   shock(x, y, r, color) {
     this.fx.push({ k: 'shock', x, y, r, color, life: 0.5, t: 0 });
   },
@@ -5064,6 +5222,23 @@ const FX = {
         ctx.moveTo(f.pts[0].x, f.pts[0].y);
         for (let i = 1; i < f.pts.length; i++) ctx.lineTo(f.pts[i].x, f.pts[i].y);
         ctx.stroke();
+        ctx.restore();
+      } else if (f.k === 'shot') {
+        const q = Math.min(1, p * 1.12);
+        const x = lerp(f.x1, f.x2, q), y = lerp(f.y1, f.y2, q);
+        const q0 = Math.max(0, q - 0.26);
+        const px = lerp(f.x1, f.x2, q0), py = lerp(f.y1, f.y2, q0);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const lg = ctx.createLinearGradient(px, py, x, y);
+        lg.addColorStop(0, hexA(f.color, 0));
+        lg.addColorStop(1, hexA(f.color, 0.95));
+        ctx.strokeStyle = lg; ctx.lineWidth = 3.4 * U; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = hexA(f.color, 0.45 * (1 - p));
+        ctx.beginPath(); ctx.arc(x, y, 6.5 * U, 0, 6.283); ctx.fill();
+        ctx.fillStyle = hexA('#ffffff', 0.95);
+        ctx.beginPath(); ctx.arc(x, y, 2.6 * U, 0, 6.283); ctx.fill();
         ctx.restore();
       } else if (f.k === 'shock') {
         ctx.save();
