@@ -2315,24 +2315,47 @@ REGIONS.forEach(r => {
   };
 });
 /* 층이 오를수록 HP는 1.0735배, ATK는 1.062배. 10층마다 강적, 50층 반환점, 100층 최종 대보스 */
+function towerBossKey(f) {
+  /* 10층마다 강적은 속성이 바뀌어 순환: 10 리치 → 20 드래곤 → 30 거신 → 40 마왕 → 50 혼돈 → … → 100 혼돈 */
+  if (f % TOWER_STEP === 0) return TOWER_KEYS[(Math.floor(f / TOWER_STEP) - 1) % TOWER_KEYS.length];
+  return TOWER_KEYS[(f - 1) % TOWER_KEYS.length];
+}
+function towerBonusOf(f) {
+  const milestone = f % TOWER_STEP === 0, half = f === 50, final = f === TOWER_MAX;
+  return {
+    milestone, half, final,
+    hp: final ? 1.60 : half ? 1.35 : milestone ? 1.38 : 1,
+    atk: final ? 1.20 : half ? 1.12 : milestone ? 1.10 : 1
+  };
+}
+/* 보스별 캠페인 배율 대신 탑 전용 완만한 배율 — 층이 오를수록 확실히 강해진다 */
+function towerRawHP(f) {
+  const bo = towerBonusOf(f), cyc = (f - 1) % TOWER_KEYS.length;
+  return MOB_BASE.hp * 0.42 * Math.pow(1.0735, f - 1) * (8.0 * (0.95 + 0.025 * cyc)) * bo.hp;
+}
+function towerRawATK(f) {
+  const bo = towerBonusOf(f), cyc = (f - 1) % TOWER_KEYS.length;
+  return MOB_BASE.atk * 0.42 * Math.pow(1.062, f - 1) * (1.65 * (0.96 + 0.02 * cyc)) * bo.atk;
+}
 function towerBossOf(floor) {
   const f = clamp(floor | 0 || 1, 1, TOWER_MAX);
-  const key = TOWER_KEYS[(f - 1) % TOWER_KEYS.length];
+  const key = towerBossKey(f);
   const base = BOSS_META[key];
-  const milestone = f % TOWER_STEP === 0;
-  const half = f === 50, final = f === TOWER_MAX;
-  const hpBonus = final ? 1.60 : half ? 1.35 : milestone ? 1.18 : 1;
-  const atkBonus = final ? 1.20 : half ? 1.12 : milestone ? 1.08 : 1;
-  const pHP = Math.pow(1.0735, f - 1), pATK = Math.pow(1.062, f - 1);
+  const bo = towerBonusOf(f);
+  let hp = towerRawHP(f), atk = towerRawATK(f);
+  if (f > 1) {
+    hp = Math.max(hp, towerRawHP(f - 1) * 1.03);
+    atk = Math.max(atk, towerRawATK(f - 1) * 1.02);
+  }
   return {
     floor: f, key, name: base.name, el: base.el, elKo: base.elKo, art: base.art, tint: base.tint, bg: base.bg,
-    atb: base.atb, chaos: base.chaos, milestone, half, final,
-    grade: final ? '최종 대보스' : half ? '반환점 대보스' : milestone ? '강적' : '',
-    hp: Math.round(MOB_BASE.hp * 0.42 * pHP * base.hpMul * hpBonus),
-    atk: MOB_BASE.atk * 0.42 * pATK * base.atkMul * atkBonus,
+    atb: base.atb, chaos: base.chaos, milestone: bo.milestone, half: bo.half, final: bo.final,
+    grade: bo.final ? '최종 대보스' : bo.half ? '반환점 대보스' : bo.milestone ? '강적' : '',
+    hp: Math.round(hp),
+    atk,
     /* 스킬 패턴: 층이 높을수록 광역·필살기가 잦아진다 */
-    aoeEvery: final ? 3 : half ? 3 : f >= 80 ? 3 : 4,
-    ultEvery: final ? 4 : half ? 5 : f >= 80 ? 5 : 6
+    aoeEvery: bo.final ? 3 : bo.half ? 3 : f >= 80 ? 3 : 4,
+    ultEvery: bo.final ? 4 : bo.half ? 5 : f >= 80 ? 5 : 6
   };
 }
 const towerGold = f => Math.round(240 * Math.pow(1.045, clamp(f | 0 || 1, 1, TOWER_MAX) - 1) * (f % TOWER_STEP === 0 ? 2 : 1));
