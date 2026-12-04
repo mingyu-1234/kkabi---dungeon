@@ -2131,7 +2131,8 @@ function placeKart(k, dt){
   }
   if (!k.isPlayer && G.cam){
     var cd = G.cam.position.distanceTo(pos);
-    k.model.group.visible = cd > 3.4;
+    var rel = ((k.s - G.player.s + tr.length*1.5) % tr.length) - tr.length*0.5;
+    k.model.group.visible = !(rel < -1.5 && cd < 10.5);
   }
   k.shieldMesh.visible = k.shieldT > 0;
   if (k.shieldT > 0){
@@ -2248,7 +2249,7 @@ function updatePlayer(k, dt){
 /* ---------------- AI ---------------- */
 function updateAI(k, dt){
   var tr = G.tr, halfW = G.env.halfW;
-  var top = BASE_TOP * (k.def.spd || 1) * (0.86 + k.aiSkill*0.16);
+  var top = BASE_TOP * (k.def.spd || 1) * (0.835 + k.aiSkill*0.14);
   /* rubber band */
   var gap = k.s + (k.lap-1)*tr.length - (G.player.s + (G.player.lap-1)*tr.length);
   if (gap < -70) top *= 1.09;
